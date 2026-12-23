@@ -1,0 +1,17 @@
+{
+  "cat": {
+    "source": "sprites/cat.svg",
+    "kind": "flat",
+    "page": "runner"
+  },
+  "box": {
+    "source": "sprites/box.svg",
+    "kind": "flat",
+    "page": "runner"
+  },
+  "fish": {
+    "source": "sprites/fish.svg",
+    "kind": "flat",
+    "page": "runner"
+  }
+}

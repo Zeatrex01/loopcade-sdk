@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "qa-events/1",
+  "title": "Keyframe Game Kit QA event",
+  "description": "One line of a QA session log (events.jsonl). Engine-neutral and kit-neutral (meant to move to the shared web contract, Loopcade Kit, later): every adapter (Godot, web) writes exactly this, and every reader reads only this. A session is one folder holding events.jsonl and the mark-N.png pictures it names. The log never holds absolute paths, user names, typed text or anything sent over a network.",
+  "type": "object",
+  "required": ["v", "t", "kind", "data"],
+  "properties": {
+    "v": { "const": 1, "description": "Schema version." },
+    "t": { "type": "number", "description": "Seconds since the session started, real time (not game time)." },
+    "kind": {
+      "enum": ["session_start", "session_end", "flow", "event", "input", "position", "clip", "anim_warn", "error", "perf", "hitch", "pause", "mark"]
+    },
+    "data": { "type": "object" }
+  },
+  "allOf": [
+    { "if": { "properties": { "kind": { "const": "session_start" } } }, "then": { "properties": { "data": { "$ref": "#/$defs/session_start" } } } },
+    { "if": { "properties": { "kind": { "const": "session_end" } } }, "then": { "properties": { "data": { "$ref": "#/$defs/session_end" } } } },
+    { "if": { "properties": { "kind": { "const": "flow" } } }, "then": { "properties": { "data": { "$ref": "#/$defs/flow" } } } },
+    { "if": { "properties": { "kind": { "const": "event" } } }, "then": { "properties": { "data": { "$ref": "#/$defs/event" } } } },
+    { "if": { "properties": { "kind": { "const": "input" } } }, "then": { "properties": { "data": { "$ref": "#/$defs/input" } } } },
+    { "if": { "properties": { "kind": { "const": "position" } } }, "then": { "properties": { "data": { "$ref": "#/$defs/position" } } } },
+    { "if": { "properties": { "kind": { "const": "clip" } } }, "then": { "properties": { "data": { "$ref": "#/$defs/clip" } } } },
+    { "if": { "properties": { "kind": { "const": "anim_warn" } } }, "then": { "properties": { "data": { "$ref": "#/$defs/anim_warn" } } } },
+    { "if": { "properties": { "kind": { "const": "error" } } }, "then": { "properties": { "data": { "$ref": "#/$defs/error" } } } },
+    { "if": { "properties": { "kind": { "const": "perf" } } }, "then": { "properties": { "data": { "$ref": "#/$defs/perf" } } } },
+    { "if": { "properties": { "kind": { "const": "hitch" } } }, "then": { "properties": { "data": { "$ref": "#/$defs/hitch" } } } },
+    { "if": { "properties": { "kind": { "const": "pause" } } }, "then": { "properties": { "data": { "$ref": "#/$defs/pause" } } } },
+    { "if": { "properties": { "kind": { "const": "mark" } } }, "then": { "properties": { "data": { "$ref": "#/$defs/mark" } } } }
+  ],
+  "$defs": {
+    "point": {
+      "type": "array",
+      "items": { "type": "number" },
+      "minItems": 2,
+      "maxItems": 3,
+      "description": "World position: [x, y] or [x, y, z], in the game's own units."
+    },
+    "session_start": {
+      "type": "object",
+      "required": ["game", "kit_version", "engine", "started"],
+      "properties": {
+        "game": { "type": "string", "description": "The game's name as its project calls it." },
+        "game_version": { "type": "string" },
+        "kit_version": { "type": "string" },
+        "engine": { "type": "string", "description": "Engine and version, e.g. \"godot 4.7.2\" or \"web chrome 131\"." },
+        "os": { "type": "string", "description": "Operating system name only, e.g. \"Windows\"." },
+        "screen": { "$ref": "#/$defs/point" },
+        "started": { "type": "string", "description": "Local wall-clock start, YYYY-MM-DDTHH:MM:SS." },
+        "how": { "enum": ["launch", "toggle"], "description": "Started with the qa launch option, or switched on while playing." }
+      }
+    },
+    "session_end": {
+      "type": "object",
+      "required": ["reason"],
+      "properties": {
+        "reason": { "enum": ["quit", "toggle", "cap"], "description": "The game closed, QA was switched off, or the log hit its size cap. A session with no session_end crashed or was killed." },
+        "dropped": { "type": "integer", "description": "timeline lines left out because the recording reached 64 KB (inputs are never dropped)." }
+      }
+    },
+    "flow": {
+      "type": "object",
+      "required": ["name"],
+      "properties": { "name": { "type": "string", "description": "The screen or state the game moved to, e.g. title, play, pause, results." } }
+    },
+    "event": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "description": "A game-defined moment: death, pickup, level_won, ..." },
+        "at": { "$ref": "#/$defs/point" }
+      }
+    },
+    "input": {
+      "type": "object",
+      "required": ["counts"],
+      "properties": { "counts": { "type": "object", "description": "Presses per action name since the previous input record." } }
+    },
+    "position": {
+      "type": "object",
+      "required": ["actor", "at"],
+      "properties": { "actor": { "type": "string" }, "at": { "$ref": "#/$defs/point" } }
+    },
+    "clip": {
+      "type": "object",
+      "required": ["actor", "clip"],
+      "properties": { "actor": { "type": "string" }, "clip": { "type": "string", "description": "The clip that started playing; \"\" when the player stopped." } }
+    },
+    "anim_warn": {
+      "type": "object",
+      "required": ["actor", "check"],
+      "properties": {
+        "actor": { "type": "string" },
+        "check": {
+          "enum": ["missing_clip", "broken_track", "stuck", "slide", "run_in_place", "facing"],
+          "description": "missing_clip and broken_track are certain. stuck: a playing clip did not advance. slide, run_in_place and facing are heuristics (travel vs clip vs facing) to be looked at, not proof."
+        },
+        "clip": { "type": "string" },
+        "detail": { "type": "string" },
+        "count": { "type": "integer", "description": "How many times it happened since the last record of the same check (rate-limited)." }
+      }
+    },
+    "error": {
+      "type": "object",
+      "required": ["level", "message"],
+      "properties": {
+        "level": { "enum": ["error", "warning", "script", "shader"] },
+        "message": { "type": "string" },
+        "at": { "type": "string", "description": "Game file and line, e.g. res://scripts/unit.gd:73." },
+        "count": { "type": "integer", "description": "Repeats folded into this record." }
+      }
+    },
+    "perf": {
+      "type": "object",
+      "required": ["fps"],
+      "properties": {
+        "fps": { "type": "number" },
+        "frame_ms": { "type": "number" },
+        "mem_mb": { "type": "number" },
+        "nodes": { "type": "integer" },
+        "draw_calls": { "type": "integer" },
+        "min_fps": { "type": "number", "description": "the worst 2-second window of the run." },
+        "hitches": { "type": "integer", "description": "frames over 100 ms in the run (only the worst 5 are written as hitch lines)." },
+        "paused_ms": { "type": "integer", "description": "total paused time, not counted in fps." }
+      }
+    },
+    "hitch": {
+      "type": "object",
+      "required": ["ms"],
+      "properties": { "ms": { "type": "number", "description": "A frame that took this long (real time)." } }
+    },
+    "pause": {
+      "type": "object",
+      "required": ["ms"],
+      "properties": {
+        "ms": { "type": "number", "description": "How long the game was paused (real time). Frame-rate windows and hitches never include this time." },
+        "by": { "enum": ["hidden", "host"], "description": "hidden: the tab or app was hidden; host: the site paused the game." }
+      }
+    },
+    "mark": {
+      "type": "object",
+      "required": ["n"],
+      "properties": {
+        "n": { "type": "integer" },
+        "image": { "type": "string", "description": "Picture file in the session folder, e.g. mark-1.png." }
+      }
+    }
+  }
+}

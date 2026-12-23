@@ -1,0 +1,19 @@
+{
+  "format": "loopcade-assets/1",
+  "$comment": "Store images every game needs (single source; tools/rules.mjs and npm run shots read it). The cover and the screenshots live in the build and are named in loopcade.json. The logo is NOT in the build: it is uploaded on the site's game page (square, transparent background recommended). Codes: W103 cover, W105 screenshots, W106 an image still the template's.",
+  "cover": {
+    "field": "cover", "required": true, "types": ["png", "jpg", "jpeg", "webp"], "maxBytes": 1048576,
+    "recommended": { "width": 1280, "height": 800 }, "minWidth": 640, "ratio": [1.5, 1.85],
+    "note": "16:10 (16:9 accepted). The site also crops it to a square icon: keep the title and the subject in the centre."
+  },
+  "screenshots": {
+    "field": "screenshots", "min": 3, "max": 6, "types": ["png", "jpg", "jpeg", "webp"], "maxBytes": 1048576, "minShortSide": 720,
+    "ratio": { "portrait": [0.5, 0.62], "landscape": [1.6, 1.95] },
+    "note": "Real moments of play in the game's orientation (portrait 9:16, landscape 16:9), not menus. WebP recommended.",
+    "capture": { "portrait": { "width": 405, "height": 720, "dpr": 2 }, "landscape": { "width": 1280, "height": 720, "dpr": 1 }, "atMs": [1500, 3000, 4500] }
+  },
+  "logo": {
+    "where": "site", "required": true, "shape": "square", "minSize": 512, "types": ["png", "webp"], "transparentRecommended": true,
+    "note": "Uploaded on the game page on Loopcade (or by the agent API), not part of the build. The kit does not check it."
+  }
+}

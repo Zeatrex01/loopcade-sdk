@@ -1,0 +1,6 @@
+.runner{--menu-primary:#ffb547;--menu-button:#242d45;--menu-bg:#101521f7}
+.runner[hidden]{display:none}
+.runner[data-route=home]{pointer-events:none;background:none;justify-content:flex-end}
+.runner[data-route=home] h2,.runner[data-route=home] [data-action=play]{display:none}
+.runner[data-route=home] [data-action=settings]{pointer-events:auto;width:auto;margin:0 auto 5vh}
+.runner[data-route=play] button{margin:0;padding:.45em .85em;font-size:.85rem}

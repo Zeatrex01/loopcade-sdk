@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "loopcade-run/1",
+  "title": "Loopcade Kit run recording",
+  "description": "The data of one game run (not a video). The SDK produces it with Loopcade.run.end(); the developer can download it and give it to an AI. Each item of events is a qa-events/1 line. seed + hz + inputs replay the run exactly. The recording holds no personal data, typed text or full addresses.",
+  "type": "object",
+  "required": ["format", "game", "sdk", "seed", "hz", "steps", "score", "inputs", "events"],
+  "properties": {
+    "format": { "const": "loopcade-run/1" },
+    "about": { "type": "string", "description": "Short note explaining the format to the reader (human or AI)." },
+    "game": {
+      "type": "object",
+      "properties": { "id": { "type": "string" }, "title": { "type": "string" }, "version": { "type": "string" } }
+    },
+    "sdk": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "seed": { "type": "integer", "minimum": 0, "maximum": 4294967295, "description": "The run's seed; Loopcade.random() derives from it." },
+    "hz": { "type": "integer", "minimum": 10, "maximum": 240, "description": "The game's fixed step rate (steps per second)." },
+    "steps": { "type": "integer", "minimum": 0, "description": "Number of steps the run lasted." },
+    "score": { "type": "integer" },
+    "check": { "type": ["integer", "null"], "minimum": 0, "maximum": 4294967295, "description": "Checksum of the game's final state (Loopcade.run.hash). A replay must produce the same value; if not, the game is not deterministic." },
+    "duration": { "type": "integer", "minimum": 0, "description": "Real duration in milliseconds." },
+    "input_names": { "type": "object", "description": "Names of the input codes: { \"1\": \"flip\" }", "additionalProperties": { "type": "string", "pattern": "^[a-z0-9_]{1,40}$" } },
+    "inputs": {
+      "type": "array", "maxItems": 20000,
+      "items": { "type": "integer", "minimum": 0 },
+      "description": "[step, code, step, code, ...]; steps in increasing order."
+    },
+    "events": {
+      "type": "array", "maxItems": 2000,
+      "items": { "$ref": "qa-events.schema.json" },
+      "description": "Timeline: session_start, flow, event, error, perf, hitch, pause, session_end. The SDK writes one perf summary and at most 5 hitch lines at the end, and keeps the timeline under 64 KB. data.step is the game step at that moment."
+    }
+  }
+}

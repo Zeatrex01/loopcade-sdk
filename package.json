@@ -1,0 +1,58 @@
+{
+  "name": "loopcade-kit-game",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "A web game built with Loopcade Kit",
+  "scripts": {
+    "dev": "node tools/audit-dev.mjs",
+    "build": "tsc --noEmit && vite build",
+    "build:standalone": "tsc --noEmit && vite build --mode standalone",
+    "preview": "vite preview",
+    "verify": "node tools/verify.mjs dist",
+    "check": "npm run build && node tools/budget.mjs dist && npm run verify",
+    "check:offline": "tsc --noEmit && node tools/offline.mjs && node tools/budget.mjs dist-offline && node tools/verify.mjs dist-offline --offline",
+    "check:site": "node tools/check.mjs dist",
+    "shots": "node tools/shots.mjs dist public",
+    "review": "node tools/review.mjs",
+    "rules": "node tools/budget.mjs --rules",
+    "budget": "node tools/budget.mjs",
+    "modules": "node tools/modules.mjs",
+    "perf": "node tools/perf.mjs",
+    "qa": "node tools/qa.mjs",
+    "qa:android": "node tools/qa.mjs --android",
+    "postcheck": "node tools/qa.mjs dist --review-mobile && node tools/mobile-check.mjs --if-mobile --dist dist",
+    "postcheck:offline": "node tools/audit.mjs --dist dist-offline && node tools/qa.mjs dist-offline --review-mobile && node tools/mobile-check.mjs --if-mobile --dist dist-offline",
+    "device": "npm run build:standalone -- --outDir .loopcade/device-dist && node tools/device/cli.mjs",
+    "audit": "node tools/audit.mjs",
+    "predev": "node tools/prepare.mjs",
+    "postbuild": "node tools/audit.mjs --dist dist",
+    "precheck:offline": "node tools/prepare.mjs",
+    "check:mobile": "node tools/mobile-check.mjs",
+    "content:init": "node tools/content.mjs init",
+    "content:build": "node tools/content.mjs build",
+    "content:check": "node tools/content.mjs check",
+    "content:test": "node integrations/content/test.mjs",
+    "prebuild": "node tools/prepare.mjs",
+    "prebuild:standalone": "node tools/prepare.mjs",
+    "test:guards": "node --test tools/guards.test.mjs",
+    "quality": "node tools/quality.mjs",
+    "precheck": "node tools/quality.mjs --optional",
+    "preverify": "node tools/quality.mjs --optional",
+    "test:game": "npm run build && node tools/test.mjs dist",
+    "scenarios": "node tools/scenarios.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1",
+    "sharp": "0.35.6",
+    "typescript": "5.6.3",
+    "vite": "6.4.6"
+  },
+  "license": "MIT",
+  "loopcade": {
+    "template": 13
+  },
+  "engines": {
+    "node": ">=22.15.0"
+  }
+}

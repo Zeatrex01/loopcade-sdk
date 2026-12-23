@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://loopcade.games/kit/loopcade.schema.json",
+  "title": "loopcade.json",
+  "description": "Loopcade Kit game manifest. The rules match tools/rules.mjs; the site applies them on upload.",
+  "type": "object",
+  "required": ["kit", "id", "title", "version", "target", "orientation", "resolution"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "kit": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$", "description": "Kit version the game was made with" },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 40 },
+    "title": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$", "description": "The game's own version" },
+    "target": { "enum": ["mobile", "pc"], "description": "mobile: phone-first, pc: keyboard/mouse. Size limit 12 MB for both; at most 5 MB earns the Fast Open badge." },
+    "orientation": { "enum": ["portrait", "landscape", "any"] },
+    "resolution": {
+      "type": "object", "required": ["width", "height"],
+      "properties": {
+        "width": { "type": "integer", "minimum": 160, "maximum": 4096 },
+        "height": { "type": "integer", "minimum": 160, "maximum": 4096 }
+      }
+    },
+    "controls": {
+      "type": "array", "maxItems": 20,
+      "items": { "type": "object", "required": ["key", "desc"], "properties": { "key": { "type": "string" }, "desc": { "type": "string" } } }
+    },
+    "sdkPin": {
+      "type": "boolean",
+      "description": "If true, the site's player never swaps the embedded SDK for the newest file of the same major version (default false)."
+    },
+    "cover": {
+      "type": "string", "pattern": "^[A-Za-z0-9_\\-./]+\\.(png|jpg|jpeg|webp)$",
+      "description": "Path of the cover image inside the build (e.g. cover.png). 1280×800 (16:10) recommended, at most 1 MB. The site uses it as the game's cover on upload; a game without a cover cannot be sent for review."
+    },
+    "screenshots": {
+      "type": "array", "maxItems": 6, "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[A-Za-z0-9_\\-./]+\\.(png|jpg|jpeg|webp)$" },
+      "description": "Paths of at least 3 screenshots inside the build (e.g. [\"shots/1.webp\", \"shots/2.webp\", \"shots/3.webp\"]): moments of play in the game's orientation (portrait 9:16, landscape 16:9), short side at least 720 px, at most 1 MB each, WebP recommended. npm run shots takes them. Fewer than 3 warns LOOPCADE_W105. Rules: spec/assets.json. The logo is uploaded on the site's game page, not named here."
+    },
+    "ai": {
+      "type": "object", "required": ["used"],
+      "properties": {
+        "used": { "type": "boolean" },
+        "areas": { "type": "array", "items": { "enum": ["kod", "gorsel", "ses", "muzik", "metin", "tasarim"] } },
+        "note": { "type": "string" }
+      }
+    },
+    "engine": {
+      "type": "string",
+      "description": "Optional: the game's main engine. The kit's engine (loopcade), another web library (e.g. phaser, pixi, three) or your own code (custom). Informational."
+    }
+  }
+}

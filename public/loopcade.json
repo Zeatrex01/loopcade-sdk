@@ -1,0 +1,37 @@
+{
+  "$schema": "../schema/loopcade.schema.json",
+  "kit": "1.5.0",
+  "id": "pati-kac",
+  "title": "Pati Kaç",
+  "version": "0.1.0",
+  "target": "mobile",
+  "orientation": "portrait",
+  "resolution": {
+    "width": 540,
+    "height": 960
+  },
+  "controls": [
+    {
+      "key": "Tap (left/right)",
+      "desc": "Change lane"
+    },
+    {
+      "key": "← → / A D",
+      "desc": "Change lane"
+    }
+  ],
+  "ai": {
+    "used": true,
+    "areas": [
+      "kod"
+    ],
+    "note": "Sample template game."
+  },
+  "engine": "loopcade",
+  "cover": "cover.png",
+  "screenshots": [
+    "shots/1.webp",
+    "shots/2.webp",
+    "shots/3.webp"
+  ]
+}

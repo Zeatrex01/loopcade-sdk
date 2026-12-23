@@ -1,0 +1,20 @@
+{
+  "$comment": "Loopcade shelf: shared, pinned libraries served by the player host. Built from npm by tools/shelf.mjs.",
+  "format": "loopcade-shelf/1",
+  "base": "https://play.loopcade.games/lib/",
+  "rule": "At most 2 versions per library. A published path never changes and is never removed.",
+  "libs": [
+    { "name": "three", "import": "three", "npm": "three", "version": "0.180.0", "kind": "3d", "entry": "three.module.min.js",
+      "make": { "three.module.min.js": { "copy": "build/three.module.min.js" }, "three.core.min.js": { "copy": "build/three.core.min.js" }, "LICENSE": { "copy": "LICENSE" } },
+      "files": { "three.module.min.js": "e2b5ee6bccd38fd6d8a2428546b83c5f2426d84b152ef82be8055556e3b40eb6", "three.core.min.js": "61ba0df005b05991361d040d8ff670e1aadfd0ce7aeebd1fdb0725957a8957de", "LICENSE": "bfe119ea4fd413f5f7ca3fcd63adb0c4a073ed39daa2fe7d3e6b769e21272601" }, "bytes": 721113 },
+    { "name": "three", "import": "three", "npm": "three", "version": "0.187.0", "kind": "3d", "entry": "three.module.js",
+      "make": { "three.module.js": { "minify": "build/three.module.js", "esbuild": "0.21.5" }, "three.core.js": { "minify": "build/three.core.js", "esbuild": "0.21.5" }, "LICENSE": { "copy": "LICENSE" } },
+      "files": { "three.module.js": "a255b3e4e751af7d55cb453c4ea18db41210ea2f90013d7e9a0ae93e10668cfe", "three.core.js": "61fbd1d73e76c31de881da7bd261b909523ec23d9e1649f3aa39482806da5238", "LICENSE": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc" }, "bytes": 773462 },
+    { "name": "phaser", "import": "phaser", "npm": "phaser", "version": "3.90.0", "kind": "2d", "entry": "phaser.mjs",
+      "make": { "phaser.esm.min.js": { "copy": "dist/phaser.esm.min.js" }, "phaser.mjs": { "text": "/* Loopcade shelf: Phaser 3 ES module with a default export, so `import Phaser from 'phaser'` works. */\nimport * as Phaser from './phaser.esm.min.js';\nexport * from './phaser.esm.min.js';\nexport default Phaser;\n" }, "LICENSE": { "copy": "LICENSE.md" } },
+      "files": { "phaser.esm.min.js": "9327deb5e2f7d382cd054842f641fd504b9a784a730a2bdb94ea63516790ead1", "phaser.mjs": "515cab18566722331490401e70eb8a932be2a930fa7ac2511ba9f124bf9fc576", "LICENSE": "080f3d5539e766bb556df5b8e86c4f5d581ece35c692b80956ca352b84d29134" }, "bytes": 1198461 },
+    { "name": "phaser", "import": "phaser", "npm": "phaser", "version": "4.3.0", "kind": "2d", "entry": "phaser.esm.min.js",
+      "make": { "phaser.esm.min.js": { "copy": "dist/phaser.esm.min.js" }, "LICENSE": { "copy": "LICENSE.md" } },
+      "files": { "phaser.esm.min.js": "5d4b22d425d03eca0dddca625c1eaf064e0fc531b988f915f8f2ffe485bc98b3", "LICENSE": "c3a9ba7e38d4ef33dccf5fdd1046655c63df06714f84776118fe406f43db5cf2" }, "bytes": 1563134 }
+  ]
+}

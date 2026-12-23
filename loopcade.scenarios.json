@@ -1,0 +1,83 @@
+{
+  "format": "loopcade-scenarios/1",
+  "id": "pati-kac",
+  "actions": {
+    "start": { "tap": [0.5, 0.5] },
+    "left": { "tap": [0.25, 0.7] },
+    "right": { "tap": [0.75, 0.7] },
+    "continue": { "tap": "[data-action=continue]" }
+  },
+  "scenarios": [
+    {
+      "id": "catch-fish",
+      "title": "A caught fish gives its points once",
+      "start": { "seed": 3 },
+      "steps": [
+        { "do": "start" },
+        { "until": { "scene": "play" } },
+        { "remember": "before" },
+        { "do": "right" },
+        { "until": { "score": { "as": "before", "plus": 5 } }, "within": 3000 },
+        { "wait": 400 },
+        { "expect": { "score": { "as": "before", "plus": 5 }, "lane": 2 } }
+      ]
+    },
+    {
+      "id": "lose-and-restart",
+      "title": "A hit ends the round once and the next round starts clean",
+      "start": { "seed": 3 },
+      "steps": [
+        { "do": "start" },
+        { "until": { "scene": "result" }, "within": 60000 },
+        { "expect": { "kit.scores": 1 } },
+        { "wait": 700 },
+        { "do": "start" },
+        { "until": { "scene": "play" } },
+        { "expect": { "kit.rounds": 2, "kit.scores": 1, "score": 0, "lane": 1 } }
+      ]
+    },
+    {
+      "id": "pause",
+      "title": "Nothing moves while the site pauses the game",
+      "start": { "seed": 3 },
+      "steps": [
+        { "do": "start" },
+        { "until": { "scene": "play" } },
+        { "wait": 1500 },
+        { "remember": "paused" },
+        { "pause": true },
+        { "wait": 5000 },
+        { "expect": { "scene": "play", "score": { "as": "paused" }, "lane": { "as": "paused" }, "game_time_s": { "as": "paused" } } },
+        { "resume": true },
+        { "do": "continue" },
+        { "until": { "game_time_s": { "as": "paused", "plus": 1 } }, "within": 2000 }
+      ]
+    },
+    {
+      "id": "old-save",
+      "title": "A best score from an earlier version survives a weaker round",
+      "start": { "seed": 3, "save": { "rekor": 4000 } },
+      "steps": [
+        { "expect": { "scene": "menu", "best": 4000 } },
+        { "do": "start" },
+        { "until": { "scene": "result" }, "within": 60000 },
+        { "expect": { "best": 4000 } },
+        { "reload": true },
+        { "expect": { "scene": "menu", "best": 4000 } }
+      ]
+    },
+    {
+      "id": "fast-taps",
+      "title": "Fast taps cannot skip the result and start one round only",
+      "start": { "seed": 3 },
+      "steps": [
+        { "do": "start" },
+        { "until": { "scene": "result" }, "within": 60000 },
+        { "do": "start", "times": 4, "every": 64 },
+        { "expect": { "scene": "result" } },
+        { "do": "start", "times": 12, "every": 64 },
+        { "expect": { "scene": "play", "kit.rounds": 2, "kit.scores": 1 } }
+      ]
+    }
+  ]
+}

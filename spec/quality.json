@@ -1,0 +1,86 @@
+{
+  "$comment": "Loopcade game standard, warning layer (single source). check:site reports these as warnings; they never fail the check or block an upload. The required layer is Q02-Q10 in tools/quality.mjs. Thresholds can change here without code changes.",
+  "format": "loopcade-quality/1",
+  "phone": {
+    "name": "Pixel 7",
+    "width": 412,
+    "height": 915,
+    "dpr": 2.625
+  },
+  "checks": [
+    {
+      "code": "Q11",
+      "title": "smooth play",
+      "limit": {
+        "minFps": 55,
+        "minFpsSlow": 40,
+        "cpuSlowdown": 4,
+        "longFrameMs": 50,
+        "maxLongShare": 0.02,
+        "seconds": 8,
+        "tapEveryMs": 600
+      },
+      "fix": "Keep each frame short: no allocation or DOM work in the game loop, draw only what changed, cap the canvas pixel ratio at 2, move heavy work to loading."
+    },
+    {
+      "code": "Q12",
+      "title": "fast start",
+      "limit": {
+        "maxFirstFrameMs": 1500,
+        "maxReadyMs": 2000,
+        "slowMaxReadyMs": 5000
+      },
+      "fix": "Draw something (background, title) right away and load the rest after; call Loopcade.init early, keep the first bundle small, compress images to webp. The site keeps its loading screen until the game is ready ('loaded' with SDK 1.4.0): if you call Loopcade.loadingStart(), call Loopcade.loadingStop() when loading ends. On a slow phone (CPU 4x slower) the game should be ready within 5 s."
+    },
+    {
+      "code": "Q13",
+      "title": "one start tap",
+      "limit": {
+        "withinMs": 1500
+      },
+      "fix": "Start the run on the first tap inside the game; if the title screen has a menu, that tap starts with the default choice. With this SDK the site adds no start layer of its own. If Loopcade.host.gate is true (an older site holds the game behind its own tap), hide your prompt and start when Loopcade.on('start') fires (SDK 1.3.x: Loopcade.on('host') with { type: 'start' }), as MenuScene in the kit template."
+    },
+    {
+      "code": "Q14",
+      "title": "canvas pixel ratio",
+      "limit": {
+        "maxRatio": 2
+      },
+      "fix": "Size the canvas at most 2 pixels per screen pixel: canvas.width = clientWidth * Math.min(devicePixelRatio, 2) (as in the kit template)."
+    },
+    {
+      "code": "Q15",
+      "title": "visible response to a tap",
+      "limit": {
+        "windowMs": 100,
+        "minShare": 0.6
+      },
+      "fix": "Answer every tap within 100 ms with something visible (movement, flash, scale) and, if the game has sound, a short sound. On a moving background make it stand out (size, contrast); a faint ring is not seen."
+    },
+    {
+      "code": "Q16",
+      "title": "fair opening",
+      "limit": {
+        "minRunSeconds": 5
+      },
+      "fix": "The first run must not end within a few seconds while the player is still learning: start slow, give a grace period or make the first run a tutorial."
+    },
+    {
+      "code": "Q17",
+      "title": "teach in the first seconds",
+      "limit": {
+        "maxWords": 12,
+        "seconds": 3
+      },
+      "fix": "Show one short how-to line (at most 12 words, in both languages) over the game in its first seconds, or a live demonstration."
+    },
+    {
+      "code": "Q18",
+      "title": "readable text on a phone",
+      "limit": {
+        "minPx": 12
+      },
+      "fix": "No text smaller than 12 px on a 360 px wide screen: scale the font with the canvas and keep a minimum size."
+    }
+  ]
+}

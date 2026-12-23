@@ -1,0 +1,8 @@
+{
+  "category": "", "format": "library",
+  "scores": {"control":null,"visuals":null,"feedback":null,"replay":null,"stability":null,"listing":null,"ux":null},
+  "tagline":"","description":"","tagline_en":"","description_en":"",
+  "tr":{"start":"Oyna","controls":"Dokun","pause":"Duraklat","result":"Sonuç","retry":"Tekrar dene","error":"Yüklenemedi"},
+  "en":{"start":"Play","controls":"Tap","pause":"Pause","result":"Result","retry":"Retry","error":"Could not load"},
+  "checks":{"firstTurn":false,"artDirection":false,"mobileFit":false,"audienceFit":false,"languageSwitch":false,"progressPreserved":false,"width320":false,"width390":false,"gestureSafe":false}
+}

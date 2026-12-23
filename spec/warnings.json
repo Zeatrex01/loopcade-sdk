@@ -1,0 +1,32 @@
+{
+  "$comment": "Loopcade Kit warning and error codes (single source). The SDK logs 'LOOPCADE_<code>: <where>: <what happened>. Fix: <fix>' to the console and (SDK 1.3.x only) sends { type: 'warning', data: { code, where } } to the site; from 1.4.0 warnings stay in the console and the run recording. Each code warns once per session. where: 'sdk' at runtime, 'build' in npm run verify and on site upload. SDK 1.3.x prints its console text in Turkish, 1.4.0 in English (taken from this file).",
+  "format": "loopcade-warnings/1",
+  "warnings": [
+    { "code": "W001", "where": "sdk", "title": "used before init()", "fix": "Call await Loopcade.init({ canvas }) at the start of the game, then use the rest.", "since": "1.3.0" },
+    { "code": "W002", "where": "sdk", "title": "invalid name", "fix": "mark (event, flow) names must match ^[a-z0-9_]{1,40}$ (e.g. level_done).", "since": "1.3.0" },
+    { "code": "W003", "where": "sdk", "title": "score is not a number", "fix": "score / end({ score }) expects an integer; do not send NaN or Infinity.", "since": "1.3.0" },
+    { "code": "W004", "where": "sdk", "title": "recording call before a run started", "fix": "Call Loopcade.play() (or run.start()) first; run.input / run.end / end() come after it.", "since": "1.3.0" },
+    { "code": "W005", "where": "sdk", "title": "save failed", "fix": "Browser storage is full or blocked. Make the value smaller; the game must keep working without saves.", "since": "1.3.0" },
+    { "code": "W006", "where": "sdk", "title": "load failed", "fix": "load() found broken data and returned the fallback. save() only takes values that can be turned into JSON.", "since": "1.3.0" },
+    { "code": "W007", "where": "sdk", "title": "a run is already active", "fix": "Loopcade.play() was called twice. End the previous run with Loopcade.end().", "since": "1.3.0" },
+    { "code": "W008", "where": "sdk", "title": "unknown event name", "fix": "Loopcade.on() listens to: pause, resume, mute, audio, replay, welcome, host.", "since": "1.3.0" },
+    { "code": "W009", "where": "sdk", "title": "invalid request", "fix": "Loopcade.request(type, data): type must match ^[a-z0-9_]{1,40}$ and data must be JSON-serializable.", "since": "1.3.0" },
+    { "code": "W010", "where": "sdk", "title": "message could not be sent", "fix": "Data sent to the site could not be copied. mark() and request() data must be plain numbers, strings, arrays and objects (no functions, DOM nodes or cyclic objects).", "since": "1.3.0" },
+    { "code": "W011", "where": "sdk", "title": "event data dropped", "fix": "mark(name, data) / event(name, data): data must be JSON-serializable and at most 2 KB. The moment was recorded without data.", "since": "1.3.0" },
+    { "code": "W012", "where": "sdk", "title": "old name", "fix": "The SDK uses industry-standard names: event() → mark(), flow() → play()/end() or mark(), loading(p) → loadingStart()/loadingStop(), submitScore() → score(). The old names keep working but no longer send messages to the site.", "since": "1.4.0" },
+    { "code": "W101", "where": "build", "title": "browser storage is used", "fix": "Direct browser storage can be temporary or unavailable. Use Loopcade.save and Loopcade.load for progress. Keep the game playable without a save.", "since": "1.3.0" },
+    { "code": "W102", "where": "build", "title": "no touch settings for phones", "fix": "In a phone game, quick taps zoom or scroll the page. Add html, body { touch-action: none; user-select: none; } and user-scalable=no in the viewport (as in the template).", "since": "1.3.0" },
+    { "code": "W103", "where": "build", "title": "cover missing or wrong size", "fix": "A game without a cover cannot be sent for review. Put a 1280×800 (16:10) image at public/cover.png and add \"cover\": \"cover.png\" to loopcade.json (or upload it on the game page).", "since": "1.3.0" },
+    { "code": "W104", "where": "build", "title": "no run recording or replay", "fix": "call Loopcade.run.input(step, code) for each input (the template does this in RunRecorder) and handle Loopcade.on('replay'). Without them the site still logs events and duration, but \"Watch\" cannot replay the run.", "since": "1.3.1" },
+    { "code": "W105", "where": "build", "title": "fewer than 3 screenshots or wrong size", "fix": "Every game needs at least 3 screenshots of play in its orientation (portrait 9:16, landscape 16:9; short side at least 720 px; at most 1 MB each, WebP recommended). Run npm run build && npm run shots: it saves public/shots/1-3.webp and adds \"screenshots\" to loopcade.json. Rules: spec/assets.json.", "since": "1.3.1" },
+    { "code": "W106", "where": "build", "title": "template images left in the game", "fix": "The cover or a screenshot is still the kit template's (Pati Kaç). Replace public/cover.png and public/shots/ with images of your own game.", "since": "1.3.1" },
+    { "code": "W108", "where": "build", "title": "shelf library copied into the build", "fix": "three.js and Phaser are on the Loopcade shelf (spec/libs.json). For new web games only, pin a supported version and add shelf() from tools/shelf.mjs to vite.config.ts: the build leaves the library out and points at the shelf; players download it once for all games. npm run build:standalone still bundles it for other hosts.", "since": "1.4.0" },
+    {"code":"W109","where":"build","title":"new tab or system dialog","fix":"The site's player blocks window.open, target=_blank, alert, prompt and confirm: the call does nothing. Show the message or the choice inside the game.","since":"guide.13"}
+  ],
+  "errors": [
+    { "code": "E_NO_HOST", "title": "the game is not open on the site", "fix": "Loopcade.request only works on the site; catch this outside the site and continue." },
+    { "code": "E_TIMEOUT", "title": "the site did not answer", "fix": "Default 5 s; change it with { timeout }. Older site versions do not know request." },
+    { "code": "E_BAD_REQUEST", "title": "invalid request", "fix": "type must match ^[a-z0-9_]{1,40}$ and data must be JSON." },
+    { "code": "E_HOST", "title": "the site returned an error without a code", "fix": "Read the site's error message." }
+  ]
+}

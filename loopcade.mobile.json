@@ -1,0 +1,6 @@
+{
+  "renderer":"2d","probe":"menu-v1",
+  "routes":{"home":"[data-route=home]","play":"#game","pause":"[data-action=pause]","resume":"[data-action=continue]","returnHome":"[data-action=yes]","settingsHome":"[data-route=home] [data-action=settings]","settingsPaused":"[data-route=pause] [data-action=settings]","audio":"input[name=audio]","graphics":"select[name=graphics]"},
+  "profiles":{"auto":"Host hint and frame times choose eco or balanced. Drop under 46 fps after 1s, recover above 57 fps after 6s","eco":"0.7x pixel ratio","balanced":"native ratio capped at 1.5 and 720k pixels","high":"up to 2x CSS pixel density"},
+  "visuals":[{"asset":"runner","method":"atlas","reason":"Flat cat, crate and pickup share one page"}]
+}

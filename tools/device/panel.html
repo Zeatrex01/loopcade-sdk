@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Phone test · Loopcade Kit</title>
+  <link rel="stylesheet" href="./panel.css">
+  <script defer src="./panel.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <strong class="brand">
+        <svg aria-hidden="true" viewBox="0 0 24 24" class="mark">
+          <rect width="24" height="24" rx="5" fill="#ffc93c"/>
+          <path fill="currentColor" d="M9 4h9v6h-2V8h-2V6H9zM7 6h2v2H7zm-2 2h2v2H5zm-2 2h2v6H3zm2 6h2v2H5zm2 2h2v2H7zm2 2h6v2H9zm6-2h2v2h-2zm2-2h2v2h-2zm2-4h2v4h-2zm-7-4h4v2h-4zm2-2h2v2h-2z" transform="translate(.8 .3) scale(.93)"/>
+        </svg>
+        Loopcade Kit
+      </strong>
+      <span class="page">Phone test</span>
+      <button id="report" disabled>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+        Download report
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="monitor" aria-label="Phone screen">
+      <div class="bar">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
+        <b id="model">Android</b>
+        <span id="signal">USB</span>
+      </div>
+      <div class="stage">
+        <canvas id="screen" hidden aria-label="Game tab on the phone"></canvas>
+        <div id="placeholder">
+          <svg aria-hidden="true" viewBox="0 0 144 160">
+            <rect x="39" y="5" width="66" height="110" rx="11"/>
+            <path d="M63 12h18M68 107h8M39 38h-2v14h2m66-5h2v8h-2"/>
+            <g stroke="#ffc93c" stroke-width="3">
+              <path d="M72 80V39m-5 5 5-5 5 5M72 70 60 58v-6m12 11 12-12v-6"/>
+              <circle cx="72" cy="80" r="3"/><circle cx="60" cy="50" r="2"/>
+              <path d="M82 44h4v4h-4zM68 125v-6h8v6m-11 1h14v9a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3zM72 138v4c0 19 39 19 39-1s20-19 26-12"/>
+            </g>
+          </svg>
+          <strong id="screenTitle">Phone test</strong>
+          <span id="screenNote">Connecting to the local tool.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="Session">
+      <div class="bar">
+        <span class="label">Android · Chrome</span>
+        <strong id="status" role="status">Connecting</strong>
+      </div>
+      <h1 id="game">Phone test</h1>
+      <p id="scenario" hidden></p>
+      <p id="message"></p>
+      <p id="error" role="alert" hidden></p>
+      <noscript>Enable JavaScript to use this panel.</noscript>
+      <div id="mode">
+        <label><input type="checkbox" id="live" checked disabled aria-describedby="hint"><span>Live view</span></label>
+        <small id="hint">Turn the live view off when you measure FPS.</small>
+      </div>
+      <div class="buttons">
+        <button id="start" class="primary" disabled>Start the agent</button>
+        <button id="manual" class="primary" hidden>Let me play a round</button>
+        <button id="stop" hidden>
+          <svg aria-hidden="true" viewBox="0 0 18 18"><rect x="4" y="4" width="10" height="10" rx="1" fill="currentColor"/></svg>
+          Stop
+        </button>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Round measurements">
+      <div class="bar">
+        <h2 id="round">Round measurements</h2>
+        <select id="history" aria-label="Round shown" hidden></select>
+      </div>
+      <dl>
+        <div><dt>Time</dt><dd id="time">—</dd></div>
+        <div><dt>Inputs</dt><dd id="inputs">—</dd></div>
+        <div><dt>FPS</dt><dd id="fps">—</dd></div>
+        <div><dt>p95 · ms</dt><dd id="p95">—</dd></div>
+        <div><dt>Errors</dt><dd id="errors">—</dd></div>
+      </dl>
+      <small id="result">p95 is the frame time that 95% of frames stay under.</small>
+    </section>
+
+    <section class="log" aria-label="Session log">
+      <h2>Test steps</h2>
+      <p id="empty">The agent's steps appear here.</p>
+      <ol id="actions" role="log" tabindex="0" aria-label="Test steps" hidden></ol>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>
+    <span>The test runs between this computer and the phone. The image and the report are not sent to Loopcade.</span>
+  </footer>
+</body>
+</html>

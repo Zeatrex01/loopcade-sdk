@@ -1,0 +1,1 @@
+{"renderer":"2d","canvas":"#game","tap":"#game","ready":"game_ready","begin":"run_start","end":"run_end"}

@@ -1,0 +1,49 @@
+name: Bug report
+description: Something in the kit does not work
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Security problem? Do not write it here. See SECURITY.md.
+        Please remove keys, names and e-mail addresses from everything you paste.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect and what did you see?
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: Command
+      placeholder: npm run test:game
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: The error text, or the "To do" list of the test.
+      render: text
+  - type: input
+    id: versions
+    attributes:
+      label: Kit and Node.js version
+      description: The first version in CHANGELOG.md, the guide number, and the output of node -v.
+      placeholder: 1.5.0, guide.16, v22.15.0
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: Where?
+      options: [Windows, macOS, Linux, Android phone over USB, Other]
+    validations:
+      required: true
+  - type: dropdown
+    id: sample
+    attributes:
+      label: Does it also happen with the unchanged sample game?
+      options: ["Yes", "No", "Not tried"]
+    validations:
+      required: true
