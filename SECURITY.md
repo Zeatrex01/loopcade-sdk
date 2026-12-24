@@ -2,7 +2,7 @@
 
 Please do not report a security problem in a public issue.
 
-Send it to hello@loopcade.games with the subject "Security: Loopcade SDK", or use **Security → Report a vulnerability** in this repository if the button is there. Say which version you use (`loopcade.template` in `package.json` and the SDK file name), what happens and how to repeat it. Do not send keys, passwords or other people's data.
+Send it to support@loopcade.games with the subject "Security: Loopcade SDK", or use **Security → Report a vulnerability** in this repository. Say which version you use (`loopcade.template` in `package.json` and the SDK file name), what happens and how to repeat it. Do not send keys, passwords or other people's data.
 
 ## What is covered
 
