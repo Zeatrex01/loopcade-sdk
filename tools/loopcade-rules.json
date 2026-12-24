@@ -1,7 +1,7 @@
 {
   "format": "loopcade-rules/1",
   "sdk": "1.5.0",
-  "distribution": "guide.16",
+  "distribution": "guide.17",
   "package": {
     "max_bytes": 12582912,
     "fast_open_bytes": 5242880,

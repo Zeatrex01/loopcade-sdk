@@ -15,7 +15,7 @@ export interface GameOptions {
   hz?: number;
   /** Actions to record, e.g. ['left', 'right']. Their order gives the codes in the recording. */
   record?: string[];
-  /** Scene to open when the site asks to replay a recording (e.g. r => new PlayScene(r)). */
+  /** Optional: scene to open when a recording is sent for replay; the Loopcade site does not send one (e.g. r => new PlayScene(r)). */
   onReplay?: (r: LoopcadeReplay) => Scene;
 }
 

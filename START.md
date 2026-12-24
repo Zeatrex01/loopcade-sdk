@@ -1,6 +1,6 @@
 # Loopcade Kit — start here
 
-**Loopcade Kit guide.16 · SDK 1.5.0**
+**Loopcade Kit guide.17 · SDK 1.5.0**
 
 Run `npm run rules` before editing. For new games start in the verified template. Use Node 22.15 or newer, run `npm ci` and install Chromium with `npx playwright install chromium` or set LOOPCADE_CHROME to a compatible local binary. Set the real target in `public/loopcade.json`. Keep `art/` and `loopcade.content.json` under version control. Replace the sample art, IDs, scene and gameplay together. Choose 2d, arena or world for the project. Read CONTENT.md and SCENES.md before creating a scene. The dev and build commands compile and check content. Both check commands test the actual output.
 

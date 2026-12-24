@@ -12,7 +12,7 @@ export class PlayScene extends Scene {
   private score = 0;
   private alive = 0;
 
-  /** replay: the recording when the site replays this run. */
+  /** replay: the recording when a local tool replays this run; the Loopcade site does not. */
   constructor(private replay?: LoopcadeReplay) { super(); }
 
   enter(): void {

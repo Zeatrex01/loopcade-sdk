@@ -20,10 +20,10 @@ With another engine use the global `Loopcade`, for example `Loopcade.play()`. Th
 | `sdk().request?.('type', data)` | Request to the site, returns a Promise; errors come with `err.code` |
 | `sdk().host?.connected` | Has the site completed the handshake; also `on('welcome', fn)` |
 | `sdk().reportError?.(err)` | Report an error you caught; uncaught errors are reported on their own |
-| `sdk().run?.start({ hz })` … `end({ steps, score, check })` | Run recording for online play. Replay needs recorded inputs and game support. Outside the site, `run.download()` saves it as a file (format in spec/loopcade-run.schema.json). With the kit's engine use `game.run` instead (below) |
+| `sdk().run?.start({ hz })` … `end({ steps, score, check })` | Run recording for online play. The site keeps the duration, score and moments, not the player's inputs. Outside the site, `run.download()` saves it as a file (format in spec/loopcade-run.schema.json). With the kit's engine use `game.run` instead (below) |
 | `sdk().random?.()` | A number 0–1 from the run's seed |
 | `sdk().run?.hash([...])` | Folds the final state into one number, for `end({ check })` |
-| `sdk().on('replay', fn)` | The site wants to replay a recording |
+| `sdk().on('replay', fn)` | Optional, for your own tools: a page that sends a recording can replay it. The Loopcade site does not replay rounds |
 | `sdk().score?.(n)` | Send a score (integer; `submitScore` is the old name). Not needed with `end({ score })` |
 | `sdk().save(k, v)` / `load(k, default)` | Small JSON values in the current browser profile. Give load a safe fallback. |
 | `sdk().mark?.('name', {...})` | A moment in the run, written to the run recording (`event` is the old name) |
@@ -62,7 +62,7 @@ Wrong use is never silent: the SDK writes a warning once to the console as `LOOP
 
 ## Run recording and replay
 
-A recording is game data, not video: the seed, the step rate and which action happened at which step. For replay, record the inputs, use deterministic simulation and handle the replay event. Runs with no captured inputs can still have useful event logs. The engine provides this (`src/engine/FixedStep.ts`, `src/engine/RunRecorder.ts`); Pati Kaç example:
+A recording is game data, not video: the seed, the step rate and which action happened at which step. The Loopcade site does not replay rounds and does not store inputs, so a game needs neither. Recorded inputs stay useful on your own computer: `run.download()` saves a round, and [SCENARIOS.md](SCENARIOS.md) turns it into tests. For that, record the inputs and use deterministic simulation. The engine provides this (`src/engine/FixedStep.ts`, `src/engine/RunRecorder.ts`); Pati Kaç example:
 
 ```ts
 // src/main.ts

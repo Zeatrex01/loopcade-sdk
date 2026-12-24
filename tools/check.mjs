@@ -108,6 +108,7 @@ try {
     const c = await newContext(o);
     await c.route(SHELF.base + '**', async r => {
       let body = null; try { body = await shelfFile(new URL(r.request().url()).href.slice(SHELF.base.length)); } catch {}
+      if (!body) report.external.push(r.request().url().slice(0, 200));
       if (!body) return r.fulfill({ status: 404, body: 'not on the shelf' });
       r.fulfill({ status: 200, body, headers: { 'content-type': 'text/javascript; charset=utf-8', 'access-control-allow-origin': '*' } });
     });
@@ -125,7 +126,8 @@ try {
     const w = /^LOOPCADE_(W\d{3}):/.exec(m.text()); if (w) consoleWarn.add(w[1]);
   });
   page.on('pageerror', e => report.console.push(String(e.message || e).slice(0, 300)));
-  page.on('request', r => { const u = new URL(r.url()); if (!['127.0.0.1', 'localhost'].includes(u.hostname) && !u.protocol.startsWith('data') && !u.protocol.startsWith('blob')) report.external.push(r.url().slice(0, 200)); });
+  // The shelf is Loopcade's own address: only a file that is not on it counts (see the route above).
+  page.on('request', r => { const u = new URL(r.url()); if (u.href.startsWith(SHELF.base)) return; if (!['127.0.0.1', 'localhost'].includes(u.hostname) && !u.protocol.startsWith('data') && !u.protocol.startsWith('blob')) report.external.push(r.url().slice(0, 200)); });
   const t0 = Date.now();
   await page.goto(`http://localhost:${hostPort}/`);
   const log = () => page.evaluate(() => window.log);

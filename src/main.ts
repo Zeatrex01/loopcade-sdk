@@ -19,7 +19,7 @@ const game = new Game({
   // Run recording: 120 fixed steps per second and the recorded actions (order gives the codes: left=1, right=2)
   hz: 120,
   record: ['left', 'right'],
-  // When the site asks to replay a run
+  // Optional: replays a recording from a local tool (the Loopcade site does not replay rounds)
   onReplay: r => new PlayScene(r),
 });
 

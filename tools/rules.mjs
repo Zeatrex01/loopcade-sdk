@@ -264,7 +264,7 @@ export function checkManifest(m, opts = {}) {
  *  4. File types are allowed, paths are clean, total size is within the limit (12 MB). Result: fastOpen = at most 5 MB (site badge).
  *  5. If loopcade.json names a "cover" or "screenshots", those images are in the build, at most 1 MB each.
  * Warnings (not rejected): old SDK, source map, PNG/WAV/MP3 over 1 MB, script/fetch/WebSocket to outside addresses,
- *  W101 browser storage, W102 phone touch settings, W103 cover missing or wrong size, W104 no run recording or replay,
+ *  W101 browser storage, W102 phone touch settings, W103 cover missing or wrong size,
  *  W105 fewer than 3 screenshots or wrong size, W106 the template's images left in another game,
  *  W108 a shelf library (three.js, Phaser) copied into the build, W109 a new tab or system dialog (the player blocks it). Error: an import map address not on the shelf.
  */
@@ -410,13 +410,6 @@ export function checkBuild(files, opts = {}) {
       `LOOPCADE_W108: ${d.file} bundles ${label}. Keep it local for offline, standalone or unmatched versions. For web use shelf() only with an exact version match and compare build sizes.`,
       `LOOPCADE_W108: ${d.file} içinde ${label} var. Çevrimdışı, bağımsız veya sürümü eşleşmeyen paketlerde yerel kopyayı koru. Web için yalnız tam sürüm eşleşmesinde shelf() kullanıp boyutları karşılaştır.`
     ));
-  }
-  // LOOPCADE_W104: SDK 1.2.0+ runs without input recording or replay listener cannot be replayed visually in Analytics.
-  if (sdk && !sdk.startsWith('1.0.') && !sdk.startsWith('1.1.')) {
-    const own = [...files].filter(([p]) => !isSdk(p) && /\.(html?|m?js)$/i.test(p));
-    if (!own.some(([, buf]) => /(run\.input|run\.action|inputsAt|on\(\s*['"]replay['"]|onReplay)/.test(Buffer.from(buf).toString('utf8')))) {
-      warnings.push(L('LOOPCADE_W104: no run.input()/on("replay") detected. Analytics will still log events and duration, but live visual replay ("Watch") will not start.', 'LOOPCADE_W104: oyun içinde run.input() veya on("replay") görülmedi. Analiz süre ve olayları kaydeder ama "İzle" ile canlı tekrar oynatılmaz.'));
-    }
   }
   if (manifest && manifest.target && LIMITS[manifest.target] && total > LIMITS[manifest.target]) {
     errors.push(L(`Total size ${(total / MB).toFixed(1)} MB; the ${manifest.target === 'pc' ? 'PC' : 'mobile'} limit is ${LIMITS[manifest.target] / MB} MB.`, `Toplam boyut ${(total / MB).toFixed(1)} MB; ${manifest.target === 'pc' ? 'PC' : 'mobil'} sınırı ${LIMITS[manifest.target] / MB} MB.`));
