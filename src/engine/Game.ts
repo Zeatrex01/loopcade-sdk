@@ -133,14 +133,14 @@ export class Game {
     this._paused = p;
     window.LoopcadeMetrics.pause(p);
     this.audio._setPaused(p);
-    if (p) { cancelAnimationFrame(this.raf); this.raf = 0; this.draw(); return; }
+    if (p) { this.input?.clear(); cancelAnimationFrame(this.raf); this.raf = 0; this.draw(); return; }
     this.last = performance.now();
     if (!this.raf) this.raf = requestAnimationFrame(t => this.frame(t));
   }
 
   /** Change scene. */
   go(scene: Scene): void {
-    this.scene?.exit();
+    this.scene?._leave();
     scene.game = this;
     this.scene = scene;
     scene.enter();

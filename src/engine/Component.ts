@@ -13,5 +13,6 @@ export abstract class Component {
   update(_dt: number): void {}
   /** Drawing. The canvas is already transformed to the entity's position, rotation and scale. */
   draw(_ctx: CanvasRenderingContext2D): void {}
+  /** Called once when the entity, an ancestor, or its scene is removed. */
   onRemove(): void {}
 }

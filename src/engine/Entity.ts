@@ -20,6 +20,7 @@ export class Entity {
   readonly children: Entity[] = [];
   private readonly components: Component[] = [];
   private dead = false;
+  private removed = false;
 
   constructor(name = 'Entity', x = 0, y = 0) { this.name = name; this.x = x; this.y = y; }
 
@@ -43,15 +44,28 @@ export class Entity {
   worldY(): number { return this.y + (this.parent ? this.parent.worldY() : 0); }
 
   /** @internal */
-  _update(dt: number): void {
-    if (!this.active) return;
-    for (const c of this.components) if (c.enabled) c.update(dt);
-    for (const ch of this.children) ch._update(dt);
-    for (let i = this.children.length - 1; i >= 0; i--) if (this.children[i].dead) this.children.splice(i, 1);
+  _update(dt: number, parentActive = true): void {
+    if (this.dead) return;
+    const active = parentActive && this.active;
+    if (active) {
+      for (const c of this.components) {
+        if (c.enabled) c.update(dt);
+        if (this.dead) return;
+      }
+    }
+    // Destruction still takes effect in a paused subtree.
+    for (const ch of this.children) ch._update(dt, active);
+    for (let i = this.children.length - 1; i >= 0; i--) {
+      const child = this.children[i];
+      if (child.dead) {
+        this.children.splice(i, 1);
+        child._remove();
+      }
+    }
   }
   /** @internal */
   _draw(ctx: CanvasRenderingContext2D): void {
-    if (!this.visible || !this.active) return;
+    if (this.dead || !this.visible || !this.active) return;
     ctx.save();
     ctx.translate(this.x, this.y);
     if (this.rotation) ctx.rotate(this.rotation);
@@ -61,5 +75,13 @@ export class Entity {
     ctx.restore();
   }
   /** @internal */
-  _remove(): void { for (const c of this.components) c.onRemove(); for (const ch of this.children) ch._remove(); }
+  _remove(): void {
+    if (this.removed) return;
+    this.removed = this.dead = true;
+    for (const c of this.components) c.onRemove();
+    for (const ch of this.children) ch._remove();
+    this.children.length = 0;
+    this.parent = null;
+    this.scene = null;
+  }
 }

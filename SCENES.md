@@ -1,3 +1,10 @@
+## Canvas 2D input and scene ownership
+
+- For a single tap use the existing `pointer` binding. The first active contact supplies `input.pointer`. Lifting a second finger keeps the first held. The aggregate binding releases when the last contact ends.
+- For simultaneous controls, read `game.input.pointers` each fixed step. Assign each pointer ID to a control when it first appears and drop that assignment when its ID disappears. Coordinates are in game units. Cancellation removes the affected ID. Blur and pause clear held input.
+- A scene owns its spawned entities. `game.go(next)` runs the old scene's `exit()` and then removes its entities and descendants. Release scene listeners in `exit()` and component listeners or sounds in `onRemove()`. Keep persistent data outside the scene and create fresh entities in `enter()`.
+- Optional browser checks run with `npm run test:engine` after installing Chromium with `npx playwright install chromium` or setting `LOOPCADE_CHROME` to a local Chrome executable.
+
 ## Mobile scene checks
 
 For every 3D game, measure the actual renderer before editing geometry and after representative changes. Use the same viewport, pixel ratio, quality mode, camera route and seed. Compare a still, a turn past dense foliage, a busy moment, a reset and a second visit. Preserve collisions and animation. Do not trade off readability, draw distance or crowd density without evidence.

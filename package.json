@@ -34,6 +34,7 @@
     "prebuild:standalone": "node tools/prepare.mjs",
     "roadmap": "node tools/roadmap.mjs",
     "test": "npm run test:kit",
+    "test:engine": "node --test tools/engine.test.mjs",
     "test:kit": "node --test tools/guards.test.mjs tools/architecture.test.mjs tools/beta.test.mjs",
     "test:guards": "node --test tools/guards.test.mjs",
     "quality": "node tools/quality.mjs",

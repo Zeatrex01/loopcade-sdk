@@ -25,7 +25,7 @@
       "files": [
         {
           "path": "src/engine/Input.ts",
-          "sha256": "37b663c2d44fdfde9e81e5f631f3065af24ddfaae5d22654d0db89d1d7a1d7bd"
+          "sha256": "73a5e61dd48776c9cc231926e708d02a2bab84b7760bb808348e37c0092b39a7"
         }
       ]
     },
@@ -121,15 +121,15 @@
       "files": [
         {
           "path": "src/engine/Scene.ts",
-          "sha256": "23ca9148d0d42bd27607cd8dcbc5e3561330256e304f4b132ad7860a6a5d427d"
+          "sha256": "1fdb72e6c2146afe7459eaecd2ab0f68e9ff743262a245c07bca85f45ed9c690"
         },
         {
           "path": "src/engine/Entity.ts",
-          "sha256": "655554aaae44d434e833017a1b637c2fd4755328422d7705e08cfbcec22c6658"
+          "sha256": "d7c91df8ce96b2c80cd9f1a4a49af8e955d8067252f46756e5e7db978e6ea76f"
         },
         {
           "path": "src/engine/Component.ts",
-          "sha256": "279aacac513b6a330072de185b087dbc102a1632a00d43a5158a46dbdd105d30"
+          "sha256": "24f2f4d4205dad39fe1d4f0ca4f7c9e4c18f12f031cf657eeaa92b5bbbe41186"
         },
         {
           "path": "src/engine/components.ts",
@@ -155,7 +155,7 @@
       "files": [
         {
           "path": "src/engine/Game.ts",
-          "sha256": "b02d3d7e9d95f17ca8f8deab1db452d8bc38355f43c1983183bf01acd0273063"
+          "sha256": "3ed16821e9207796254c074992a7ae2256b59e735a55d1279803df910dd03c14"
         }
       ]
     },

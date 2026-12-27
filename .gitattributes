@@ -1,2 +1,3 @@
 **/sdk-*.js text eol=lf
 art/sprites/*.svg text eol=lf
+src/engine/*.ts text eol=lf

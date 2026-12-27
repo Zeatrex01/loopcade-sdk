@@ -13,7 +13,15 @@ export abstract class Scene {
 
   /** When the scene opens. Create entities here. */
   abstract enter(): void;
+  /** Called before this scene's entities are removed. Release scene-owned resources here. */
   exit(): void {}
+
+  /** @internal Game owns scene transitions, including cleanup when exit is overridden. */
+  _leave(): void {
+    this.exit();
+    for (const e of this.entities) e._remove();
+    this.entities.length = 0;
+  }
   /** Called before entities: scene logic (score, spawning...). */
   update(_dt: number): void {}
   /** UI drawn after entities (score text etc.). */
