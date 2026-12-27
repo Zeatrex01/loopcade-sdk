@@ -3,7 +3,9 @@
 <!-- Loopcade guide -->
 ## Before editing a game
 
-**Loopcade Kit guide.24 · SDK 1.5.0**
+**Loopcade Kit · Public Beta 1 · SDK 1.5.0**
+
+[Choose a starting point](WORKFLOW.md#one-repository-plan) before editing. Inspect existing projects first. For a playable game, follow [SDK.md](SDK.md) on a copy and preserve the existing engine. For a new game, start from the Kit in a fresh folder with the 2D engine in `src/engine/`. Both paths use the official SDK. In `loopcade.json`, keep `kit` aligned with the SDK version. The distribution ID `guide.24` belongs to the development tools.
 
 Read the local upload rules with `npm run rules`. Use Node 22.15 or newer and install the template dependencies with `npm ci`. Run `npm run dev` to play, `npm run build` for the web or `npm run build:offline` for offline play. You can start and build without a test browser, a plan or a report. The Kit gives advice during development. Actual compilation errors still need fixing. Site upload rules are unchanged.
 

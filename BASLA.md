@@ -1,6 +1,10 @@
 # Loopcade Kit · Türkçe başlangıç
 
-**guide.24 · public-beta.1 · SDK 1.5.0**
+**Açık Beta 1 · SDK 1.5.0**
+
+[Hazır oyuna SDK](#oyunum-zaten-var) · [Yeni oyuna Kit ve 2D Engine](#fikrim-var-ilk-turu-nasıl-oynarım) · [Ajan ve dal planı](WORKFLOW.md#tek-depo-plani)
+
+Ajana [kit dalının bağlantısını](https://github.com/Zeatrex01/loopcade-sdk/tree/kit) ver. Oynanabilen bir prototip varsa kendi motorunu koruyarak başla. Her iki yolda da Loopcade bağlantısını SDK sağlar.
 
 [English](README.md) · [Yol haritası](ROADMAP.md) · [Tarayıcıda aç](roadmap.html)
 
@@ -39,7 +43,7 @@ Yalnız seçtiğin çıktı klasörünün içini sıkıştır. `index.html` ve `
 - `npm run rules` yerel paket kurallarını gösterir. `npm run check` web paketini kontrol eder.
 - Örnek oyunu tarayıcıda sınamak için önce `npx playwright install chromium`, ardından `npm run test:game` çalıştır. `npm run insights` yerel sonuçları özetler. Atlanan test, başarı sayılmaz.
 - Android için [USB kılavuzunu](DEVICE.md) izle. Tarayıcı benzetimi fiziksel telefon ölçümü yerine geçmez.
-- Kendi oyununa geçerken [senaryoları](SCENARIOS.md) ve [ilk eylemi](QA.md) oyununa uyarla. Geri bildirimde sürümü, cihazı ve sorunu tekrarlama adımını yaz. Kişisel bilgilerini ve kayıt dosyalarını paylaşma.
+- Kendi oyununa geçerken [senaryoları](SCENARIOS.md) ve [ilk eylemi](QA.md) oyununa uyarla. Geri bildirimde sürümü (dağıtım kodu `guide.24`), cihazı ve sorunu tekrarlama adımını yaz. Kişisel bilgilerini ve kayıt dosyalarını paylaşma.
 
 Kit’in önerileri, testleri ve raporları isteğe bağlıdır. Kodun veya oyunun ihtiyaç duyduğu bir görselin derlenememesi yine düzeltilmelidir. Sitenin yükleme kuralları geçerlidir.
 

@@ -1,12 +1,14 @@
 # Loopcade Kit
 
-**guide.24 · public-beta.1 · SDK 1.5.0**
+**Public Beta 1 · SDK 1.5.0**
+
+[Existing game → SDK](#add-the-sdk-to-a-game-you-already-have) · [New game → Kit + 2D Engine](#five-minute-start) · [Agent and branch workflow](WORKFLOW.md#one-repository-plan)
 
 [Türkçe başlangıç](BASLA.md) · [Roadmap / Yol haritası](ROADMAP.md) · [Offline roadmap](roadmap.html#en)
 
 Choose a starting point. Use the 2D sample for a new idea, or [add the SDK to an existing game](#add-the-sdk-to-a-game-you-already-have) while keeping your engine, controls and save keys. Work on a copy. For a read-only review, run `npm run architecture -- --src "../my-game/src"` in the installed Kit.
 
-The beta runs locally. Website access, hosted stress tests and publishing permissions are separate. The website download can still be an earlier release. Check `loopcade.distribution` in this folder’s `package.json` before comparing versions.
+The beta runs locally. Website access, hosted stress tests and publishing permissions are separate. The website download can still be an earlier release. For compatibility checks, this release uses `guide.24` in `package.json` under `loopcade.distribution`.
 
 ## Local by default
 
