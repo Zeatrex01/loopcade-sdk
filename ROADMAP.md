@@ -27,7 +27,10 @@ Kit, geliştiriciye ve kodlama ajanına başlangıç örneği, modüler 2D motor
 ### Öncelik 2 · Aynı altyapıyı farklı oyunlarda kullan
 
 - **Kit · Modül kurulumu** — Ajan seçilen modülleri ve sürümlerini yeni bir klasöre kurabilsin. Örneğin kimliği, görselleri ve kayıtları taşınmasın. Aynı kurulum ağsız oynanabilen bir paket de üretsin.
-- **Engine · Animasyon ve çarpışma** — İsteğe bağlı 2D animasyon oynatma, kare olayları ve vuruş alanlarını birlikte dene. 30, 60 ve 120 kare/sn hızlarında aynı hamle aynı anda tek vuruş üretmeli. Duraklatma fazladan olay üretmemeli.
+- **Kit · Yerel varlık arama** — İsteğe bağlı Artbench bağlantısını dene. İzin verilen katalogda ad, tür ve kullanım durumuyla ara. Ajan kaynağı ve bilinen lisansı göstersin. Seçilmeyen dosyalar ve yerel yollar pakete girmesin. Katalog olmadan da derleme çalışsın.
+- **Engine · Keyframe bağlantısı** — Keyframe’in mevcut web oynatıcısını ve hazır kare dizilerini karşılaştır. Oyun saatini, kare sürelerini ve ayak hizasını koru. Aynı sahnede yükleme boyutunu ve kare sürelerini ölç. Animasyonsuz oyun bu bağımlılığı almasın.
+- **Kit · Animasyon denetimi** — İsteğe bağlı olarak iskelet sürümlerini karşılaştır, eksik kemikleri ve klipleri bildir. Telefonda önceden hesaplanmış hareketi özgün hareketle karşılaştır. Özgün dosyayı koru.
+- **Engine · Vuruş zamanı** — Kare olaylarını ve vuruş alanlarını birlikte dene. 30, 60 ve 120 kare/sn hızlarında aynı hamle aynı oyun anında tek vuruş üretmeli. Duraklatma fazladan olay üretmemeli.
 - **Kit · İki oyunla doğrulama** — Bir bulmaca ve bir aksiyon oyununun kopyasında değişen dosyaları, yanlış uyarıları ve kayıt uyumunu karşılaştır. Yeni bir geliştirici örneği kurup tek kuralı yardımsız değiştirebilmeli.
 - **Mobil · Uzun oturum** — Android ve iPhone’da ekran dönüşünü, arka plandan dönüşü ve çevrimdışı açılışı kontrol et. Aynı sahnede ilk ve son dakikanın kare sürelerini karşılaştır.
 - **Ayrı site çalışması** — İndirme ve kılavuzdaki sürümü ve ZIP dosyasının SHA-256 değerini eşleştir. Cihazda kalan 5, 15 ve 30 dakikalık senaryo denemeleri site planındadır. Kararlı sürümü kurulum, kayıt ve cihaz kanıtlarıyla değerlendir.
@@ -61,7 +64,10 @@ The Kit gives developers and coding agents a sample, a modular 2D engine and opt
 ### Priority 2 · Reuse the same modules across games
 
 - **Kit · Module setup** — Let an agent install selected, pinned modules into a fresh folder. Leave sample IDs, artwork and saves behind. Verify that the same setup produces a playable offline build.
-- **Engine · Animation and collisions** — Try optional 2D animation playback, frame events and hitboxes together. At 30, 60 and 120 FPS, the same move should land one hit at the same simulation time. Pausing should add no events.
+- **Kit · Local asset search** — Try an optional Artbench connection. Search an authorized catalog by name, type and usage. Show the source and any known license. Keep unselected files and local paths out of the build. Building should work without a catalog.
+- **Engine · Keyframe integration** — Compare Keyframe’s existing web playback with pre-rendered sprite sheets. Preserve game time, frame durations and foot anchors. Measure download size and frame times in the same scene. Games without animation should ship neither dependency.
+- **Kit · Animation checks** — Offer optional rig comparisons and warnings about missing bones or clips. Compare baked motion against the original on a phone. Preserve the source file.
+- **Engine · Hit timing** — Test frame events and hitboxes together. At 30, 60 and 120 FPS, the same move should land one hit at the same simulation time. Pausing should add no events.
 - **Kit · Two game trials** — Compare changed files, misleading warnings and save compatibility on copies of a puzzle game and an action game. A new developer should be able to install the sample and change a rule unaided.
 - **Mobile · Long sessions** — Check rotation, resume and offline startup on Android and iPhone. Compare frame times in the same scene during the first and last minute.
 - **Separate website work** — Match the download version and ZIP checksum to the guide. The website plan includes 5, 15 and 30 minute scenarios with on-device results. Review installation, saves and device evidence before a stable release.
