@@ -41,6 +41,11 @@ export function character(skeleton, atlas, pages, fallbackImage) {
 
 Call `actor.update(dt)` with seconds from the game’s fixed step. Call `actor.draw(ctx, x, y, scale)` during drawing. Use the game clock so pausing stops playback. For a skeleton, `actor.play(name, loop)` returns false for an unknown clip. A strip uses equal-width frames in one row and an anchor in frame pixels. For a strip-only game, import just `sheetActor` and skip the Keyframe setup.
 
+- Supply a decoded image. A 103-pixel strip with five frames uses a source width of 20.6 pixels. Keep that fraction when drawing. A strip needs at least one pixel per frame. Give one positive duration in milliseconds per frame.
+- Use `loop: false` to hold the last frame. Zero, invalid or negative deltas do not advance the actor. Use the optional `onEvent` callback on a skeleton for authored markers. Keep hit detection in the fixed game update.
+- For a timing check, place a marker at 0.25 seconds in a one-second clip. Expect the first event on step 15 at 60 Hz and step 30 at 120 Hz. Pause, resume, then check that each loop emits it once. Drawing the same pose again must never trigger a hit.
+- If a skeleton or strip is incomplete, keep the game's own fallback available. The example assumes a valid fallback image. An invalid actor configuration throws during setup so the caller can select another renderer.
+
 ## Local Spine Toolbox
 
 Use a trusted local Toolbox folder containing `site/core/spinecheck.js` and, for comparisons, `site/core/skeldiff.js`. These optional tools are not included in the Kit.
@@ -53,4 +58,4 @@ Omit `--before` to inspect a single skeleton. Review reported findings, removed 
 
 ## For agents
 
-Read the JSON status. `unavailable` means the operation did not run successfully. `review` flags findings or rig changes for a human. Never count missing evidence as a pass. Continue developing without optional tools. Run the local adapter tests with `node --test tools/art.test.mjs`.
+Read the JSON status. `unavailable` means the operation did not run successfully. `review` flags findings or rig changes for a human. Never count missing evidence as a pass. Continue developing without optional tools. Run the local adapter tests with `npm run test:art`.
