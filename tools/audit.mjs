@@ -157,6 +157,8 @@ if(!flag('--source-only')){
   if(/\.(?:bak|zip|apk|aab|psd|blend|map|p8|jks|keystore)$|(^|\/)\.env(?:\.|$)/i.test(file))warn('development-file',file,size,true)
   if(/\.(js|mjs|cjs|css|html?|svg|webmanifest|json)$/i.test(file)){
    const text=buf.toString()
+   if(/\.json$/i.test(file)&&/"format"\s*:\s*"loopcade-version\/1"/.test(text))
+    warn('version-record',file,{uses:['local build history'],action:'Keep version records outside the game ZIP. See PROTECTION.md.'})
    if(!/runtime-assets\.json$/.test(file))refs.push(text)
    const own=text.match(/\b[A-Z]:\\{1,2}Users\\{1,2}[^\\\s"'<>|]+|(?<![\w.])\/(?:home|Users)\/[a-z][\w.-]*\//i)
    if(own)warn('machine-path',file,{uses:['a folder of one computer'],action:'Use a relative path. It fails elsewhere and shows a user name.'})

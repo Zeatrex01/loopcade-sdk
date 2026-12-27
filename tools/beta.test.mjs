@@ -42,10 +42,10 @@ test('local links in top-level guides resolve inside the extracted Kit', () => {
   }
 })
 
-test('game development and build commands have no testing or roadmap prerequisite', () => {
+test('development and builds never require tests, a roadmap or a version record', () => {
   for (const cmd of ['dev','build','build:standalone','build:offline']) {
     for (const prefix of ['pre','','post']) {
-      assert.doesNotMatch(scripts[prefix+cmd] || '', /test:|roadmap|insights|architecture|playwright|check:|--strict/)
+      assert.doesNotMatch(scripts[prefix+cmd] || '', /\btest\b|roadmap|insights|architecture|playwright|protection|check:|--strict/)
     }
   }
 })

@@ -5,8 +5,8 @@
    --note adds one short line to the report. --restart forgets the first measurement and starts a new comparison.
    Runs locally. No account, API key or upload. Report: .loopcade/test-report.json (format: loopcade-test/1)
    Exit code: 0 = passed, 1 = something failed, 2 = nothing failed but a test could not run. */
-import { closeSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
+import { closeSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { packageFiles } from './package-files.mjs';
 import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -26,26 +26,13 @@ if ((noteAt >= 0 && (!note || note.startsWith('--'))) || args.some(a => !['dist'
 
 let code = ''; // The game's own scripts, without the SDK.
 let measured = false; // The first-action test needs the start and end events of src/metrics.js.
-/* Identifies the exact package. Same input as the site's stored file list: "<sha256>  <path>\n" per file, sorted by path. */
 function fingerprint() {
-  const rows = [];
-  let bytes = 0;
   measured = false; code = '';
-  (function walk(prefix) {
-    for (const name of readdirSync(dir + '/' + prefix)) {
-      const path = prefix + name, stat = lstatSync(dir + '/' + path);
-      if (stat.isDirectory()) walk(path + '/');
-      else if (stat.isFile()) {
-        const body = readFileSync(dir + '/' + path);
-        bytes += body.length;
-        if (/\.(html|m?js)$/i.test(name) && body.includes('LoopcadeMetrics')) measured = true;
-        if (/\.(html|m?js)$/i.test(name) && !path.startsWith('loopcade/')) code += body;
-        rows.push([path, createHash('sha256').update(body).digest('hex')]);
-      } else throw Error('Remove symbolic links and special files from the build.');
-    }
-  })('');
-  rows.sort((a, b) => (a[0] < b[0] ? -1 : 1));
-  return { sha256: createHash('sha256').update(rows.map(([path, sum]) => sum + '  ' + path + '\n').join('')).digest('hex'), files: rows.length, bytes };
+  return packageFiles(dir, (path, body) => {
+    if (!/\.(html|m?js)$/i.test(path)) return;
+    if (body.includes('LoopcadeMetrics')) measured = true;
+    if (!path.startsWith('loopcade/')) code += body;
+  }).package;
 }
 
 // Output goes to a file: a pipe can lose the end of the output on Windows when the tool exits.
