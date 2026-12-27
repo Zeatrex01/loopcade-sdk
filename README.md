@@ -139,6 +139,8 @@ Vite prints "can't be bundled without type=module" for the SDK line. That is exp
 
 ## More
 
+- [Optional art tools](ART.md) for Artbench catalog search, Keyframe playback and local rig checks.
+
 - [SDK.md](SDK.md): every SDK call, saving, run recording, offline packages and file limits
 - [MOBILE.md](MOBILE.md), [LAYOUTS.md](LAYOUTS.md), [SCENES.md](SCENES.md): phone menus, screen layouts and large scenes
 - [DEV-NOTES.md](DEV-NOTES.md): lets a tester's note carry the place in the game
