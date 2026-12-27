@@ -15,6 +15,7 @@
     "check:site": "node tools/check.mjs dist",
     "shots": "node tools/shots.mjs dist public",
     "review": "node tools/review.mjs",
+    "protection": "node tools/protection.mjs",
     "rules": "node tools/budget.mjs --rules",
     "budget": "node tools/budget.mjs",
     "modules": "node tools/modules.mjs",
@@ -35,7 +36,8 @@
     "roadmap": "node tools/roadmap.mjs",
     "test": "npm run test:kit",
     "test:engine": "node --test tools/engine.test.mjs",
-    "test:kit": "node --test tools/guards.test.mjs tools/architecture.test.mjs tools/beta.test.mjs",
+    "test:art": "node --test tools/art.test.mjs tools/animation.test.mjs",
+    "test:kit": "node --test tools/guards.test.mjs tools/architecture.test.mjs tools/beta.test.mjs tools/protection.test.mjs",
     "test:guards": "node --test tools/guards.test.mjs",
     "quality": "node tools/quality.mjs",
     "test:game": "npm run build && node tools/test.mjs dist",
@@ -59,7 +61,7 @@
   "loopcade": {
     "template": 13,
     "distribution": "guide.24",
-    "channel": "public-beta.1",
+    "channel": "beta.2-rc.1",
     "sdk": "1.5.0"
   },
   "engines": {

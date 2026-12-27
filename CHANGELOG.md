@@ -1,5 +1,12 @@
 # Changelog
 
+## Beta 2 RC1 · unreleased
+
+- SDK 1.5.0 and the `guide.24` compatibility ID stay unchanged. The original Beta 1 ZIP is still available.
+- The 2D engine tracks fingers separately and releases removed children and scene listeners.
+- [Optional art tools](ART.md) support local asset search, rig comparisons and Canvas playback. Resized strips can have fractional frame widths. Clip events and poses follow the game clock across loops.
+- [Local game protection records](PROTECTION.md) list package and file digests with optional prior records and a developer statement. They never run as part of a game build.
+
 ## guide.24 · public-beta.1
 
 - Standalone Loopcade Kit with SDK 1.5.0. Web, offline and standalone game builds run independently of reports and browser tests.

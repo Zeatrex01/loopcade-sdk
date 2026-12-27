@@ -7,23 +7,25 @@
     "stages": [
       {
         "id": "beta",
-        "label": "Bugün",
+        "label": "Beta 2 adayı",
         "title": "İki başlangıç yolu",
         "items": [
           ["Çalışan oyun veya prototip", "Bir kopyada SDK 1.5.0 bağlantısını kontrol et. Motoru, kontrolleri, oyun kimliğini ve kayıt anahtarlarını koru. Mimari inceleme kaynakları değiştirmeden okur."],
           ["Fikir veya erken taslak", "Önce eldeki dosyaları incele. Yeni klasörde Pati Kaç örneğini çalıştır. Kit’in 12 modülünden ihtiyacın olanları seç. Oyunun kurallarını ortak motordan ayrı tut."],
           ["Yerel araçlar", "Web ve çevrimdışı paket oluşturabilirsin. Kayıt kurtarma, duraklatma, kare süresi, görseller ve Android USB denemelerini ihtiyacına göre seç."],
-          ["Cihaz kanıtı", "Galaxy S9’da Chrome ile yerel oynatıcıya önceden indirilen Pati Kaç uçak modunda yeniden açıldı. Rekor ve tercihler korundu. iOS ve canlı siteden indirme henüz doğrulanmadı."]
+          ["Engine · Dokunma ve sahneler", "İki parmağı bağımsız izle. Sahne değişiminde eski dinleyicileri ve alt nesneleri bırak. Tarayıcı testleri iptal, duraklatma ve 20 yeniden başlatmayı kapsar."],
+          ["Görsel ve animasyon", "Artbench ile yerel katalogda ara, Keyframe ile iskeleti veya hazır kare dizisini oynat. Spine Toolbox ile kaybolan kemik ve klipleri kontrol et. Bu araçlar oyun derlemesine kendiliğinden eklenmez."],
+          ["Oyun Koruması · Yerel kayıt", "Paketin ve dosyalarının SHA-256 özetlerini kaydet. Önceki sürümleri ve varsa geliştiricinin yayın beyanını ekle. Bir özet tek başına telif sahipliğini kanıtlamaz."]
         ]
       },
       {
         "id": "validation",
         "label": "Öncelik 1",
-        "title": "Kontrol ve sahne güvenilirliği",
+        "title": "Gerçek cihazda doğrulama",
         "items": [
-          ["Engine · Dokunma", "Parmakları ayrı izle. Hareket tuşu basılıyken ikinci parmakla saldırıp bıraktığında hareket sürmeli. Tarayıcı bir dokunuşu iptal ettiğinde yalnız o komut sonlanmalı."],
-          ["Engine · Temizleme", "Silinen alt nesnenin kaynaklarını bir kez serbest bırak. Sahne değişiminde hangi nesnelerin korunacağını tanımla. 20 yeniden başlatmada ses, olay dinleyicisi veya güncelleme sayısı birikmemeli."],
-          ["Kit · Tekrarlanabilir denemeler", "Bu durumları isteğe bağlı testlere ekle. İki parmak, iptal ve yeniden başlatma adımlarını önce tarayıcıda, sonra gerçek Android’de karşılaştır. Testler kapalıyken de oyun açılmalı."],
+          ["Önceki telefon denemesi", "Galaxy S9’da önceki sürümün önceden indirilen Pati Kaç kopyası uçak modunda yeniden açıldı. Rekor ve tercihler korundu. Beta 2 adayında ayrıca doğrula."],
+          ["Animasyon ve temas", "Aynı hareketin iskelet ve kare dizisi sürümlerini karşılaştır. 30, 60 ve 120 Hz’de ayak konumunu, tek vuruşu ve duraklatmayı kontrol et. İndirme boyutunu ve kare sürelerini ölç."],
+          ["Uzun oturum", "Android ve iPhone’da iki parmak, ekran dönüşü, arka plandan dönüş ve ağsız açılışı dene. İlk ve son dakika kare sürelerini ve ölçülebilen cihaz sıcaklığını kaydet."],
           ["Kit · SDK uyumu", "Yerel dosya doğrulamasını kararlı SDK etiketiyle otomatik karşılaştırmaya genişlet. Fark varsa bakım ekibine bildir. Oyun dosyalarını kendiliğinden değiştirme."]
         ]
       },
@@ -33,12 +35,9 @@
         "title": "Aynı altyapıyı farklı oyunlarda kullan",
         "items": [
           ["Kit · Modül kurulumu", "Ajan seçilen modülleri ve sürümlerini yeni bir klasöre kurabilsin. Örneğin kimliği, görselleri ve kayıtları taşınmasın. Aynı kurulum ağsız oynanabilen bir paket de üretsin."],
-          ["Kit · Yerel varlık arama", "İsteğe bağlı Artbench bağlantısını dene. İzin verilen katalogda ad, tür ve kullanım durumuyla ara. Ajan kaynağı ve bilinen lisansı göstersin. Seçilmeyen dosyalar ve yerel yollar pakete girmesin. Katalog olmadan da derleme çalışsın."],
-          ["Engine · Keyframe bağlantısı", "Keyframe’in mevcut web oynatıcısını ve hazır kare dizilerini karşılaştır. Oyun saatini, kare sürelerini ve ayak hizasını koru. Aynı sahnede yükleme boyutunu ve kare sürelerini ölç. Animasyonsuz oyun bu bağımlılığı almasın."],
-          ["Kit · Animasyon denetimi", "İsteğe bağlı olarak iskelet sürümlerini karşılaştır, eksik kemikleri ve klipleri bildir. Telefonda önceden hesaplanmış hareketi özgün hareketle karşılaştır. Özgün dosyayı koru."],
-          ["Engine · Vuruş zamanı", "Kare olaylarını ve vuruş alanlarını birlikte dene. 30, 60 ve 120 kare/sn hızlarında aynı hamle aynı oyun anında tek vuruş üretmeli. Duraklatma fazladan olay üretmemeli."],
           ["Kit · İki oyunla doğrulama", "Bir bulmaca ve bir aksiyon oyununun kopyasında değişen dosyaları, yanlış uyarıları ve kayıt uyumunu karşılaştır. Yeni bir geliştirici örneği kurup tek kuralı yardımsız değiştirebilmeli."],
-          ["Mobil · Uzun oturum", "Android ve iPhone’da ekran dönüşünü, arka plandan dönüşü ve çevrimdışı açılışı kontrol et. Aynı sahnede ilk ve son dakikanın kare sürelerini karşılaştır."],
+          ["Oyun Koruması · Geliştirici paneli", "Yayın sırasında sürüm kaydı oluşturmayı, doğrulanmış yükleme ve yayın tarihlerini, sürüm geçmişini, indirilebilir raporu ve izinsiz kopya bildirimini değerlendir."],
+          ["Dağıtım seçenekleri", "Sürüme özel filigranı, kod küçültmeyi ve karmaşıklaştırmayı yalnızca dağıtım kopyalarında karşılaştır. Alan adı ve çevrimdışı izinleri oyun bazında değerlendir. Oyuncuları izleme veya sürekli bağlantı isteme. Resmî skor ve başarımların sunucu doğrulamasını ayrıca incele."],
           ["Ayrı site çalışması", "İndirme ve kılavuzdaki sürümü ve ZIP dosyasının SHA-256 değerini eşleştir. Cihazda kalan 5, 15 ve 30 dakikalık senaryo denemeleri site planındadır. Kararlı sürümü kurulum, kayıt ve cihaz kanıtlarıyla değerlendir."]
         ]
       }
@@ -54,23 +53,25 @@
     "stages": [
       {
         "id": "beta",
-        "label": "Available now",
+        "label": "Beta 2 candidate",
         "title": "Two starting points",
         "items": [
           ["Working game or prototype", "Check the SDK 1.5.0 integration on a copy. Preserve the engine, controls, game ID and save keys. The architecture review reads source files without changing them."],
           ["Idea or early draft", "Inspect any existing files first. Run the Pati Kaç sample in a fresh folder. Pick the modules you need from the 12 available. Keep game rules separate from shared engine code."],
           ["Local tools", "Build web and offline packages. Choose the checks you need for save recovery, pause, frame timing, artwork and Android over USB."],
-          ["Device evidence", "On a Galaxy S9 in Chrome, a preloaded copy of Pati Kaç reopened in airplane mode in the local player. The high score and preferences persisted. iOS and downloads from the live site remain unverified."]
+          ["Engine · Input and scenes", "Track two fingers independently. Release listeners and children on scene changes. Browser tests cover cancellations, pauses and 20 restarts."],
+          ["Art and animation", "Search a local Artbench catalog, play a Keyframe skeleton or frame strip, and compare bones and clips with Spine Toolbox. The game build never adds these tools automatically."],
+          ["Game protection · Local record", "Record package and file SHA-256 digests. Include selected prior versions and an optional publication statement. Digests alone cannot establish ownership."]
         ]
       },
       {
         "id": "validation",
         "label": "Priority 1",
-        "title": "Reliable input and scene changes",
+        "title": "Test on real devices",
         "items": [
-          ["Engine · Touch", "Track each finger independently. Holding movement while tapping and releasing attack should keep movement active. A cancelled touch should end only its own action."],
-          ["Engine · Cleanup", "Release resources exactly once when a child is destroyed. Define what persists across scenes. After 20 restarts, sounds, listeners and update calls should stay at their baseline counts."],
-          ["Kit · Repeatable checks", "Add optional scenarios for two fingers, cancellation and restart. Compare browser results with a physical Android device. The game should also start with all checks disabled."],
+          ["Earlier device run", "On a Galaxy S9, a previously downloaded build of the sample reopened in airplane mode with its high score and settings intact. Repeat with the Beta 2 candidate."],
+          ["Animation and contact", "Compare a skeleton and a baked strip of the same move. Check foot placement, single hits and pause at 30, 60 and 120 Hz. Measure transfer size and frame times."],
+          ["Long sessions", "Check two fingers, rotation, resume and offline startup on Android and iPhone. Compare the first and last minute of frame times and record device temperature when available."],
           ["Kit · SDK compatibility", "Extend the local integrity check to compare against the stable SDK tag automatically. Notify maintainers of differences. Leave game files untouched."]
         ]
       },
@@ -80,12 +81,9 @@
         "title": "Reuse the same modules across games",
         "items": [
           ["Kit · Module setup", "Let an agent install selected, pinned modules into a fresh folder. Leave sample IDs, artwork and saves behind. Verify that the same setup produces a playable offline build."],
-          ["Kit · Local asset search", "Try an optional Artbench connection. Search an authorized catalog by name, type and usage. Show the source and any known license. Keep unselected files and local paths out of the build. Building should work without a catalog."],
-          ["Engine · Keyframe integration", "Compare Keyframe’s existing web playback with pre-rendered sprite sheets. Preserve game time, frame durations and foot anchors. Measure download size and frame times in the same scene. Games without animation should ship neither dependency."],
-          ["Kit · Animation checks", "Offer optional rig comparisons and warnings about missing bones or clips. Compare baked motion against the original on a phone. Preserve the source file."],
-          ["Engine · Hit timing", "Test frame events and hitboxes together. At 30, 60 and 120 FPS, the same move should land one hit at the same simulation time. Pausing should add no events."],
           ["Kit · Two game trials", "Compare changed files, misleading warnings and save compatibility on copies of a puzzle game and an action game. A new developer should be able to install the sample and change a rule unaided."],
-          ["Mobile · Long sessions", "Check rotation, resume and offline startup on Android and iPhone. Compare frame times in the same scene during the first and last minute."],
+          ["Game protection · Developer panel", "Evaluate automatic records at release, verified upload and publication dates, version history, downloadable reports and a way to report unauthorized copies."],
+          ["Distribution options", "Compare release-specific watermarks, minification and obfuscation on distribution copies only. Consider domain and offline preferences per game. Preserve offline play without tracking players. Assess server verification of official scores and achievements separately."],
           ["Separate website work", "Match the download version and ZIP checksum to the guide. The website plan includes 5, 15 and 30 minute scenarios with on-device results. Review installation, saves and device evidence before a stable release."]
         ]
       }

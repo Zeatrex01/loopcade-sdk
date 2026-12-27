@@ -39,6 +39,8 @@ Share the [kit branch](https://github.com/Zeatrex01/loopcade-sdk/tree/kit) with 
 
 ## Compatibility
 
+Beta 2 RC1 is a candidate. It uses SDK 1.5.0 and keeps the `guide.24` compatibility ID. There is no new release tag or website download yet.
+
 | Kit | SDK | Distribution | Published source |
 | --- | --- | --- | --- |
 | Public Beta 1 | [1.5.0](https://github.com/Zeatrex01/loopcade-sdk/tree/v1.5.0) | `guide.24` | [Original ZIP](https://github.com/Zeatrex01/loopcade-sdk/releases/download/guide.24-public-beta.1/Loopcade-Kit-guide.24-public-beta.1.zip) |

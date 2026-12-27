@@ -1,8 +1,10 @@
 # Loopcade Kit · Türkçe başlangıç
 
-**Açık Beta 1 · SDK 1.5.0**
+**Beta 2 yayın adayı 1 · SDK 1.5.0**
 
 [Hazır oyuna SDK](#oyunum-zaten-var) · [Yeni oyuna Kit ve 2D Engine](#fikrim-var-ilk-turu-nasıl-oynarım) · [Ajan ve dal planı](WORKFLOW.md#tek-depo-plani)
+
+Bu dosyalar deneme sürümüdür. [Beta 1 indirme bağlantısı](WORKFLOW.md#compatibility) korunuyor.
 
 Ajana [kit dalının bağlantısını](https://github.com/Zeatrex01/loopcade-sdk/tree/kit) ver. Oynanabilen bir prototip varsa kendi motorunu koruyarak başla. Her iki yolda da Loopcade bağlantısını SDK sağlar.
 
@@ -40,6 +42,8 @@ Yalnız seçtiğin çıktı klasörünün içini sıkıştır. `index.html` ve `
 
 ## İsteğe bağlı kontroller
 
+- [Animasyon ve görsel araçları](ART.md) ile yerel katalogda ara, iskeletleri karşılaştır veya hazır kare dizilerini oynat.
+- [Oyun Koruması](PROTECTION.md) için `npm run protection -- dist --save web-1` ile paket ve dosya özetlerini yerel bir rapora kaydet. Raporu oyuna ekleme.
 - `npm run rules` yerel paket kurallarını gösterir. `npm run check` web paketini kontrol eder.
 - Örnek oyunu tarayıcıda sınamak için önce `npx playwright install chromium`, ardından `npm run test:game` çalıştır. `npm run insights` yerel sonuçları özetler. Atlanan test, başarı sayılmaz.
 - Android için [USB kılavuzunu](DEVICE.md) izle. Tarayıcı benzetimi fiziksel telefon ölçümü yerine geçmez.

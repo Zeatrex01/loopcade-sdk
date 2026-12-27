@@ -1,6 +1,6 @@
 # Loopcade Kit
 
-**Public Beta 1 · SDK 1.5.0**
+**Beta 2 RC1 · SDK 1.5.0**
 
 [Existing game → SDK](#add-the-sdk-to-a-game-you-already-have) · [New game → Kit + 2D Engine](#five-minute-start) · [Agent and branch workflow](WORKFLOW.md#one-repository-plan)
 
@@ -8,7 +8,9 @@
 
 Choose a starting point. Use the 2D sample for a new idea, or [add the SDK to an existing game](#add-the-sdk-to-a-game-you-already-have) while keeping your engine, controls and save keys. Work on a copy. For a read-only review, run `npm run architecture -- --src "../my-game/src"` in the installed Kit.
 
-The beta runs locally. Website access, hosted stress tests and publishing permissions are separate. The website download can still be an earlier release. For compatibility checks, this release uses `guide.24` in `package.json` under `loopcade.distribution`.
+This is a local release candidate. Public Beta 1 remains available from the [original download](WORKFLOW.md#compatibility). Website access, hosted stress tests and publishing permissions are separate. The website download can still be an earlier release. For compatibility checks, this release uses `guide.24` in `package.json` under `loopcade.distribution`.
+
+Choose [Artbench, Keyframe or rig checks](ART.md) for art production. To keep a private record of a finished build, see [Game protection](PROTECTION.md). Both work independently of game builds.
 
 ## Local by default
 
@@ -150,7 +152,7 @@ Vite prints "can't be bundled without type=module" for the SDK line. That is exp
 
 Include the guide number, device, Node version and the smallest steps that reproduce the issue. A report is optional. Keep saves, screenshots with personal information, access codes and device URLs private. See [security reporting](SECURITY.md) for sensitive issues.
 
-For maintainers, `npm run test:kit` checks the template and docs. Edit [roadmap.json](roadmap.json) and run `npm run roadmap` to regenerate both language versions in Markdown and standalone HTML. These commands are separate from game builds.
+For maintainers, `npm run test:kit` checks the template, release records and docs. Use `npm run test:art` for animation and catalog tests, and `npm run test:engine` for browser input and scene tests. Edit [roadmap.json](roadmap.json) and run `npm run roadmap` to regenerate both language versions in Markdown and standalone HTML. These commands are separate from game builds.
 
 ## License
 

@@ -3,7 +3,7 @@
 <!-- Loopcade guide -->
 ## Before editing a game
 
-**Loopcade Kit · Public Beta 1 · SDK 1.5.0**
+**Loopcade Kit · Beta 2 RC1 · SDK 1.5.0**
 
 [Choose a starting point](WORKFLOW.md#one-repository-plan) before editing. Inspect existing projects first. For a playable game, follow [SDK.md](SDK.md) on a copy and preserve the existing engine. For a new game, start from the Kit in a fresh folder with the 2D engine in `src/engine/`. Both paths use the official SDK. In `loopcade.json`, keep `kit` aligned with the SDK version. The distribution ID `guide.24` belongs to the development tools.
 
@@ -12,6 +12,8 @@ Read the local upload rules with `npm run rules`. Use Node 22.15 or newer and in
 Set the target in `public/loopcade.json`. Replace the sample art, IDs, scene and gameplay together. CONTENT.md explains what to model and what to draw. SCENES.md covers rendering. The included 2d example can build directly from `art/`. Keep a content plan for custom settings. MOBILE.md describes optional menu checks with `loopcade.mobile.json`. Keep the game’s own controls and UI. LAYOUTS.md offers two optional layouts. DEV-NOTES.md explains how to identify the player’s location in development notes.
 
 For an existing game, inspect it first. Preserve its runtime, input, save names and SDK. Do not unpack the template over it or force a new renderer. Try changes and checks in a separate working copy. QA.md covers related issues under "Connected fixes".
+
+For optional local artwork and animation adapters, see [ART.md](ART.md). To record a build without changing the game, see [PROTECTION.md](PROTECTION.md). Keep records outside uploads. A local record cannot establish ownership or a publication date.
 
 For an optional architecture review, run `npm run architecture` in the Kit. To read another project, use `npm run architecture -- --src "../my-game/src"` from the Kit. See STRUCTURE.md. Keep the current engine and controls. Inspect each suggestion in context, explain a small change and how to compare play before and after. Ask before editing an existing game. No score or report is needed to publish.
 
