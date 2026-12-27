@@ -1,4 +1,4 @@
-// Local gate for a specific build. Do not ship reports or automation in the game.
+// Optional mobile review of a specific build. Reports stay outside the game.
 import {existsSync,readFileSync,readdirSync,lstatSync} from 'node:fs'
 import {join,relative} from 'node:path'
 import {createHash} from 'node:crypto'
@@ -12,7 +12,16 @@ const errors=[]
 const check=(ok,msg)=>{if(!ok)errors.push(msg)}
 const valid=v=>typeof v==='string'&&v.trim().length>3
 const choices=['auto','eco','balanced','high']
-const read=p=>JSON.parse(readFileSync(p,'utf8'))
+function unavailable(message){
+ console.warn('Mobile review not run. '+message)
+ process.exit(args.includes('--if-mobile')?0:2)
+}
+const read=p=>{
+ let data
+ try{data=JSON.parse(readFileSync(p,'utf8'))}catch{unavailable(p+' needs valid JSON.')}
+ if(!data||typeof data!=='object'||Array.isArray(data))unavailable(p+' needs a JSON object.')
+ return data
+}
 const c=exists?read(file):{}
 const out=opt('--dist',c.output||'dist')
 function digest(){
@@ -33,7 +42,7 @@ function digest(){
  return hash.digest('hex')
 }
 if(args.includes('--digest')){console.log(digest());process.exit(0)}
-check(exists,'Missing '+file+' (see MOBILE.md)')
+if(!exists)unavailable('Missing '+file+' (optional, see MOBILE.md).')
 check(['2d','3d','hybrid'].includes(c.renderer),'renderer')
 for(const k of ['home','play','pause','resume','returnHome','settingsHome','settingsPaused','audio','graphics']){
  check(typeof c.routes?.[k]==="string"&&c.routes[k].trim().length>0,'route '+k)
@@ -41,13 +50,16 @@ for(const k of ['home','play','pause','resume','returnHome','settingsHome','sett
 check(c.routes?.graphics!==c.routes?.audio,'separate graphics and audio controls')
 for(const mode of choices)check(valid(c.profiles?.[mode]),'describe renderer path for '+mode)
 check(Array.isArray(c.visuals)&&c.visuals.length>0,'visual review')
-for(const v of c.visuals||[]){
+for(const v of Array.isArray(c.visuals)?c.visuals:[]){
+ if(!v||typeof v!=='object'){errors.push('visuals needs a list of objects');continue}
  check(valid(v.asset)&&['atlas','decal','sprite','mesh','lod','batch','baked'].includes(v.method)&&valid(v.reason),'visual method and rationale for '+v.asset)
  if(['mesh','lod','batch'].includes(v.method))check(valid(v.alternative),'compare cheaper representation for '+v.asset)
 }
+if(args.includes('--source-only')&&args.includes('--dist')&&c.probe!=='menu-v1'&&!existsSync(c.report||'.loopcade/mobile.json'))
+ console.warn('Custom menu not measured. A mobile report is optional.')
 if(!args.includes('--source-only')){
  const report=opt('--report',c.report||(c.probe==='menu-v1'?'.loopcade/mobile-'+out+'.json':'.loopcade/mobile.json'))
- check(existsSync(report),'missing evidence '+report)
+ if(!existsSync(report)&&!errors.length)unavailable('No report at '+report+'. You can still play and build.')
  if(existsSync(report)){
   const r=read(report)
   check(r.build===digest(),'build changed, rerun QA')

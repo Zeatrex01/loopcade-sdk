@@ -1,3 +1,4 @@
+import { readBest } from '../best';
 import { Scene, sdk } from '../../engine';
 import { CONFIG } from '../config';
 import { PlayScene } from './PlayScene';
@@ -15,7 +16,7 @@ export class MenuScene extends Scene {
   private best = 0;
   private t = 0;
   enter(): void {
-    this.best = sdk().load('rekor', 0);
+    this.best = readBest();
     if (!hooked) {
       hooked = true;
       const go = () => { startRequested = true; };

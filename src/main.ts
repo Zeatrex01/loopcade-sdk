@@ -1,7 +1,8 @@
+import { readBest } from './game/best';
 import './dev-snapshot.js';
 import { loadArt } from './game/art';
 import { settings } from './game/settings';
-import { Game, sdk } from './engine';
+import { Game } from './engine';
 import { MenuScene } from './game/scenes/MenuScene';
 import { PlayScene } from './game/scenes/PlayScene';
 
@@ -28,7 +29,7 @@ window.devNotesContext = () => ({
   scene: game.scene instanceof PlayScene ? 'play' : game.scene instanceof MenuScene ? 'menu' : 'result',
   game_time_s: Math.round(game.time),
   replaying: game.run.replaying,
-  best: sdk().load('rekor', 0),
+  best: readBest(),
   ...(game.scene instanceof PlayScene ? game.scene.info() : {})
 });
 

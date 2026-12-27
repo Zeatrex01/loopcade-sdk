@@ -1,5 +1,5 @@
 # Claude Code
 
-The rules for this repository are in [AGENTS.md](AGENTS.md); read and follow it first.
-
-In short: do not touch `public/loopcade/sdk-*.js`, write the game under `src/game/` with the Scene/Entity/Component structure, and run `npm run check` before you finish.
+Read [AGENTS.md](AGENTS.md) first. Keep the official SDK unchanged and preserve existing games.
+Use `npm run dev` to play, `npm run build` for web and `npm run build:offline` for offline play.
+Tests and reports are optional. Use [QA.md](QA.md) when the developer asks for testing.

@@ -17,6 +17,8 @@ The optional local runner uses a deterministic touch plan. It never calls an AI 
 
 ### Scenario
 
+Both plan files are optional. A missing file needs no action. The terminal warns and ignores only the affected file if it is empty, invalid, linked, larger than 16 KiB or for a different game or version. A valid custom scenario still works without a profile. Without a scenario the panel offers a basic tap or swipe test. Without a profile the panel skips target lookup and profile counters. Opening the panel does not start a test or save a report.
+
 The device panel shares the first tap target and start/end counters from `loopcade.qa.json` with the one-shot `npm run qa:android -- dist` check. On the default path the panel aims at the visible target center, falling back to a central tap for games without a matching element. A custom touch plan takes precedence. The QA flag is set before game startup and blocks provider adapters. The panel bundles libraries from installed dependencies. One-shot checks of a web build need a locally prepared shelf or a standalone bundle.
 
 To test a specific interaction, put `device-qa.json` next to package.json, outside public/. Match the current manifest id and version. Use a stable scenario name and short action labels without personal data. Coordinates are fractions of the visible game area from the top left. Each wait is the delay in milliseconds **after** the touch. Use 1–40 steps with one tap or swipe each, values 0.01–0.99 and wait 150–5000. The first step runs after the SDK is ready.
@@ -34,7 +36,7 @@ To test a specific interaction, put `device-qa.json` next to package.json, outsi
 }
 ```
 
-For a swipe game replace a step with `{"label":"Swipe","swipe":[0.2,0.6,0.8,0.6],"wait":800}`. No file selects a basic tap or swipe check using the manifest controls. Reaching the end of a plan does not prove the level was solved. Observe the actual outcome. A run message or gameplay stop after gameplay start ends sampling. A fresh frame separates the developer turn. No developer preview time or production scores are credited.
+For a swipe game replace a step with `{"label":"Swipe","swipe":[0.2,0.6,0.8,0.6],"wait":800}`. No file selects a basic tap or swipe check using the manifest controls. Reaching the end of a plan does not prove the level was solved. Observe the actual outcome. A run message or the configured QA end event confirms the round. Pausing or opening a menu can stop gameplay without ending the round. For games without a round signal, inspect the result directly. A fresh frame separates the developer turn. No developer preview time or production scores are credited.
 
 ### Data and limits
 

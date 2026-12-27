@@ -52,15 +52,19 @@ function budget(dir, limits, { ALLOWED, checkManifest, detectBundled, importMapT
   walk('');
   for (const name of limits.required) if (!files.get(name)) errors.add('Missing or empty root file ' + name + '.');
   if (bytes > limits.max_bytes) errors.add('Remove at least ' + byteCount(bytes - limits.max_bytes) + ' before verification.');
+  // Use the test report's exact package identity, including small files.
+  const digest = createHash('sha256');
   if (!errors.size) {
-    for (const path of files.keys()) {
+    for (const path of [...files.keys()].sort()) {
+      const data = readFileSync(dir + '/' + path);
+      const key = createHash('sha256').update(data).digest('hex');
+      digest.update(key + '  ' + path + '\n');
       if (files.get(path) >= 16384) {
-        const key = createHash('sha256').update(readFileSync(dir + '/' + path)).digest('hex');
         if (fingerprints.has(key)) advice.add('Duplicate file: ' + path + ' matches ' + fingerprints.get(key) + '. Reuse one copy.');
         else fingerprints.set(key, path);
       }
       if (!textualBuildPath(path)) continue;
-      const body = readFileSync(dir + '/' + path, 'utf8');
+      const body = data.toString('utf8');
       if (privateBuildContent(path, body))
         throw new BudgetError('Keep keys, recordings, plans and agent reports outside game builds.');
       if (/\.html?$/i.test(path)) {
@@ -103,6 +107,7 @@ function budget(dir, limits, { ALLOWED, checkManifest, detectBundled, importMapT
     .slice(0, 3).map(file => ({ ...file, advice: fileAdvice(file.path) }));
   return {
     format: 'loopcade-budget/1', ok: errors.size === 0, directory: dir,
+    sha256: errors.size ? null : digest.digest('hex'),
     bytes, max_bytes: limits.max_bytes, remaining_bytes: limits.max_bytes - bytes,
     files: files.size, max_files: maxFiles, fast_open_bytes: limits.fast_open_bytes,
     fast_open: bytes <= limits.fast_open_bytes && errors.size === 0,

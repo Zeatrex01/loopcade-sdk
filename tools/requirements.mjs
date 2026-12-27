@@ -7,10 +7,13 @@ export function requirements(){
  const managed=pkg.loopcade?.template>=11 || Object.values(pkg.scripts||{}).some(s=>String(s).includes('tools/prepare.mjs'))
  let target
  if(managed){
-  if(!existsSync('public/loopcade.json'))throw Error('Missing public/loopcade.json. Set the project target first.')
-  target=json('public/loopcade.json').target
-  if(!['mobile','pc'].includes(target))throw Error('Invalid manifest target: mobile or pc required.')
+  // The target only selects local advice. Upload validation has its own rules.
+  try { target=json('public/loopcade.json')?.target } catch { /* unfinished manifest */ }
+  if(!['mobile','pc'].includes(target))
+   console.warn('Kit advice: set target to mobile or pc in public/loopcade.json before uploading.')
  }
- return {managed,content:managed||existsSync('loopcade.content.json')||process.env.LOOPCADE_CONTENT==='1',
+ const plan=existsSync('loopcade.content.json')
+ const defaults=managed&&!plan&&existsSync('art/assets.json')&&existsSync('art/scene.json')
+ return {managed,defaults,content:plan||defaults||process.env.LOOPCADE_CONTENT==='1',
   mobile:target==='mobile'||process.env.LOOPCADE_MOBILE==='1'||(!managed&&existsSync('loopcade.mobile.json'))}
 }

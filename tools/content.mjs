@@ -7,6 +7,7 @@ const read=f=>JSON.parse(fs.readFileSync(f,'utf8')),write=(file,obj)=>fs.writeFi
 const fail=m=>{throw Error(m)}, digest=data=>createHash('sha256').update(data).digest('hex')
 const valid=(s)=>typeof s==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9_./-]*$/.test(s)&&!s.includes('..')&&!s.includes('//')
 const vec=(v,n)=>Array.isArray(v)&&v.length===n&&v.every(Number.isFinite)
+const standard=type=>({type,output:'public/content',cellSize:64,radius:type==='world'?1:0,retain:type==='world'?2:0,parallel:2,limit:type==='world'?12:1,pageSize:1024,exceptions:{}})
 if(cmd==='init'){
  const type=process.argv[3]
  if(!['2d','arena','world'].includes(type))fail('init 2d | arena | world')
@@ -15,15 +16,17 @@ if(cmd==='init'){
  fs.writeFileSync(root+'/sprites/direction.svg','<svg xmlns="http://www.w3.org/2000/svg" width="128" height="64"><path fill="white" d="M4 24H75V5L123 32L75 59V40H4Z"/></svg>')
  write(root+'/assets.json',{direction:{source:'sprites/direction.svg',page:'markers',kind:'flat'}})
  write(root+'/scene.json',[{asset:'direction',at:[0,0,0],size:[2,1]}])
- write(plan,{type,output:'public/content',cellSize:64,radius:type==='world'?1:0,retain:type==='world'?2:0,parallel:2,limit:type==='world'?12:1,pageSize:1024,exceptions:{}})
+ write(plan,standard(type))
  console.log('Editable starter created. Replace the sample and run content:build.');process.exit(0)
 }
 import {requirements} from './requirements.mjs'
-if(cmd==='optional'&&!requirements().content)process.exit(0)
-if(!fs.existsSync(plan))fail('Missing loopcade.content.json. See CONTENT.md')
+const required=requirements()
+if(cmd==='optional'&&!required.content)process.exit(0)
+if(!required.defaults&&!fs.existsSync(plan))fail('Missing loopcade.content.json. See CONTENT.md')
 if(!['check','build','optional'].includes(cmd))fail('Use init, build or check')
-const cfg=read(plan),out=cfg.output
-if((requirements().managed&&out!=='public/content')||!valid(out)||!out.endsWith('/content')||out.startsWith('art/'))fail('Use a dedicated relative output ending in /content')
+const cfg=required.defaults?standard('2d'):read(plan),out=cfg.output
+if(required.defaults&&cmd==='build')console.warn('No loopcade.content.json. Using 2D defaults for the art folder.')
+if((required.managed&&out!=='public/content')||!valid(out)||!out.endsWith('/content')||out.startsWith('art/'))fail('Use a dedicated relative output ending in /content')
 const {cellSize,radius,retain,parallel,limit,pageSize,type}=cfg
 if(!['2d','arena','world'].includes(type)||![cellSize,radius,retain,parallel,limit,pageSize].every(Number.isSafeInteger)||cellSize<=0||radius<0||retain<radius||retain>16||parallel<1||parallel>8||limit<1||limit>1089||pageSize<64||pageSize>4096)fail('Invalid content budget')
 if(type==='world'&&(radius<1||limit<(2*radius+1)**2))fail('Missing neighbour coverage')
@@ -36,7 +39,9 @@ for(const item of scene){
  if(!Object.hasOwn(defs,id)||!vec(item.at,3)||item.rotate&&!vec(item.rotate,3))fail('Unknown asset or transform: '+id)
  const def=defs[id]
  if(def.kind==='flat'&&(!vec(item.size,2)||item.size.some(v=>v<=0)))fail('Bad size: '+id)
- if(def.kind!=='flat'&&/arrow|chevron|logo|label|marker|sticker|paint|decal/i.test(id)&&!cfg.exceptions?.[id]?.trim())fail('Decorative mesh needs flat alternative or reason: '+id)
+ if(cmd==='build'&&!used.has(id)&&def.kind!=='flat'&&/arrow|chevron|logo|label|marker|sticker|paint|decal/i.test(id)&&
+    !(typeof cfg.exceptions?.[id]==='string'&&cfg.exceptions[id].trim()))
+  console.warn('Kit advice: consider flat artwork if '+id+' does not need depth.')
  used.add(id)
  const key=type==='world'?[Math.floor(item.at[0]/cellSize),Math.floor(item.at[2]/cellSize)].join(','):'0,0'
  if(!groups.has(key))groups.set(key,{needs:new Set(),items:[]})
@@ -47,7 +52,7 @@ for(const id of [...used].sort()){
  const d=defs[id]
  if(!valid(id)||id.includes('/')||id.startsWith('page-'))fail('Bad ID: '+id)
  if(d.kind==='instance'){
-  if(!d.reason?.trim()||!d.shape)fail('Describe reusable volumetric instance '+id)
+  if(!d.shape)fail('Missing instance shape: '+id)
   frames[id]={shape:d.shape};continue
  }
  if(!valid(d.source)||!fs.statSync(root+'/'+d.source).isFile())fail('Missing source: '+id)
@@ -65,7 +70,7 @@ for(const id of [...used].sort()){
  }else fail('Unknown asset format '+id)
 }
 const hash=createHash('sha256')
-for(const p of [...new Set(inputs)].sort())hash.update(JSON.stringify([p,digest(fs.readFileSync(p))]))
+for(const p of [...new Set(inputs)].sort())hash.update(JSON.stringify([p,digest(p===plan&&required.defaults?JSON.stringify(cfg):fs.readFileSync(p))]))
 registry.source=hash.digest('hex')
 if(cmd==='build'){
  const output=new Map()
@@ -114,6 +119,11 @@ if(cmd==='build'){
  if(fs.existsSync(out))fs.renameSync(out,old)
  try{fs.renameSync(stage,out)}catch(e){if(fs.existsSync(old))fs.renameSync(old,out);throw e}
  if(fs.existsSync(old))fs.rmSync(old,{recursive:true})
+}
+if(!fs.existsSync(out+'/catalog.json')){
+ // A new project has no compiled content yet. Its plan and sources were checked above.
+ if(!process.argv.includes('--source-only')||fs.existsSync(out))fail('No compiled content in '+out+'. Run npm run content:build.')
+ console.log('Content plan OK. Not compiled yet: npm run dev and npm run build do it.');process.exit(0)
 }
 const current=read(out+'/catalog.json')
 if(process.argv.includes('--dist')){

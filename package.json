@@ -11,7 +11,7 @@
     "preview": "vite preview",
     "verify": "node tools/verify.mjs dist",
     "check": "npm run build && node tools/budget.mjs dist && npm run verify",
-    "check:offline": "tsc --noEmit && node tools/offline.mjs && node tools/budget.mjs dist-offline && node tools/verify.mjs dist-offline --offline",
+    "check:offline": "npm run build:offline && node tools/budget.mjs dist-offline && node tools/verify.mjs dist-offline --offline",
     "check:site": "node tools/check.mjs dist",
     "shots": "node tools/shots.mjs dist public",
     "review": "node tools/review.mjs",
@@ -21,13 +21,10 @@
     "perf": "node tools/perf.mjs",
     "qa": "node tools/qa.mjs",
     "qa:android": "node tools/qa.mjs --android",
-    "postcheck": "node tools/qa.mjs dist --review-mobile && node tools/mobile-check.mjs --if-mobile --dist dist",
-    "postcheck:offline": "node tools/audit.mjs --dist dist-offline && node tools/qa.mjs dist-offline --review-mobile && node tools/mobile-check.mjs --if-mobile --dist dist-offline",
     "device": "npm run build:standalone -- --outDir .loopcade/device-dist && node tools/device/cli.mjs",
     "audit": "node tools/audit.mjs",
     "predev": "node tools/prepare.mjs",
-    "postbuild": "node tools/audit.mjs --dist dist",
-    "precheck:offline": "node tools/prepare.mjs",
+    "postbuild": "node tools/prepare.mjs --dist dist",
     "check:mobile": "node tools/mobile-check.mjs",
     "content:init": "node tools/content.mjs init",
     "content:build": "node tools/content.mjs build",
@@ -35,12 +32,21 @@
     "content:test": "node integrations/content/test.mjs",
     "prebuild": "node tools/prepare.mjs",
     "prebuild:standalone": "node tools/prepare.mjs",
+    "roadmap": "node tools/roadmap.mjs",
+    "test": "npm run test:kit",
+    "test:kit": "node --test tools/guards.test.mjs tools/architecture.test.mjs tools/beta.test.mjs",
     "test:guards": "node --test tools/guards.test.mjs",
     "quality": "node tools/quality.mjs",
-    "precheck": "node tools/quality.mjs --optional",
-    "preverify": "node tools/quality.mjs --optional",
     "test:game": "npm run build && node tools/test.mjs dist",
-    "scenarios": "node tools/scenarios.mjs"
+    "scenarios": "node tools/scenarios.mjs",
+    "pictures": "node tools/pictures.mjs",
+    "assets": "node tools/assets.mjs",
+    "build:offline": "tsc --noEmit && node tools/offline.mjs",
+    "prebuild:offline": "node tools/prepare.mjs",
+    "postbuild:offline": "node tools/prepare.mjs --dist dist-offline",
+    "insights": "node tools/insights.mjs",
+    "architecture": "node tools/architecture.mjs",
+    "test:architecture": "node --test tools/architecture.test.mjs"
   },
   "devDependencies": {
     "playwright": "1.62.1",
@@ -50,7 +56,10 @@
   },
   "license": "MIT",
   "loopcade": {
-    "template": 13
+    "template": 13,
+    "distribution": "guide.24",
+    "channel": "public-beta.1",
+    "sdk": "1.5.0"
   },
   "engines": {
     "node": ">=22.15.0"

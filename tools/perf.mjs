@@ -1,3 +1,4 @@
+import { frames } from './kit-report.mjs';
 // Local build and active-frame comparison. No network, no player IDs or raw frame logs.
 import { spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -14,15 +15,6 @@ function readSmall(file) {
   const s = lstatSync(file);
   if (!s.isFile() || s.size > 4096) fail('Invalid local performance file.');
   return JSON.parse(readFileSync(file,'utf8'));
-}
-function frames(value) {
-  if (!value || !natural(value.frames) || value.frames < 60 || value.frames > 1200 ||
-      ![value.p95Ms,value.fps].every(n=>Number.isFinite(n)&&n>0&&n<=60000) ||
-      !natural(value.over33Ms) || value.over33Ms>value.frames) fail('Use 60 to 1200 active frame samples.');
-  const {frames,fps,p95Ms,over33Ms} = value;
-  const tail = frames - Math.ceil(frames * 0.95);
-  if ((p95Ms > 1000 / 30) !== (over33Ms > tail)) fail('Frame report has inconsistent p95 and slow frame counts.');
-  return {frames,fps,p95Ms,over33Ms};
 }
 function run() {
   if (dirs.length>1 || !['dist','dist-offline'].includes(dir) ||
@@ -42,7 +34,7 @@ function run() {
        typeof data.scenario!=='string'||!/^[a-z0-9-]{1,48}$/.test(data.scenario)) fail('Frame report does not match this game, build or scenario.');
     sample=frames(data.sample); scenario=data.scenario;
   }
-  const current={format:'loopcade-perf/1',key,version,bytes:budget.bytes,shared_bytes:budget.shared_bytes,files:budget.files,scenario,sample};
+  const current={format:'loopcade-perf/1',key,version,sha256:budget.sha256,bytes:budget.bytes,shared_bytes:budget.shared_bytes,files:budget.files,scenario,sample};
   const notes=[...budget.advice];
   if (!budget.fast_open) notes.push('Reduce the largest assets to approach the 5 MiB Fast Open goal.');
   if (!sample) notes.push('Frame times not measured. Use --frames with a local FrameSampler report.');
@@ -63,6 +55,7 @@ function run() {
     if (sample && before.sample && before.scenario===scenario && frames(before.sample).frames===sample.frames) {
       result.delta.p95Ms=sample.p95Ms-before.sample.p95Ms;
       result.delta.fps=sample.fps-before.sample.fps;
+      if (sample.medianMs && before.sample.medianMs) result.delta.medianMs=sample.medianMs-before.sample.medianMs;
       result.delta.over33Ms=sample.over33Ms-before.sample.over33Ms;
       if (result.delta.p95Ms>0) notes.push('Higher p95. Repeat the same workload on the same device to confirm.');
     } else notes.push('No comparable frame samples. Only package changes can be compared.');

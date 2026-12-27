@@ -1,0 +1,13 @@
+{
+  "format": "loopcade-assets/1",
+  "rightsByHash": {
+    "c3bdbc3c4de3c7d8806f0a46c54ad854b376e4c4fabde06e0edc21489f622af1": "MIT · Enes Aksu · Pati Kaç · art/sprites/box.svg",
+    "6629127e4de48f2eda98f7932e27f84e7eebc7fd152ce77b4789cbe3b1d391cd": "MIT · Enes Aksu · Pati Kaç · art/sprites/cat.svg",
+    "84ac37e3be7c68808eef7b84c66fa38d1cbbaf574b290528af49d8aa68280333": "MIT · Enes Aksu · Pati Kaç · art/sprites/fish.svg",
+    "4448f3beeeb3be9e90d87a667deba01a54e081b0dc158d3cffc5e1a8334f2fa1": "MIT · Enes Aksu · Pati Kaç · public/cover.png",
+    "1dc0b846b38957925bf55c00b24e47c343cd51be9c161adf3eafc5ac3a7f14c7": "MIT · Enes Aksu · Pati Kaç · public/shots/1.webp",
+    "be6798c6eb862425c4200b2d524a09cc447ed92c68dda9a0e7020defa8c20952": "MIT · Enes Aksu · Pati Kaç · public/shots/2.webp",
+    "df175cfd0f37b7600e609711c5ca9edb731a2d6226f1bad8f7d790422f050c88": "MIT · Enes Aksu · Pati Kaç · public/shots/3.webp",
+    "f395e8c8fa9a02eb2f92c48272b1666a16e2cbc90ab803c39106402492d07dd9": "MIT · Enes Aksu · Pati Kaç · dist/content/page-runner.webp"
+  }
+}

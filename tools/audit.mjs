@@ -6,10 +6,21 @@ import {spawnSync} from 'node:child_process'
 import {gzipSync} from 'node:zlib'
 const args=process.argv.slice(2)
 const flag=k=>args.includes(k)
-function opt(k,d){if(!flag(k))return d;const x=args[args.indexOf(k)+1];if(!x||x.startsWith('--'))throw Error('Missing value for '+k);return x}
-const cfg=JSON.parse(fs.existsSync('loopcade.audit.json')?fs.readFileSync('loopcade.audit.json','utf8'):'{}')
+function opt(k,d){if(!flag(k))return d;const x=args[args.indexOf(k)+1];if(!x||x.startsWith('--'))invalid('Missing value for '+k);return x}
+function invalid(message){
+ console.error('Loopcade audit: '+message)
+ process.exit(2)
+}
+const config='loopcade.audit.json'
+let cfg={}
+if(fs.existsSync(config)){
+ try{cfg=JSON.parse(fs.readFileSync(config,'utf8'))}catch{invalid(config+' needs valid JSON. Check the brackets and quotes.')}
+ if(!cfg||typeof cfg!=='object'||Array.isArray(cfg))invalid(config+' needs a JSON object.')
+ for(const k of ['source','output'])if(k in cfg&&(typeof cfg[k]!=='string'||!cfg[k].trim()))invalid(config+': '+k+' needs a folder name.')
+ for(const k of ['layers','limits','entry','exceptions'])if(k in cfg&&(!cfg[k]||typeof cfg[k]!=='object'||Array.isArray(cfg[k])))invalid(config+': '+k+' needs a JSON object.')
+}
 const limits={lines:600,imports:16,inline:8192,js:900000,bitrate:192000,pixels:4096*4096,...cfg.limits}
-for(const n of Object.values(limits))if(!Number.isFinite(n)||n<=0)throw Error('Invalid audit limit')
+for(const [key,n] of Object.entries(limits))if(!Number.isFinite(n)||n<=0)invalid(config+': limits.'+key+' needs a positive number.')
 const src=opt('--src',cfg.source||'src'),out=opt('--dist',cfg.output||'dist')
 const findings=[],audio=[],modules=[],videos=[],images=[],seen=new Map(),assets=[],refs=[],graph=new Map()
 let bytes=0,jsBytes=0,inlineBytes=0,gzipCode=0
@@ -19,6 +30,7 @@ function warn(id,file,detail,hard=false){
  findings.push({id,file,detail,level:waived?'accepted':hard?'error':'review',...(waived?{reason}:{})})
 }
 function walk(dir,prefix=''){
+ if(!prefix&&(!fs.existsSync(dir)||!fs.statSync(dir).isDirectory()))invalid('Missing folder '+dir+'. Set '+(dir===src?'--src to the source folder.':'--dist to the build folder.'))
  const list=[]
  for(const entry of fs.readdirSync(path.join(dir,prefix),{withFileTypes:true})){
   const file=prefix+entry.name
@@ -53,16 +65,74 @@ function code(text,file,source){
    warn('scene-review',file,{signals,action:'Profile main and shadow views. See SCENES.md.'})
  }
  const lines=text.split(/\r?\n/).length
- const imports=[...text.matchAll(/(?:^|[;\n])\s*(?:import|export)\s+(?:[^;'"\n]*?\s*from\s*)?['"]([^'"]+)['"]/gm)].map(m=>m[1])
+ const statements=[...text.matchAll(/(?:^|[;\n])\s*(?:import|export)\s+(?:[^;'"\n]*?\s*from\s*)?['"]([^'"]+)['"]/gm)]
+ const imports=statements.map(m=>m[1])
+ // Type-only declarations are erased at runtime. Architecture checks below
+ // still include them when enforcing source boundaries.
+ const typeOnly=/^[;\s]*(?:import|export)\s+type(?=\s*[{*]|\s+(?!from\b)\w)/
+ const runtime=statements.filter(m=>!typeOnly.test(m[0])).map(m=>m[1])
  const deps=[...new Set(imports)]
  modules.push({file,lines,imports:imports.length,deps})
- graph.set(file,deps.filter(x=>x.startsWith('.')).map(x=>path.posix.join(path.posix.dirname(file),x)))
+ graph.set(file,runtime.filter(x=>x.startsWith('.')).map(x=>path.posix.join(path.posix.dirname(file),x)))
  if(lines>limits.lines||imports.length>limits.imports)warn('responsibility',file,{lines,imports:imports.length})
  if(imports.length>deps.length)warn('repeated-import',file,imports.length-deps.length)
 }
 const sourceFiles=walk(src).filter(f=>/\.[cm]?[jt]sx?$/i.test(f)&&!/(^|\/)(vendor|lib)\/|\.min\.|\.d\.ts$/.test(f))
-if(!sourceFiles.length)throw Error('No source modules. Set --src to the editable source tree.')
+if(!sourceFiles.length)invalid('No source modules. Set --src to the editable source tree.')
 for(const file of sourceFiles)code(fs.readFileSync(path.join(src,file),'utf8'),file,true)
+// Every import, re-export, require and dynamic import, without comments. Own files become paths under the source folder.
+function importsOf(file){
+ const text=fs.readFileSync(path.join(src,file),'utf8').replace(/\/\*[\s\S]*?\*\//g,'').replace(/(^|\s)\/\/.*/g,'$1')
+ const names=[...text.matchAll(/(?:^|[;\n}])\s*(?:import|export)\s*(?:[^;'"]*?\bfrom\s*)?['"]([^'"]+)['"]|\b(?:import|require)\s*\(\s*['"`]([^'"`]+)['"`]/g)].map(m=>m[1]||m[2])
+ return [...new Set(names)].map(name=>({name,own:name.startsWith('.')?path.posix.join(path.posix.dirname(file),name):/^(?:[@~]|\/?src)\//.test(name)?path.posix.normalize(name.replace(/^(?:[@~]|\/?src)\//,'')):null}))
+}
+// The engine is shared by every game: src/engine may not use this game's own files. Kit helpers next to it are fine.
+const kitHelpers=/^(?:metrics|dev-snapshot|loopcade-checkpoint)(?:\.|$)/
+for(const file of sourceFiles.filter(f=>f.startsWith('engine/'))){
+ const uses=[...new Set(importsOf(file).map(x=>x.own))]
+  .filter(x=>x&&!x.startsWith('..')&&x!=='engine'&&!x.startsWith('engine/')&&!kitHelpers.test(x))
+ if(uses.length)warn('engine-uses-game',file,{uses,action:'Move this code to src/game, or let the game pass the value to the engine.'})
+}
+// A project can describe its layers for suggestions. Only an explicit --strict
+// audit treats these suggestions as failures.
+if(cfg.layers!==undefined)try{
+ const list=x=>Array.isArray(x)&&x.every(y=>typeof y==='string'&&y)
+ const layers=Object.entries(cfg.layers||{}),entry=cfg.entry||{},owners=cfg.owners||[]
+ if(!layers.length)throw Error('Invalid layers. See STRUCTURE.md')
+ for(const [name,l] of layers){
+  if(!list(l?.files)||!l.files.length||!list(l.uses||[])||!list(l.ban||[]))throw Error('Invalid layer '+name+'. See STRUCTURE.md')
+  for(const u of l.uses||[])if(!Object.hasOwn(cfg.layers,u))throw Error('Layer '+name+' uses unknown layer '+u)
+ }
+ for(const n of Object.values(entry))if(!Number.isInteger(n)||n<1)throw Error('Invalid entry line limit')
+ if(!Array.isArray(owners)||owners.some(o=>typeof o?.write!=='string'||!o.write||!list(o.only)))throw Error('Invalid owners. See STRUCTURE.md')
+ const inside=(file,p)=>p.endsWith('/')?file.startsWith(p):file===p
+ const layersOf=file=>layers.filter(([,l])=>l.files.some(p=>inside(file,p))).map(([name])=>name)
+ const known=new Set(sourceFiles)
+ const target=x=>{const bare=x.replace(/\.[cm]?jsx?$/,'');return [x,...['.js','.ts','.jsx','.tsx','.mjs','.mts'].map(e=>x+e),bare+'.ts',bare+'.tsx',x+'/index.js',x+'/index.ts'].find(f=>known.has(f))}
+ for(const [name,l] of layers)for(const p of l.files)if(!sourceFiles.some(f=>inside(f,p)))warn('layer-empty',name+':'+p,'No source file matches this entry.')
+ for(const file of sourceFiles){
+  if(Object.hasOwn(entry,file)){
+   const {lines}=modules.find(m=>m.file===file)
+   if(lines>entry[file])warn('entry-lines',file,{lines,limit:entry[file],uses:[lines+' lines, limit '+entry[file]],action:'The entry file only connects parts. Move new code to its layer.'})
+  }else{
+   const mine=layersOf(file)
+   if(mine.length!==1){warn('layer-unknown',file,{uses:[mine.join(' and ')||'no layer'],action:'Give this file exactly one layer.'});continue}
+   const [name]=mine,rule=cfg.layers[name],bad=[]
+   for(const {name:from,own} of importsOf(file)){
+    const to=own&&target(own),banned=(rule.ban||[]).some(p=>p.endsWith('/')?(own||from).startsWith(p):from===p||from.startsWith(p+'/')||own===p)
+    if(banned)bad.push(own||from)
+    else if(to&&Object.hasOwn(entry,to))bad.push(to+' (entry)')
+    else if(to){const [other]=layersOf(to);if(other&&other!==name&&!(rule.uses||[]).includes(other))bad.push(to+' ('+other+')')}
+   }
+   if(bad.length)warn('layer',file,{layer:name,uses:bad,action:'The '+name+' layer may not use this. Move the code or pass the value in.'})
+  }
+  const code=fs.readFileSync(path.join(src,file),'utf8').replace(/\/\*[\s\S]*?\*\//g,m=>m.replace(/[^\n]/g,'')).replace(/(^|\s)\/\/.*/g,'$1').split('\n')
+  for(const {write,only} of owners)if(!only.includes(file)){
+   const rx=new RegExp(write),at=code.flatMap((line,i)=>rx.test(line)?[i+1]:[])
+   if(at.length)warn('owner',file,{lines:at,uses:['a write on line '+at.join(', ')],action:'Go through '+only.join(', ')+'.'})
+  }
+ }
+}catch(error){invalid(config+': '+error.message)}
 const visited=new Set(),stack=new Set()
 function visit(f){
  if(stack.has(f))return warn('cycle',f,[...stack,f])
@@ -88,6 +158,8 @@ if(!flag('--source-only')){
   if(/\.(js|mjs|cjs|css|html?|svg|webmanifest|json)$/i.test(file)){
    const text=buf.toString()
    if(!/runtime-assets\.json$/.test(file))refs.push(text)
+   const own=text.match(/\b[A-Z]:\\{1,2}Users\\{1,2}[^\\\s"'<>|]+|(?<![\w.])\/(?:home|Users)\/[a-z][\w.-]*\//i)
+   if(own)warn('machine-path',file,{uses:['a folder of one computer'],action:'Use a relative path. It fails elsewhere and shows a user name.'})
    if(/\.(?:[cm]?js|html?)$/i.test(file)){
     code(text,file,false);jsBytes+=size;gzipCode+=gzipSync(buf).length
     if(size>limits.js)warn('entry-size',file,size)
@@ -136,18 +208,18 @@ const report={format:'loopcade-audit/1',totals,findings,modules,audio,videos,ima
 const dest=opt('--report',null)
 if(dest)fs.writeFileSync(dest,JSON.stringify(report,null,2)+'\n')
 if(flag('--json'))console.log(JSON.stringify(report))
-else {console.log('Loopcade audit',totals);for(const f of findings)if(f.level!=='accepted')console.log(f.level,f.id,f.file)}
+else {console.log('Loopcade audit',totals);for(const f of findings)if(f.level!=='accepted')console.log(f.level,f.id,f.file,...(f.detail?.uses?['uses',f.detail.uses.join(', ')+'.',f.detail.action]:[]))}
 if(findings.some(f=>f.level==='error'||(flag('--strict')&&f.level==='review')))process.exitCode=1
 import {requirements} from './requirements.mjs'
 const required=requirements()
 if(required.mobile){
  const tool=new URL('./mobile-check.mjs',import.meta.url)
- const run=spawnSync(process.execPath,[(await import('node:url')).fileURLToPath(tool),'--source-only'],{encoding:'utf8'})
- if(run.status!==0){console.error(run.stderr||'Missing mobile tool');process.exitCode=1}
+ const run=spawnSync(process.execPath,[(await import('node:url')).fileURLToPath(tool),'--source-only',...(!flag('--source-only')?['--dist',out]:[])],{encoding:'utf8'})
+ if(run.stderr||run.status!==0)console.warn(run.stderr?.trim()||'Mobile advice unavailable.')
 }
 
 if(required.content){
  const tool=new URL('./content.mjs',import.meta.url)
- const run=spawnSync(process.execPath,[(await import('node:url')).fileURLToPath(tool),'check',...(!flag('--source-only')?['--dist',out]:[])],{encoding:'utf8'})
+ const run=spawnSync(process.execPath,[(await import('node:url')).fileURLToPath(tool),'check',...(flag('--source-only')?['--source-only']:['--dist',out])],{encoding:'utf8'})
  if(run.status!==0){console.error(run.stderr||'Content check failed');process.exitCode=1}
 }

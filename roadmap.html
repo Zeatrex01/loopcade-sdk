@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loopcade Kit · Yol haritası / Roadmap</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111120;color:#faf9ff;font:17px/1.58 system-ui,sans-serif}
+#en:not(:target),#en:target~#tr{display:none}article{max-width:1000px;margin:auto;padding:0 clamp(20px,5vw,60px) 44px}
+header,.hero{display:flex;align-items:center;justify-content:space-between;gap:20px}header{padding:23px 0;border-bottom:1px solid #353347}
+header span{font-size:23px;font-weight:850;letter-spacing:-1px}b,small{color:#62f5ca}a{color:#faf9ff;font-weight:600;text-underline-offset:5px}
+.hero{padding:52px 0 36px}.hero div{max-width:630px}.hero svg{width:23%;flex-shrink:0}
+small{font:700 13px/1.7 ui-monospace,monospace;letter-spacing:.03em}
+h1,h2{line-height:1.08;letter-spacing:-.04em;text-wrap:balance;margin:12px 0 18px}
+h1{font-size:clamp(36px,6vw,64px)}h2{font-size:clamp(26px,4vw,34px)}h3{font-size:18px;margin:0 0 4px}
+p{margin:0;color:#c4c4d9}p+h3{margin-top:22px}aside{background:#22223b;border-left:4px solid #62f5ca;padding:18px 23px}
+section{display:grid;grid-template-columns:34% 1fr;gap:6%;padding:42px 0;border-bottom:1px solid #353347}
+section:nth-of-type(2) small{color:#b5a7ff}section:nth-of-type(3) small{color:#ffad66}
+footer{margin-top:38px}footer p:last-child{margin-top:16px;font-size:14px}
+@media(max-width:670px){.hero{padding:32px 0}.hero svg{display:none}section{display:block;padding:30px 0}body{font-size:16px}}
+@media print{body{background:white;color:black;font-size:12px}aside,p,small,b,section small{background:white!important;color:black!important}section,.hero{break-inside:avoid;padding:16px 0}header a,svg{display:none}h1{font-size:30px}h2{font-size:20px}h3{font-size:15px}}
+</style><main><article id="en" lang="en">
+<header><span>Loopcade <b>Kit</b></span><a href="#tr">Türkçe ↗</a></header>
+<div class="hero"><div><small>Roadmap &nbsp; / &nbsp; guide.24 · public-beta.1 · SDK 1.5.0</small>
+<h1>From an idea to a playable round</h1><p>Loopcade Kit aims to help developers run a game locally, play the first round and decide what to improve next.</p></div>
+<svg aria-hidden="true" viewBox="0 0 224 200" fill="none">
+<path d="M20 150H70V100H147V50H203" stroke="#8f82ff" stroke-width="6" stroke-dasharray="7 7"/>
+<path d="M31 16H61V42H87V72H61V98H31V72H5V42H31Z" fill="#897afe" transform="rotate(-12 46 57)"/>
+<path d="M31 8H61V34H87V64H61V90H31V64H5V34H31Z" fill="#b5a7ff" transform="rotate(-12 46 49)"/>
+<circle cx="22" cy="151" r="13" fill="#ffad66"/><circle cx="147" cy="99" r="9" fill="#fff"/>
+<path d="M176 116L185 147L216 156L185 165L176 196L167 165L136 156L167 147Z" fill="#62f5ca"/>
+<path d="M199 61V8L161 23L199 36" fill="#ffad66" stroke="#ffad66" stroke-width="5"/></svg></div>
+<aside>Developers stay in control. The Kit offers guidance. Tests, reports and the choice of engine are optional.</aside>
+<section><div class="stage"><small>01 &nbsp; / &nbsp; In the beta</small><h2>Two ways to start</h2></div>
+<div><h3>Existing game</h3><p>Keep your engine and connect SDK 1.5.0. Review the architecture of a copy and pick the suggestions that fit.</p><h3>New idea</h3><p>Explore the first tap, pause, saves and restart in the 2D sample. Choose the modules you need.</p><h3>Local play</h3><p>Build for the web or offline use. Optionally check damaged saves, fast taps and frame timing. Try Android over USB.</p></div></section>
+<section><div class="stage"><small>02 &nbsp; / &nbsp; Next tests</small><h2>Learn from real games</h2></div>
+<div><h3>Different engines</h3><p>We’ll try copies of a puzzle game and an action game, count the files we change and document misleading warnings.</p><h3>Physical phones</h3><p>We’ll check rotation, resume and airplane-mode restart on Android and iPhone. We’ll compare the first and last minute in the same scene.</p><h3>First install</h3><p>We want to see a new developer start the sample and change one rule without assistance.</p></div></section>
+<section><div class="stage"><small>03 &nbsp; / &nbsp; Later</small><h2>Kit and website together</h2></div>
+<div><h3>One release</h3><p>The website download, public source and guide will identify the same Kit release and archive checksum.</p><h3>Game tests</h3><p>A website update will let developers define scene commands and run them for 5, 15 or 30 minutes. Results will stay on the device.</p><h3>Stable release</h3><p>We’ll share the results of installation, save compatibility and device trials. Those results will inform the stable release decision.</p></div></section>
+<footer><h2>Where did you get stuck?</h2><p>Share your Kit version, device, the step you tried and the expected result. Keep saves, personal information and access codes private.</p><p>Feedback may change these priorities. Website features are outside this package.</p></footer></article><article id="tr" lang="tr">
+<header><span>Loopcade <b>Kit</b></span><a href="#en">English ↗</a></header>
+<div class="hero"><div><small>Yol haritası &nbsp; / &nbsp; guide.24 · public-beta.1 · SDK 1.5.0</small>
+<h1>Bir fikirden oynanabilir ilk tura</h1><p>Loopcade Kit’in hedefi, bir geliştiricinin oyunu kendi bilgisayarında çalıştırıp ilk turu oynayabilmesi ve bir sonraki düzeltmeyi neye göre seçeceğini bilmesi.</p></div>
+<svg aria-hidden="true" viewBox="0 0 224 200" fill="none">
+<path d="M20 150H70V100H147V50H203" stroke="#8f82ff" stroke-width="6" stroke-dasharray="7 7"/>
+<path d="M31 16H61V42H87V72H61V98H31V72H5V42H31Z" fill="#897afe" transform="rotate(-12 46 57)"/>
+<path d="M31 8H61V34H87V64H61V90H31V64H5V34H31Z" fill="#b5a7ff" transform="rotate(-12 46 49)"/>
+<circle cx="22" cy="151" r="13" fill="#ffad66"/><circle cx="147" cy="99" r="9" fill="#fff"/>
+<path d="M176 116L185 147L216 156L185 165L176 196L167 165L136 156L167 147Z" fill="#62f5ca"/>
+<path d="M199 61V8L161 23L199 36" fill="#ffad66" stroke="#ffad66" stroke-width="5"/></svg></div>
+<aside>Oyun her aşamada geliştiricinin kontrolünde. Kit öneri verir. Testler, raporlar ve motor seçimi isteğe bağlıdır.</aside>
+<section><div class="stage"><small>01 &nbsp; / &nbsp; Beta paketinde</small><h2>İki başlangıç yolu</h2></div>
+<div><h3>Hazır oyun</h3><p>SDK 1.5.0 ile mevcut motoru koru. Mimari incelemeyi bir kopyada çalıştır, yalnızca işine yarayan önerileri seç.</p><h3>Yeni fikir</h3><p>2D örnek oyunda ilk dokunuşu, duraklatmayı, kayıt ve yeniden başlatmayı incele. İhtiyacın olan modülleri seç.</p><h3>Yerel deneme</h3><p>Web ve çevrimdışı paket üret. İstersen kayıt bozulmasını, hızlı dokunuşları ve kare sürelerini incele. Android’de USB ile dene.</p></div></section>
+<section><div class="stage"><small>02 &nbsp; / &nbsp; Sıradaki denemeler</small><h2>Gerçek oyunlardan geri bildirim</h2></div>
+<div><h3>Farklı altyapılar</h3><p>Bir bulmaca ve bir aksiyon oyununu kopyalarında deneyeceğiz. Kaç dosyaya dokunulduğunu ve hangi uyarıların yanıltıcı olduğunu kaydedeceğiz.</p><h3>Gerçek telefonlar</h3><p>Android ve iPhone’da ekran döndürme, arka plandan dönüş ve uçak modunda yeniden açılışı deneyeceğiz. İlk ve son dakikayı aynı sahnede karşılaştıracağız.</p><h3>İlk kurulum</h3><p>Yeni bir geliştiricinin yardım almadan örnek oyunu açıp tek bir kuralı değiştirebildiğini görmek istiyoruz.</p></div></section>
+<section><div class="stage"><small>03 &nbsp; / &nbsp; Sonraki aşama</small><h2>Kit ve site birlikte</h2></div>
+<div><h3>Tek sürüm bilgisi</h3><p>Sitedeki indirme, açık kaynak ve kılavuz aynı Kit sürümünü ve dosya özetini gösterecek.</p><h3>Oyun testleri</h3><p>Site güncellemesiyle geliştirici kendi sahnesi için komutlar tanımlayıp 5, 15 veya 30 dakika oynatabilecek. Sonuçlar cihazda kalacak.</p><h3>Kararlı sürüm</h3><p>İlk kurulum, kayıt uyumluluğu ve cihaz denemelerinin sonuçlarını paylaşacağız. Kararlı sürüme geçişi bu sonuçlara göre değerlendireceğiz.</p></div></section>
+<footer><h2>Nerede takıldın?</h2><p>Geri bildirim için Kit sürümünü, cihazını, denediğin adımı ve beklediğin sonucu yazman yeterli. Kayıtlarını, kişisel bilgilerini ve erişim kodlarını paylaşma.</p><p>Bu plan geri bildirimle değişebilir. Siteye ait özellikler bu paketin parçası değildir.</p></footer></article></main></html>

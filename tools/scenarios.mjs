@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Plays the scenarios of one game (loopcade.scenarios.json) and checks what happens. SCENARIOS.md explains the file.
-   Usage: node tools/scenarios.mjs [dist] [--only <id>] [--json]
+   Usage: node tools/scenarios.mjs [dist] [--only <id>] [--json] [--keep-pictures]
           node tools/scenarios.mjs --from <run.json>      (a downloaded round or a recording → moments and draft scenarios)
    Local only: no account, no upload, no network. The game runs in a frame like the site's player, on a clock the test controls.
    Exit code: 0 = passed, 1 = a scenario failed or the file is wrong, 2 = could not run. */
@@ -8,6 +8,8 @@ import { existsSync, mkdirSync, readFileSync, realpathSync, statSync } from 'nod
 import { createRequire } from 'node:module';
 import { extname, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { damages, inspectSave, storageText } from './saves.mjs';
+import { LATEST, describe, review } from './pictures.mjs';
 
 export const FILE = 'loopcade.scenarios.json';
 const FORMAT = 'loopcade-scenarios/1';
@@ -15,7 +17,7 @@ const object = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 const share = n => Number.isFinite(n) && n >= 0 && n <= 1;
 const whole = (n, min, max) => Number.isInteger(n) && n >= min && n <= max;
 const INPUT = ['tap', 'swipe', 'key'];
-const VERBS = ['do', ...INPUT, 'wait', 'until', 'expect', 'see', 'remember', 'pause', 'resume', 'reload'];
+const VERBS = ['do', ...INPUT, 'wait', 'until', 'expect', 'see', 'remember', 'pause', 'resume', 'reload', 'picture'];
 
 /* ---- The file ---- */
 export function parse(file, manifest = {}) {
@@ -24,7 +26,7 @@ export function parse(file, manifest = {}) {
   const input = (s, where) => {
     if (s.tap !== undefined && !(typeof s.tap === 'string' ? /^(#[A-Za-z][\w-]*|\[data-[a-z-]+=[\w-]+\])$/.test(s.tap) : Array.isArray(s.tap) && s.tap.length === 2 && s.tap.every(share))) fail(where + ': tap is [x, y] from 0 to 1, "#id" or "[data-action=continue]".');
     if (s.swipe !== undefined && !(Array.isArray(s.swipe) && s.swipe.length === 4 && s.swipe.every(share))) fail(where + ': swipe is [x, y, toX, toY] from 0 to 1.');
-    if (s.key !== undefined && !/^[A-Za-z0-9]{1,20}$/.test(s.key)) fail(where + ': key is a key name such as "ArrowLeft" or "Space".');
+    if (s.key !== undefined && (typeof s.key !== 'string' || !/^[A-Za-z0-9]{1,20}$/.test(s.key))) fail(where + ': key is a key name such as "ArrowLeft" or "Space".');
     if (s.hold !== undefined && !whole(s.hold, 16, 10000)) fail(where + ': hold is 16 to 10000 ms.');
   };
   const state = (want, where) => {
@@ -38,7 +40,7 @@ export function parse(file, manifest = {}) {
     }
   };
   if (!object(file) || file.format !== FORMAT) fail('format must be "' + FORMAT + '".');
-  only(file, ['format', 'id', 'clock', 'actions', 'scenarios'], 'file');
+  only(file, ['format', 'id', 'clock', 'actions', 'saves', 'scenarios'], 'file');
   if (manifest.id && file.id !== manifest.id) fail('these scenarios belong to "' + String(file.id).slice(0, 80) + '". Write scenarios for "' + manifest.id + '" and set that id.');
   if (file.clock !== undefined && !['test', 'real'].includes(file.clock)) fail('clock is "test" or "real".');
   const actions = file.actions ?? {};
@@ -50,26 +52,24 @@ export function parse(file, manifest = {}) {
   }
   if (!Array.isArray(file.scenarios) || !whole(file.scenarios.length, 1, 40)) fail('write 1 to 40 scenarios.');
   const ids = new Set();
-  for (const s of file.scenarios) {
-    if (!object(s) || !/^[a-z0-9-]{1,48}$/.test(s.id) || ids.has(s.id)) fail('each scenario needs its own id (a-z, 0-9, -).');
-    ids.add(s.id);
-    const name = 'scenario "' + s.id + '"', marks = new Set();
-    only(s, ['id', 'title', 'start', 'steps'], name);
-    if (typeof s.title !== 'string' || !s.title.trim() || s.title.length > 120) fail(name + ': write a short title.');
-    const start = s.start ?? {};
+  const begin = (start, name) => {
     if (!object(start)) fail(name + ': start must be an object.');
-    only(start, ['seed', 'save', 'locale'], name + ' start');
+    only(start, ['seed', 'save', 'storage', 'locale'], name + ' start');
     if (start.seed !== undefined && !whole(start.seed, 0, 4294967295)) fail(name + ': seed is a whole number from 0 to 4294967295.');
     if (start.save !== undefined && !object(start.save)) fail(name + ': save is an object of Loopcade.save names and values.');
+    if (start.storage !== undefined && !object(start.storage)) fail(name + ': storage is an object of localStorage keys and values.');
     if (start.locale !== undefined && !['tr', 'en'].includes(start.locale)) fail(name + ': locale is "tr" or "en".');
-    if (!Array.isArray(s.steps) || !whole(s.steps.length, 1, 400)) fail(name + ': write 1 to 400 steps.');
-    s.steps.forEach((step, i) => {
+  };
+  const play = (steps, name) => {
+    const marks = new Set();
+    if (!Array.isArray(steps) || !whole(steps.length, 1, 400)) fail(name + ': write 1 to 400 steps.');
+    steps.forEach((step, i) => {
       const where = name + ', step ' + (i + 1);
       const verb = object(step) ? VERBS.filter(v => v in step) : [];
       if (verb.length !== 1) fail(where + ': use exactly one of ' + VERBS.join(', ') + '.');
       const [v] = verb, press = v === 'do' || INPUT.includes(v);
       only(step, [v, ...(press ? ['at', 'times', 'every', 'hold'] : v === 'until' || v === 'see' ? ['within'] : [])], where);
-      if (v === 'do' && !Object.hasOwn(actions, step.do)) fail(where + ': "' + step.do + '" is not in actions.');
+      if (v === 'do' && (typeof step.do !== 'string' || !Object.hasOwn(actions, step.do))) fail(where + ': "' + step.do + '" is not in actions.');
       if (press) {
         input(step, where);
         if (step.at !== undefined && !whole(step.at, 0, 600000)) fail(where + ': at is ms since the round started.');
@@ -84,11 +84,40 @@ export function parse(file, manifest = {}) {
       }
       if ((v === 'see' || v === 'remember') && (typeof step[v] !== 'string' || !step[v].trim() || step[v].length > 120)) fail(where + ': ' + v + ' needs a short text.');
       if (v === 'remember') marks.add(step.remember);
+      if (v === 'picture' && (typeof step.picture !== 'string' || !/^[a-z0-9-]{1,40}$/.test(step.picture))) fail(where + ': picture needs a short name (a-z, 0-9, -).');
       if (['pause', 'resume', 'reload'].includes(v) && step[v] !== true) fail(where + ': write "' + v + '": true.');
     });
+  };
+  for (const [index, s] of file.scenarios.entries()) {
+    if (!object(s) || typeof s.id !== 'string' || !/^[a-z0-9-]{1,48}$/.test(s.id) || ids.has(s.id))
+      fail('scenario ' + (index + 1) + ': each scenario needs its own id (a-z, 0-9, -).');
+    ids.add(s.id);
+    const name = 'scenario "' + s.id + '"';
+    if (s.id === 'saves') fail('"saves" is taken by the save check. Use another id.');
+    only(s, ['id', 'title', 'start', 'rates', 'steps'], name);
+    if (typeof s.title !== 'string' || !s.title.trim() || s.title.length > 120) fail(name + ': write a short title.');
+    begin(s.start ?? {}, name);
+    if (s.rates !== undefined) {
+      only(object(s.rates) ? s.rates : {}, ['hz', 'same'], name + ' rates');
+      if (!object(s.rates) || !Array.isArray(s.rates.hz) || s.rates.hz.length < 2 || s.rates.hz.length > 4 || !s.rates.hz.every(n => whole(n, 10, 240))) fail(name + ': rates.hz lists 2 to 4 pictures per second, such as [30, 60, 120].');
+      if (new Set(s.rates.hz).size !== s.rates.hz.length) fail(name + ': rates.hz needs different drawing speeds.');
+      if (!object(s.rates.same) || !Object.keys(s.rates.same).length || !Object.values(s.rates.same).every(n => Number.isFinite(n) && n >= 0)) fail(name + ': rates.same names the values that must agree and how far apart they may be, such as {"score": 0}.');
+      if (file.clock === 'real') fail(name + ': rates need the test clock.');
+    }
+    play(s.steps, name);
     if (!s.steps.some(x => 'expect' in x || 'until' in x || 'see' in x)) fail(name + ' checks nothing. Add an expect, until or see step.');
   }
-  return { clock: file.clock ?? 'test', actions, scenarios: file.scenarios };
+  const saves = file.saves;
+  if (saves !== undefined) {
+    if (!object(saves)) fail('saves must be an object.');
+    only(saves, ['start', 'steps', 'expect', 'ignore'], 'saves');
+    begin(saves.start ?? {}, 'saves');
+    if (!Object.keys({ ...saves.start?.save, ...saves.start?.storage }).length) fail('saves: put a real save in start.save or start.storage.');
+    play(saves.steps, 'saves');
+    state(saves.expect, 'saves, expect');
+    if (saves.ignore !== undefined && !(Array.isArray(saves.ignore) && saves.ignore.every(x => typeof x === 'string' && x.includes(':')))) fail('saves: ignore lists fields as "name:path".');
+  }
+  return { clock: file.clock ?? 'test', actions, saves, scenarios: file.scenarios };
 }
 
 /** The first value that is not as wanted, or null. */
@@ -216,13 +245,28 @@ window.tell=(type,data)=>document.querySelector('iframe').contentWindow.postMess
 </script><body style="margin:0;background:#111"><iframe src="${PLAY}/index.html" sandbox="allow-scripts allow-pointer-lock allow-forms" allow="autoplay; fullscreen; gamepad" style="position:fixed;inset:0;width:100%;height:100%;border:0"></iframe>`;
 
 /* Runs in the game's frame before the game: storage in memory, repeatable randomness and the moment a round starts. */
-function prepare({ seed, saved, play }) {
+function prepare({ seed, saved, play, storage, hz }) {
   if (location.origin !== play && location.host !== new URL(play).host) return;
   const store = new Map(Object.entries(saved));
+  if (hz) { // Draws at another rate, on the clock the test controls.
+    let list = [], timer = 0, last = 0;
+    const draw = () => { const now = performance.now(), run = list; list = []; timer = 0; for (const [, fn] of run) fn(now); };
+    window.requestAnimationFrame = fn => {
+      list.push([++last, fn]);
+      if (!timer) {
+        // Anchor to the absolute frame number. Rounding 33.33 ms down to 33
+        // would let a second callback run for the same frame at 34 ms.
+        const now = performance.now(), frame = Math.floor(now * hz / 1000) + 1;
+        timer = setTimeout(draw, Math.max(1, Math.ceil(frame * 1000 / hz - now)));
+      }
+      return last;
+    };
+    window.cancelAnimationFrame = id => { list = list.filter(([n]) => n !== id); };
+  }
   const memory = { get length() { return store.size; }, key: i => [...store.keys()][i] ?? null, getItem: k => store.get(String(k)) ?? null,
-    setItem: (k, v) => { store.set(String(k), String(v)); }, removeItem: k => { store.delete(String(k)); }, clear: () => store.clear() };
-  try { Object.defineProperty(window, 'localStorage', { configurable: true, get: () => memory }); } catch { /* The SDK keeps saves in memory. */ }
-  let s = seed, forced = null, startedAt = null;
+    setItem: (k, v) => { if (storage === 'full') throw new DOMException('The quota has been exceeded.', 'QuotaExceededError'); store.set(String(k), String(v)); }, removeItem: k => { store.delete(String(k)); }, clear: () => store.clear() };
+  try { Object.defineProperty(window, 'localStorage', { configurable: true, get: () => { if (storage === 'blocked') throw new DOMException('Access is denied for this document.', 'SecurityError'); return memory; } }); } catch { /* The SDK keeps saves in memory. */ }
+  let s = seed, forced = null, startedAt = null, readyAt = null;
   const seeded = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   Math.random = () => { if (forced === null) return seeded(); const n = forced / 4294967296; forced = null; return n; };
   // The first round uses the scenario's seed, the next ones follow from it.
@@ -241,14 +285,15 @@ function prepare({ seed, saved, play }) {
     const put = (to, name, value) => Object.defineProperty(to, name, { value, enumerable: true });
     if (real.run?.start) { const run = Object.create(real.run); put(run, 'start', starts(real.run.start)); put(sdk, 'run', run); }
     if (real.play) put(sdk, 'play', starts(real.play));
+    if (real.loadingStop) put(sdk, 'loadingStop', function () { readyAt ??= performance.now(); return real.loadingStop(); });
     if (real.gameplayStart) put(sdk, 'gameplayStart', function () { if (!real.run?.active) startedAt = performance.now(); return real.gameplayStart(); });
   } });
   window.__loopcadeScenario = {
     state() {
-      const out = {};
+      const out = {}, broken = [];
       const own = typeof window.devNotesContext === 'function' ? window.devNotesContext() : null;
-      if (own && typeof own === 'object') for (const [k, v] of Object.entries(own)) if (['string', 'boolean'].includes(typeof v) || Number.isFinite(v)) out[k] = v;
-      return { own: out, paused: !!sdk?.paused, now: performance.now(), startedAt };
+      if (own && typeof own === 'object') for (const [k, v] of Object.entries(own)) if (['string', 'boolean'].includes(typeof v) || Number.isFinite(v)) out[k] = v; else if (Number.isNaN(v)) broken.push(k);
+      return { own: out, broken, paused: !!sdk?.paused, now: performance.now(), startedAt, readyAt };
     },
     saved: () => Object.fromEntries(store),
     sees: text => (document.body?.innerText || '').replace(/\s+/g, ' ').toLowerCase().includes(text.replace(/\s+/g, ' ').trim().toLowerCase())
@@ -269,10 +314,14 @@ async function shelfRoute(context) {
   });
 }
 
-async function playOne(browser, root, manifest, plan, scenario, shot, alive) {
+/** Storage key → value of the save a scenario starts with. */
+const goodSave = (start, manifest) => ({ ...Object.fromEntries(Object.entries(start?.save ?? {}).map(([k, v]) => ['loopcade:' + manifest.id + ':' + k, v])), ...start?.storage });
+
+async function playOne(browser, root, manifest, plan, scenario, shot, alive, { hz, store, storage, keep, again } = {}) {
   const pc = manifest.target === 'pc', size = pc ? [1280, 720] : manifest.orientation === 'landscape' ? [844, 390] : [390, 844];
   const start = scenario.start ?? {}, seed = start.seed ?? 1, test = plan.clock === 'test', began = Date.now();
-  let saved = Object.fromEntries(Object.entries(start.save ?? {}).map(([k, v]) => ['loopcade:' + manifest.id + ':' + k, JSON.stringify(v)]));
+  const pictures = [];
+  let saved = store ?? storageText(goodSave(start, manifest), start.storage);
   let context, page, frame, touch, crashes, spent = 0;
 
   async function advance(ms) {
@@ -286,6 +335,7 @@ async function playOne(browser, root, manifest, plan, scenario, shot, alive) {
     const [site, game] = [await host(), await inside('state')];
     const now = { ...game.own, 'kit.rounds': site.rounds, 'kit.scores': site.scores, 'kit.paused': game.paused };
     if (site.score !== null) now['kit.score'] = site.score;
+    if (game.broken.length) throw new Stop('The game reports "' + game.broken[0] + '" as NaN (not a number).');
     return { now, clock: game.now, startedAt: game.startedAt };
   }
   async function healthy() {
@@ -309,7 +359,7 @@ async function playOne(browser, root, manifest, plan, scenario, shot, alive) {
     });
     await shelfRoute(context);
     if (test) { await page.clock.install({ time: new Date('2026-01-01T10:00:00') }); await page.clock.pauseAt(new Date('2026-01-01T10:00:01')); }
-    await page.addInitScript(prepare, { seed, saved, play: PLAY });
+    await page.addInitScript(prepare, { seed, saved, play: PLAY, storage, hz });
     await page.goto(SITE + '/', { waitUntil: 'domcontentloaded' });
     if (!pc) touch = await context.newCDPSession(page);
     for (const until = Date.now() + 30000; ;) {
@@ -319,7 +369,10 @@ async function playOne(browser, root, manifest, plan, scenario, shot, alive) {
       if (Date.now() > until) { if (site.ready) break; throw new Stop('The game did not become ready within 30 seconds.'); }
     }
     frame = page.frames().find(f => f.url().startsWith(PLAY));
-    await real(100); await advance(320); // The first screen settles.
+    await real(100);
+    // The first screen settles. Always the same time after loading, however long this computer took to load.
+    const { now, readyAt } = await inside('state');
+    await advance(readyAt === null ? 320 : Math.max(16, Math.round(readyAt + 640 - now)));
     await healthy();
   }
 
@@ -327,14 +380,29 @@ async function playOne(browser, root, manifest, plan, scenario, shot, alive) {
   async function target(tap) {
     if (Array.isArray(tap)) return point(tap);
     const button = frame.locator(tap).filter({ visible: true }).first();
-    const box = await button.boundingBox({ timeout: 2000 }).catch(() => null);
-    const free = box && await button.evaluate((e, [x, y]) => e.contains(document.elementFromPoint(x, y)), [box.x + box.width / 2, box.y + box.height / 2]);
-    if (!free) throw new Stop(tap + ' is not on the screen or something covers it.');
-    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    // HOST fills the viewport with a borderless frame at (0,0). Measure and
+    // hit-test the same element in that frame in one turn. A slow cross-frame
+    // boundingBox call used to look like an overlay, especially with WebGL.
+    const until = Date.now() + 2000;
+    for (;;) {
+      const hit = await button.evaluateAll(([element]) => {
+        if (!element) return null;
+        const rect = element.getBoundingClientRect();
+        const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
+        const top = document.elementFromPoint(x, y);
+        return { x, y, onScreen: !!top, free: element.contains(top) };
+      });
+      if (hit?.free) return { x: hit.x, y: hit.y };
+      if (hit?.onScreen) throw new Stop(tap + ' does not receive taps at its center. Check for a cover or disabled pointer events.');
+      if (hit || Date.now() >= until) throw new Stop(tap + ' is not on the screen.');
+      await real(50);
+    }
   }
   async function press(a, hold) {
     if (a.key) {
-      await page.locator('iframe').focus();
+      // Refocusing the already active frame fires blur in Chromium. Some
+      // games pause on blur and would never see a key after the first tap.
+      if (!await frame.evaluate(() => document.hasFocus())) await page.locator('iframe').focus();
       await page.keyboard.down(a.key); await advance(hold); await page.keyboard.up(a.key);
       return;
     }
@@ -386,7 +454,16 @@ async function playOne(browser, root, manifest, plan, scenario, shot, alive) {
       } else if ('see' in step) {
         await until(async () => await inside('sees', step.see) ? null : { value: 'text', expected: step.see, got: null }, step.within ?? 2000, 'This text is not on the page. Text drawn on a canvas cannot be read.');
       } else if ('remember' in step) marks[step.remember] = (await state()).now;
-      else if ('reload' in step) { saved = await inside('saved'); await open(); }
+      else if ('picture' in step) {
+        // Extra speeds check the simulation only. Keep the first run's
+        // image for both the trusted comparison and the motion check.
+        if (!scenario.rates || hz === scenario.rates.hz[0]) {
+          const name = scenario.id + '--' + step.picture, file = LATEST + '/' + name + (again ? '--again' : '') + '.png';
+          mkdirSync(LATEST, { recursive: true, mode: 0o700 });
+          await page.screenshot({ path: file });
+          if (!again) pictures.push({ name, file, keep, version: manifest.version, conditions: { size: size.join('x'), seed, locale: start.locale ?? 'tr', clock: plan.clock, step: index + 1, ...(hz && { hz }) } });
+        }
+      } else if ('reload' in step) { saved = await inside('saved'); await open(); }
       else {
         const pause = 'pause' in step;
         await page.evaluate(type => tell(type), pause ? 'pause' : 'resume');
@@ -394,7 +471,8 @@ async function playOne(browser, root, manifest, plan, scenario, shot, alive) {
       }
       await healthy();
     }
-    return { id: scenario.id, title: scenario.title, ok: true };
+    const end = (await state()).now;
+    return { id: scenario.id, title: scenario.title, ok: true, end, saved: await inside('saved'), ...(pictures.length ? { pictures } : {}) };
   } catch (error) {
     let picture = null;
     if (page && shot) try { await page.screenshot({ path: shot, timeout: 5000 }); picture = shot; } catch { /* The result matters more than the picture. */ }
@@ -405,7 +483,38 @@ async function playOne(browser, root, manifest, plan, scenario, shot, alive) {
   } finally { await context?.close().catch(() => {}); }
 }
 
-export async function runScenarios(dir, plan, manifest, { only } = {}) {
+/* The game's real save, broken in every way the kit knows. One result per kind of damage. */
+async function playSaves(saves, manifest, run) {
+  const scenario = { id: 'saves', start: saves.start, steps: saves.steps }, good = goodSave(saves.start, manifest);
+  const result = (title, more) => ({ id: 'saves', title: 'Save: ' + title, ok: true, ...more });
+  const valid = await run({ ...scenario, title: 'Save: a good save is kept', steps: [...saves.steps, { expect: saves.expect }] });
+  if (!valid.ok) return [valid]; // The other cases say nothing when the good save already fails.
+  const prefix = 'loopcade:' + manifest.id + ':';
+  const ignore = (saves.ignore ?? []).map(field => Object.keys(saves.start.save ?? {}).some(key => field.startsWith(key + ':')) ? prefix + field : field);
+  const { list, left } = damages(good, ignore, saves.start.storage), kinds = { text: 'a broken or half-written save', field: 'a missing field', type: 'a value of another type' }, out = [result('a good save is kept')];
+  for (const [kind, title] of Object.entries(kinds)) {
+    const mine = list.filter(d => d.kind === kind), bad = [];
+    for (const d of mine) {
+      const r = await run({ ...scenario, title: d.name }, { store: d.store });
+      const issue = r.ok ? inspectSave(d, good, valid.saved, r.saved) : { message: r.message };
+      if (issue) bad.push({ case: d.name.replace(prefix, ''), ...issue, picture: r.picture ?? null });
+    }
+    if (!mine.length) continue;
+    if (!bad.length) { out.push(result(title, { played: mine.length })); continue; }
+    const unverified = bad.every(b => b.unverified);
+    const message = `${bad.length} of ${mine.length} cases ` + (unverified ? 'could not be verified. ' : 'need attention. ')
+      + bad.slice(0, 3).map(b => b.case + ': ' + b.message).join(' ');
+    out.push(result(title, { ok: false, unverified, played: mine.length, step: 0, action: null, message, cases: bad, picture: bad[0].picture }));
+  }
+  for (const [storage, title] of [['blocked', 'storage is not allowed'], ['full', 'storage is full']]) {
+    const r = await run({ ...scenario, title: 'Save: ' + title }, { storage });
+    out.push(r.ok ? result(title) : r);
+  }
+  if (left) out[0].note = left + ' more damaged saves were not played. Name fields that may be anything under "ignore".';
+  return out.map(({ end, saved, ...r }) => r);
+}
+
+export async function runScenarios(dir, plan, manifest, { only, keep } = {}) {
   const { chromium } = createRequire(import.meta.url)('playwright');
   const launch = () => chromium.launch({ executablePath: process.env.LOOPCADE_CHROME || undefined,
     args: ['--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND'] }); // Nothing leaves this computer.
@@ -413,33 +522,53 @@ export async function runScenarios(dir, plan, manifest, { only } = {}) {
   const root = realpathSync(dir), began = Date.now(), list = plan.scenarios.filter(s => !only || s.id === only), results = [];
   mkdirSync('.loopcade/scenarios', { recursive: true, mode: 0o700 });
   // A browser that stops answering must not hold the test forever: close it and try that scenario once more.
-  async function guarded(s) {
+  async function guarded(s, options) {
     let last = Date.now(), timer;
     const stalled = new Promise(done => { timer = setInterval(() => Date.now() - last > 40000 && done(null), 1000); });
-    try { return await Promise.race([playOne(browser, root, manifest, plan, s, '.loopcade/scenarios/' + s.id + '.png', () => { last = Date.now(); }), stalled]); }
+    try { return await Promise.race([playOne(browser, root, manifest, plan, s, '.loopcade/scenarios/' + s.id + '.png', () => { last = Date.now(); }, { keep, ...options }), stalled]); }
     finally { clearInterval(timer); }
   }
   const close = () => Promise.race([browser.close().catch(() => {}), real(5000)]);
+  async function twice(s, options) {
+    let result = await guarded(s, options);
+    if (!result) { await close(); browser = await launch(); result = await guarded(s, options); }
+    return result ?? { id: s.id, title: s.title, ok: false, step: 0, action: null, message: 'The test browser stopped answering twice. Close other programs and test again.', picture: null };
+  }
+  const plain = ({ end, saved, ...result }) => result;
   try {
     for (const s of list) {
-      let result = await guarded(s);
-      if (!result) { await close(); browser = await launch(); result = await guarded(s); }
-      results.push(result ?? { id: s.id, title: s.title, ok: false, step: 0, action: null, message: 'The test browser stopped answering twice. Close other programs and test again.', picture: null });
+      const first = await twice(s, s.rates ? { hz: s.rates.hz[0] } : {});
+      let result = first;
+      for (const hz of first.ok && s.rates ? s.rates.hz.slice(1) : []) {
+        const next = await twice(s, { hz });
+        if (!next.ok) { result = { ...next, message: 'At ' + hz + ' pictures per second: ' + next.message }; break; }
+        const [value, far] = Object.entries(s.rates.same).find(([k, d]) => !(k in first.end) || !(k in next.end) || (typeof first.end[k] === 'number' ? !(Math.abs(first.end[k] - next.end[k]) <= d) : first.end[k] !== next.end[k])) ?? [];
+        if (value) { result = { ...plain(next), ok: false, step: s.steps.length, action: s.steps.at(-1), message: `The result depends on the drawing speed (${s.rates.hz[0]} and ${hz} pictures per second, ${far} apart is allowed).`, value, expected: first.end[value] ?? null, got: next.end[value] ?? null, picture: null }; break; }
+      }
+      if (first.pictures) {
+        const found = [];
+        for (const p of first.pictures) found.push(await review(browser, p));
+        if (found.some(p => p.status === 'changed') && (await twice(s, { again: true, ...(s.rates && { hz: s.rates.hz[0] }) })).ok)
+          for (const [i, p] of first.pictures.entries()) if (found[i].status === 'changed') found[i] = await review(browser, { ...p, again: p.file.replace(/\.png$/, '--again.png') });
+        result = { ...result, pictures: found };
+      }
+      results.push(plain(result));
     }
+    if (plan.saves && (!only || only === 'saves')) results.push(...await playSaves(plan.saves, manifest, twice));
   } finally { await close(); }
   return { format: 'loopcade-scenarios-report/1', ok: results.every(r => r.ok), seconds: Math.round((Date.now() - began) / 1000), scenarios: results };
 }
 
 const show = v => JSON.stringify(v);
 /** One line on a failed scenario. */
-export const explain = r => `step ${r.step} ${show(r.action)}: ${r.message}` + (r.value ? ` ${r.value}: expected ${show(r.expected)}, got ${show(r.got)}.` : '');
+export const explain = r => (r.cases ? r.message : `step ${r.step} ${show(r.action)}: ${r.message}`) + (r.value ? ` ${r.value}: expected ${show(r.expected)}, got ${show(r.got)}.` : '');
 
 async function main() {
-  const args = process.argv.slice(2), json = args.includes('--json');
+  const args = process.argv.slice(2), json = args.includes('--json'), keep = args.includes('--keep-pictures');
   const take = name => { const i = args.indexOf(name); return i < 0 ? null : args.splice(i, 2)[1] ?? ''; };
-  const from = take('--from'), only = take('--only'), rest = args.filter(a => a !== '--json');
+  const from = take('--from'), only = take('--only'), rest = args.filter(a => !['--json', '--keep-pictures'].includes(a));
   const quit = (code, error) => { if (json) console.log(JSON.stringify({ format: 'loopcade-scenarios-report/1', ok: false, error, scenarios: [] })); else console.error(error); process.exitCode = code; };
-  if (rest.length > 1 || rest.some(a => a.startsWith('-')) || from === '' || only === '') return quit(2, 'Usage: node tools/scenarios.mjs [dist] [--only <id>] [--json] or --from <run.json>');
+  if (rest.length > 1 || rest.some(a => a.startsWith('-')) || from === '' || only === '') return quit(2, 'Usage: node tools/scenarios.mjs [dist] [--only <id>] [--json] [--keep-pictures] or --from <run.json>');
   if (from) {
     try { console.log(JSON.stringify(fromFile(JSON.parse(readFileSync(from, 'utf8'))), null, 1)); }
     catch (error) { quit(1, error.code === 'ENOENT' ? 'File not found: ' + from : error instanceof SyntaxError ? 'This file is not JSON.' : error.message); }
@@ -449,17 +578,25 @@ async function main() {
   if (!existsSync(FILE)) return quit(2, 'No ' + FILE + '. SCENARIOS.md shows how to write it.');
   if (!existsSync(dir + '/loopcade.json')) return quit(2, 'No built game in ' + dir + '. Build it first.');
   let plan, manifest;
-  try { manifest = JSON.parse(readFileSync(dir + '/loopcade.json', 'utf8')); plan = parse(JSON.parse(readFileSync(FILE, 'utf8')), manifest); }
-  catch (error) { return quit(1, error instanceof SyntaxError ? FILE + ' or loopcade.json is not valid JSON.' : error.message); }
-  if (only && !plan.scenarios.some(s => s.id === only)) return quit(1, 'No scenario "' + only + '".');
+  const jsonFile = path => {
+    const contents = readFileSync(path, 'utf8');
+    if (!contents.trim()) throw Error(path + ' is empty. Supply a JSON object.');
+    try { return JSON.parse(contents); } catch { throw Error(path + ' is not valid JSON. Check the brackets and quotes.'); }
+  };
+  try {
+    manifest = jsonFile(dir + '/loopcade.json');
+    if (!object(manifest) || typeof manifest.id !== 'string' || !manifest.id.trim()) throw Error('loopcade.json needs a game id.');
+    plan = parse(jsonFile(FILE), manifest);
+  } catch (error) { return quit(1, error.message); }
+  if (only && !plan.scenarios.some(s => s.id === only) && !(only === 'saves' && plan.saves)) return quit(1, 'No scenario "' + only + '".');
   let report;
-  try { report = await runScenarios(dir, plan, manifest, { only }); }
+  try { report = await runScenarios(dir, plan, manifest, { only, keep }); }
   catch (error) { return quit(2, error.code === 'MODULE_NOT_FOUND' || /Executable doesn't exist/.test(error.message) ? 'The test browser is not installed.' : 'The scenarios could not run: ' + String(error.message).split('\n')[0]); }
   if (json) console.log(JSON.stringify(report, null, 1));
   else {
-    for (const r of report.scenarios) console.log((r.ok ? '✓ ' : '✗ ') + r.title + (r.ok ? '' : '\n    ' + explain(r) + (r.picture ? '\n    Picture: ' + r.picture : '')));
+    for (const r of report.scenarios) console.log((r.ok ? '✓ ' : '✗ ') + r.title + (r.ok ? '' : '\n    ' + explain(r) + (r.picture ? '\n    Picture: ' + r.picture : '')) + (r.note ? '\n    ' + r.note : '') + (r.pictures ?? []).map(describe).filter(Boolean).map(t => '\n    Look: ' + t).join(''));
     console.log(`\n${report.scenarios.filter(r => r.ok).length} of ${report.scenarios.length} scenarios passed (${report.seconds} s).`);
   }
-  if (!report.ok) process.exitCode = 1;
+  if (!report.ok) process.exitCode = report.scenarios.some(s => !s.ok && !s.unverified) ? 1 : 2;
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) await main();

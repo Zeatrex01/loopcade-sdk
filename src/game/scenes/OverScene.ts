@@ -1,16 +1,15 @@
 import { Scene } from '../../engine';
 import { CONFIG } from '../config';
-import { PlayScene } from './PlayScene';
 import { t, fitText } from '../i18n';
 
 export class OverScene extends Scene {
   background = CONFIG.colors.bg;
   private wait = 0.6; // prevent an accidental instant restart
-  constructor(private score: number, private best: number) { super(); }
+  constructor(private score: number, private best: number, private restart: () => Scene) { super(); }
   enter(): void {}
   update(dt: number): void {
     this.wait -= dt;
-    if (this.wait <= 0 && this.game.input.pressed('tap')) this.game.go(new PlayScene());
+    if (this.wait <= 0 && this.game.input.pressed('tap')) this.game.go(this.restart());
   }
   drawUI(ctx: CanvasRenderingContext2D): void {
     const { width: w, height: h } = this.game;

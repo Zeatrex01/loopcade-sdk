@@ -42,7 +42,7 @@
     }
     if (type === 'error') state.errors++;
     if (type === 'gameplay') {
-      if (state.playing && data?.on === false) state.ended = true;
+      // A pause or menu also stops gameplay. Only a run or the QA end event confirms a round.
       state.playing = data?.on === true;
     }
     if (type === 'run') state.ended = true;

@@ -8,6 +8,15 @@ import {randomBytes} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 
 const fail=m=>{throw Error(m)};
+function profileError(message) {
+  throw Object.assign(Error(message), {reason:'profile-invalid'});
+}
+function readSettings(path) {
+  if(!existsSync(path))return {};
+  const raw=readFileSync(path,'utf8');
+  if(!raw.trim())profileError(path+' is empty. Supply a JSON object.');
+  try{return JSON.parse(raw)}catch{profileError(path+' needs valid JSON. Check the brackets and quotes.')}
+}
 const safe=x=>typeof x==='string'&&/^[a-z0-9_-]{1,64}$/i.test(x);
 export function options(args) {
   const dirs=args.filter(a=>!a.startsWith('--'));
@@ -18,12 +27,21 @@ export function options(args) {
   return {dir:dirs[0]||'dist',android:flag('android'),tablet:flag('tablet'),software:flag('software'),full:flag('full')};
 }
 export function plan(config,meta) {
+  if(!config || typeof config!=='object' || Array.isArray(config))profileError('loopcade.qa.json needs a JSON object.');
+  if(!meta || typeof meta!=='object' || Array.isArray(meta))profileError('loopcade.json needs a JSON object.');
   const p={id:meta.id,version:meta.version,canvas:'#game',tap:'#game',renderer:'2d',
     begin:'run_start',end:'run_end',ready:'game_ready',...config};
-  if(!safe(p.id)||!safe(p.version?.replaceAll('.','-'))||![p.ready,p.begin,p.end].every(safe)||
-    ![p.canvas,p.tap].every(x=>/^#[A-Za-z][\w-]*$/.test(x))||!['webgl2','2d','webgl'].includes(p.renderer)||
-    new Set([p.ready,p.begin,p.end]).size!==3) fail('profile-invalid');
-  if(meta.id && (meta.id!==p.id||meta.version!==p.version))fail('manifest-mismatch');
+  for(const key of ['id','version','ready','begin','end']) {
+    const value=p[key];
+    if(!safe(key==='version' && typeof value==='string'?value.replaceAll('.','-'):value))
+      profileError((Object.hasOwn(config,key)?'loopcade.qa.json':'loopcade.json')+': invalid '+key+'.');
+  }
+  for(const key of ['canvas','tap'])if(typeof p[key]!=='string'||!/^#[A-Za-z][\w-]*$/.test(p[key]))
+    profileError('loopcade.qa.json: '+key+' needs an element ID such as #game.');
+  if(!['webgl2','2d','webgl'].includes(p.renderer))profileError('loopcade.qa.json: renderer must be 2d, webgl or webgl2.');
+  if(new Set([p.ready,p.begin,p.end]).size!==3)profileError('loopcade.qa.json: ready, begin and end must be different.');
+  if(meta.id && (meta.id!==p.id||meta.version!==p.version))
+    throw Object.assign(Error('loopcade.qa.json: id and version must match loopcade.json.'),{reason:'manifest-mismatch'});
   return p;
 }
 export function check(s,p,full){
@@ -134,8 +152,8 @@ function instrument(p){
 async function run(){
   const o=options(process.argv.slice(2));
   if(!o.android&&process.env.LOOPCADE_SOFTWARE==='1')o.software=true;
-  const root=realpathSync(o.dir),json=f=>existsSync(f)?JSON.parse(readFileSync(f,'utf8')):{};
-  const meta=json(root+'/loopcade.json'),p=plan(json('loopcade.qa.json'),meta);
+  const root=realpathSync(o.dir);
+  const meta=readSettings(o.dir+'/loopcade.json'),p=plan(readSettings('loopcade.qa.json'),meta);
   const dir='.loopcade/qa/'+p.id+'-'+Date.now()+'-'+randomBytes(3).toString('hex');
   for(const d of ['.loopcade','.loopcade/qa',dir]){
     if(!existsSync(d))mkdirSync(d,{mode:0o700});if(!lstatSync(d).isDirectory())fail('local-folder');
@@ -143,7 +161,7 @@ async function run(){
   const started=new Date().toISOString(),server=serve(root);
   const report={format:'loopcade-qa/1',id:p.id,version:p.version,path:dir,ok:false,
     environment:o.android?'android-chrome':o.software?'software-browser':'desktop-browser',
-    test:o.full?'round':'first-action',stage:'setup'};
+    test:o.full?'round':'first-action',stage:'setup',signals:{ready:p.ready,begin:p.begin,end:p.end}};
   let browser,page,device;
   try{
     const {chromium}=createRequire(import.meta.url)('playwright');
@@ -220,15 +238,17 @@ async function run(){
     if(process.argv.includes('--review-mobile') && !o.android){
       report.stage='mobile-routes'
       const {requirements}=await import('./requirements.mjs')
-      if(requirements().mobile && json('loopcade.mobile.json').probe==='menu-v1'){
-        const {reviewMobile}=await import('./mobile-probe.mjs')
-        await reviewMobile(page,o.dir)
-        if(errors)fail('mobile-runtime-error')
+      if(!requirements().mobile || readSettings('loopcade.mobile.json')?.probe!=='menu-v1'){
+        report.message='Mobile review not run. The sample probe needs loopcade.mobile.json with probe "menu-v1". For a custom menu see MOBILE.md.'
+        fail('mobile-probe-unavailable')
       }
+      const {reviewMobile}=await import('./mobile-probe.mjs')
+      await reviewMobile(page,o.dir)
+      if(errors)fail('mobile-runtime-error')
     }
     report.stage='complete';report.ok=true;
   }catch(e){
-    if(report.stage==='mobile-routes')console.error(e.message.slice(0,400))
+    if(report.stage==='mobile-routes')console.error(report.message||e.message.slice(0,400))
     if(e.code==='MODULE_NOT_FOUND'||report.stage==='browser'){
       report.fix=e.code==='MODULE_NOT_FOUND'?'npm ci && npx playwright install chromium':'npx playwright install chromium';
       report.message=e.code==='MODULE_NOT_FOUND'?'Playwright is not installed.':'The test browser is not installed or did not start.';
@@ -240,8 +260,13 @@ async function run(){
     await page?.close().catch(()=>{}); await browser?.close().catch(()=>{});server.close();
     try{device?.close()}catch{report.ok=false;report.reason='adb-cleanup'}
     writeFileSync(dir+'/report.json',JSON.stringify(report,null,2)+'\n');
-    console.log(JSON.stringify(report)); if(!report.ok)process.exitCode=1;
+    console.log(JSON.stringify(report)); if(!report.ok)process.exitCode=report.reason==='mobile-probe-unavailable'?2:1;
   }
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href)
-  run().catch(e=>{console.error('QA could not start. Check build, arguments, profile and permissions.');process.exitCode=2});
+  run().catch(e=>{
+    const message=e.reason?e.message:'QA could not start. Check build, arguments, profile and permissions.';
+    console.error(message);
+    if(e.reason)console.log(JSON.stringify({format:'loopcade-qa/1',ok:false,stage:'setup',reason:e.reason,message}));
+    process.exitCode=2;
+  });

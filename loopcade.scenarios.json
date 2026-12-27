@@ -7,7 +7,23 @@
     "right": { "tap": [0.75, 0.7] },
     "continue": { "tap": "[data-action=continue]" }
   },
+  "saves": {
+    "start": { "seed": 3, "save": { "rekor": 4000 } },
+    "steps": [{ "expect": { "scene": "menu" } }, { "do": "start" }, { "until": { "scene": "result" }, "within": 60000 }],
+    "expect": { "best": 4000 }
+  },
   "scenarios": [
+    {
+      "id": "invalid-best",
+      "title": "A malformed best score cannot break the menu or the next round",
+      "start": { "seed": 3, "save": { "rekor": { "toString": 1 } } },
+      "steps": [
+        { "expect": { "scene": "menu", "best": 0 } },
+        { "do": "start" },
+        { "until": { "scene": "result" }, "within": 60000 },
+        { "expect": { "kit.scores": 1 } }
+      ]
+    },
     {
       "id": "catch-fish",
       "title": "A caught fish gives its points once",
@@ -20,7 +36,8 @@
         { "until": { "score": { "as": "before", "plus": 5 } }, "within": 3000 },
         { "wait": 400 },
         { "expect": { "score": { "as": "before", "plus": 5 }, "lane": 2 } }
-      ]
+      ],
+      "rates": { "hz": [30, 60, 120], "same": { "score": 0, "lane": 0, "game_time_s": 0.1 } }
     },
     {
       "id": "lose-and-restart",
@@ -51,6 +68,18 @@
         { "resume": true },
         { "do": "continue" },
         { "until": { "game_time_s": { "as": "paused", "plus": 1 } }, "within": 2000 }
+      ]
+    },
+    {
+      "id": "legacy-score",
+      "title": "A numeric score saved as text is still readable",
+      "start": { "seed": 3, "save": { "rekor": "4000" } },
+      "steps": [
+        { "expect": { "scene": "menu", "best": 4000 } },
+        { "do": "start" },
+        { "until": { "scene": "result" }, "within": 60000 },
+        { "reload": true },
+        { "expect": { "scene": "menu", "best": 4000 } }
       ]
     },
     {

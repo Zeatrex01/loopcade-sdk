@@ -1,3 +1,14 @@
+// Only the two optional test files can fall back. The game build and USB permissions stay strict.
+export function optionalPlan(name, read, validate, warn = console.warn) {
+  try {
+    const raw = read(name);
+    if (raw === undefined) return;
+    return validate(JSON.parse(raw));
+  } catch {
+    warn('Kit advice: ' + name + ' is unreadable or does not match this build. Ignoring this file. See DEVICE.md.');
+  }
+}
+
 // No scripts, URLs, selectors or commands from the game. Coordinates are fractions of the viewport.
 export function scenarioFor(manifest, custom) {
   if (custom !== undefined) {

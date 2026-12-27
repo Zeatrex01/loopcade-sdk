@@ -12,6 +12,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { KIT_VERSION } from './rules.mjs';
 import { FILE as SCENARIOS, explain } from './scenarios.mjs';
+import { describe } from './pictures.mjs';
 
 const args = process.argv.slice(2);
 const asJson = args.includes('--json');
@@ -23,12 +24,13 @@ const USAGE = 'Usage: node tools/test.mjs [dist] [--json] [--note "what changed"
 const stop = message => { console.error(message); process.exit(2); };
 if ((noteAt >= 0 && (!note || note.startsWith('--'))) || args.some(a => !['dist', '--json', '--restart'].includes(a))) stop(USAGE);
 
+let code = ''; // The game's own scripts, without the SDK.
 let measured = false; // The first-action test needs the start and end events of src/metrics.js.
 /* Identifies the exact package. Same input as the site's stored file list: "<sha256>  <path>\n" per file, sorted by path. */
 function fingerprint() {
   const rows = [];
   let bytes = 0;
-  measured = false;
+  measured = false; code = '';
   (function walk(prefix) {
     for (const name of readdirSync(dir + '/' + prefix)) {
       const path = prefix + name, stat = lstatSync(dir + '/' + path);
@@ -37,6 +39,7 @@ function fingerprint() {
         const body = readFileSync(dir + '/' + path);
         bytes += body.length;
         if (/\.(html|m?js)$/i.test(name) && body.includes('LoopcadeMetrics')) measured = true;
+        if (/\.(html|m?js)$/i.test(name) && !path.startsWith('loopcade/')) code += body;
         rows.push([path, createHash('sha256').update(body).digest('hex')]);
       } else throw Error('Remove symbolic links and special files from the build.');
     }
@@ -148,7 +151,7 @@ if (tests.site.status === 'failed' && site.build?.errors?.length) {
     const absent = ['install-playwright', 'missing-tool'].includes(play.reason) || (!play.ok && play.stage === 'browser');
     tests.play = { status: play.ok ? 'passed' : absent ? 'not_run' : 'failed', environment: play.environment, stage: play.stage };
     if (!play.ok) need('play', 'play', absent ? 'not_run' : 'error', 'The play test stopped at "' + play.stage + '" (' + (play.reason || 'unknown') + ').',
-      absent ? play.fix || INSTALL : PLAY_FIX[play.reason] || 'Run npm run qa -- dist and check the game at that step.');
+      absent ? play.fix || INSTALL : play.stage === 'setup' && play.message ? play.message : PLAY_FIX[play.reason] || 'Run npm run qa -- dist and check the game at that step.');
   }
 }
 // 4) The game's own scenarios. A game without them is tested as before.
@@ -167,12 +170,27 @@ if (!written()) {
   say("Playing the game's own scenarios...");
   const own = tool('scenarios', ['--json'], 1800000);
   const list = own.scenarios || [], bad = list.filter(s => !s.ok);
-  const status = own.crashed || /not installed|could not run/.test(own.error || '') ? 'not_run' : own.ok ? 'passed' : 'failed';
-  tests.scenarios = { status, total: list.length, passed: list.length - bad.length, failed: bad.map(s => s.id) };
+  const unverified = bad.filter(s => s.unverified), failed = bad.filter(s => !s.unverified);
+  const incomplete = own.crashed || /not installed|could not run/.test(own.error || '') || (unverified.length && !failed.length);
+  const status = incomplete ? 'not_run' : own.ok ? 'passed' : 'failed';
+  tests.scenarios = { status, total: list.length, passed: list.length - bad.length, failed: failed.map(s => s.id),
+    ...(unverified.length && { unverified: unverified.map(s => s.id) }) };
   if (own.crashed || own.error) need('scenarios', 'scenarios', status === 'not_run' ? 'not_run' : 'error', own.error || 'The scenarios ' + own.crashed + '.',
     /not installed/.test(own.error || '') ? INSTALL : 'Run npm run scenarios -- dist and read its message.');
-  for (const s of bad) need('scenarios', 'scenario', 'error', 'Scenario "' + s.title + '": ' + explain(s),
+  for (const p of list.flatMap(s => s.pictures || [])) if (describe(p)) need('scenarios', 'picture', ['new', 'same'].includes(p.status) ? 'tip' : 'look', describe(p),
+    p.status === 'changed' ? 'Look at both. If the new picture is right, keep it: npm run scenarios -- dist --keep-pictures. If not, the change broke something.' : p.status === 'same' ? 'Nothing to do if these spots do not matter.' : 'Look at it, then keep it: npm run scenarios -- dist --keep-pictures');
+  if (!own.crashed && !own.error && !list.some(s => s.id === 'saves') && /\.save\(|localStorage/.test(code)) need('scenarios', 'saves', 'tip', 'This game writes saves, but damaged saves are not tested.', 'Add "saves" to ' + SCENARIOS + ' (see SCENARIOS.md, "Damaged saves").');
+  for (const s of bad) need('scenarios', 'scenario', s.unverified ? 'not_run' : 'error', 'Scenario "' + s.title + '": ' + explain(s),
     'Decide first whether the game or the scenario is wrong. Play only this one: npm run scenarios -- dist --only ' + s.id + (s.picture ? '. Picture: ' + s.picture : ''));
+}
+// 5) Models and media: broken or missing parts, the project's own plan and unknown licences.
+const media = tool('assets', ['--json'], 120000);
+if (media.crashed || media.error) {
+  tests.assets = { status: 'not_run' };
+  need('assets', 'assets', 'not_run', media.error || 'The asset check ' + media.crashed + '.', 'Run npm run assets -- dist and read its message.');
+} else {
+  tests.assets = { status: media.incomplete ? 'not_run' : media.ok ? 'passed' : 'failed', media: media.media, models: media.models, unknown_rights: media.unknown_rights };
+  for (const f of media.findings) need('assets', f.id, f.level, f.file + ': ' + f.message, f.fix);
 }
 // Optional and separate: a computer browser never counts as a phone.
 tests.phone = { status: 'not_run', optional: true };
@@ -181,7 +199,7 @@ let after = null;
 try { after = fingerprint(); } catch { /* Handled as a changed package. */ }
 if (after?.sha256 !== before.sha256) need('package', 'changed', 'error', 'The dist folder changed during the test.', 'Do not build while testing. Run the test again.');
 
-const states = [tests.size, tests.site, tests.play, ...(tests.scenarios.optional ? [] : [tests.scenarios])].map(t => t.status);
+const states = [tests.size, tests.site, tests.play, tests.assets, ...(tests.scenarios.optional ? [] : [tests.scenarios])].map(t => t.status);
 const result = states.includes('failed') || after?.sha256 !== before.sha256 ? 'failed' : states.includes('not_run') ? 'incomplete' : 'passed';
 let game = null;
 try { const { id, version, target } = JSON.parse(readFileSync(dir + '/loopcade.json', 'utf8')); game = { id, version, target }; } catch { /* The site check reports it. */ }
@@ -207,7 +225,7 @@ if (asJson) console.log(JSON.stringify(report, null, 2));
 else {
   const word = { passed: '✓ passed', failed: '✗ failed', not_run: '- not run' };
   console.log('\n' + (game ? game.id + ' ' + game.version + ' · ' : '') + mb(before.bytes) + ' · ' + before.files + ' files');
-  for (const [name, label] of [['size', 'Size'], ['site', 'Site rules and quality'], ['play', 'First action'], ['scenarios', tests.scenarios.optional ? 'Scenarios of this game (none written)' : 'Scenarios of this game (' + tests.scenarios.passed + ' of ' + tests.scenarios.total + ')'], ['phone', 'Phone (optional, npm run device)']])
+  for (const [name, label] of [['size', 'Size'], ['site', 'Site rules and quality'], ['play', 'First action'], ['scenarios', tests.scenarios.optional ? 'Scenarios of this game (none written)' : 'Scenarios of this game (' + tests.scenarios.passed + ' of ' + tests.scenarios.total + ')'], ['assets', 'Models and media'], ['phone', 'Phone (optional, npm run device)']])
     console.log(word[tests[name].status] + '  ' + label);
   const change = (label, m, show) => m.first !== null && m.last !== null && m.first !== m.last && console.log(label + ': ' + show(m.first) + ' → ' + show(m.last));
   change('\nSize since the first test', progress.bytes, mb);

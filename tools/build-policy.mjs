@@ -1,6 +1,6 @@
 // Shared by the local ZIP check, build API and Loopcade Kit. Keep browser and Node compatible.
 export const MAX_WEB_FILES = 1000;
-const credential = /mg_[a-f0-9]{64}|sb_secret_[a-z0-9_-]{16,}|-----BEGIN [A-Z ]*PRIVATE KEY-----/i;
+const credential = /(?:mg|lcs)_[a-f0-9]{64}|lcv_[a-f0-9]{32}|sb_secret_[a-z0-9_-]{16,}|-----BEGIN [A-Z ]*PRIVATE KEY-----/i;
 const development = /^(?:\.env(?:\..*)?|\.git(?:hub|ignore)?|\.loopcade|\.npmrc|\.vscode|\.idea|node_modules|package(?:-lock)?\.json|tsconfig\.json|credentials\.json|service[-_]?account(?:[-_.].*)?\.json|.*-review\.json|.*\.(?:key|pem|p8|map))$/i;
 const exported = /"format"\s*:\s*"(?:[a-z]+-(?:agent|plan|run)|loopcade-(?:improvement|budget|rules|checkpoints|perf|frames|selection))\/1"/;
 const decoder = new TextDecoder();

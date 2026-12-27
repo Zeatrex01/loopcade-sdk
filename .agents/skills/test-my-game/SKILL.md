@@ -10,7 +10,7 @@ Runs on the user's computer. No account, no API key, nothing is sent.
 ## 1. Test
 
 - Loopcade Kit project (`tools/test.mjs` exists): run `npm ci` once, then `npm run test:game`.
-- Any other game: leave its files in place. Unzip https://loopcade.games/kit/loopcade-kit.zip into a new folder outside the game, run `npm ci` there, copy the game's build output into that folder's `dist/`, set the game's canvas and first action in `loopcade.qa.json` (see `QA.md`), then run `node tools/test.mjs dist`. Copy the new build again before each test. The game needs the Loopcade SDK first: read `START.md`.
+- Any other game: leave its files in place. Extract a clean copy of this Kit release into a new folder outside the game, run `npm ci` there, copy the game's build output into that folder's `dist/`, set the game's canvas and first action in `loopcade.qa.json` (see `QA.md`), then run `node tools/test.mjs dist`. Copy the new build again before each test. The game needs the Loopcade SDK first: read `START.md`.
 - Scenarios test this game's own rules. If `loopcade.scenarios.json` is missing or still belongs to the sample game, offer to write 5 to 10 (`SCENARIOS.md`).
 - `not run` never means passed. If the test browser is missing, run the install command the report shows.
 
@@ -31,4 +31,4 @@ Say from where to where: first and latest size and FPS, what changed, what was n
 
 ## 5. Upload (only when the user asks)
 
-Upload the exact files that were tested. With a Loopcade agent key, send the report object as `test_report` in the `build/{build_id}/finish` call. It is optional. The site runs its own check either way.
+Upload the exact files that were tested. Keep the optional report local unless the user requests sharing it. The site runs its own check either way.

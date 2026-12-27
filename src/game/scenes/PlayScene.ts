@@ -1,3 +1,4 @@
+import { readBest } from '../best';
 import { Scene, Box, Entity, sdk, type LoopcadeReplay } from '../../engine';
 import { CONFIG } from '../config';
 import { CatMove, makeCat, makeFalling } from '../entities';
@@ -71,12 +72,12 @@ export class PlayScene extends Scene {
     const replaying = run.replaying;
     // run.end: Loopcade.end() (recording + score + flow('results') + gameplayStop)
     run.end(this.score, this.snapshot());
-    if (replaying) { this.game.go(new OverScene(this.score, sdk().load('rekor', 0))); return; }
+    if (replaying) { this.game.go(new OverScene(this.score, readBest(), () => new PlayScene())); return; }
     this.game.audio.beep(160, 0.25, 0.12);
     sdk().mark?.('game_over', { score: this.score, time: Math.round(this.alive) });
-    const best = sdk().load('rekor', 0);
+    const best = readBest();
     if (this.score > best) sdk().save('rekor', this.score);
-    this.game.go(new OverScene(this.score, Math.max(best, this.score)));
+    this.game.go(new OverScene(this.score, Math.max(best, this.score), () => new PlayScene()));
   }
 
   drawUI(ctx: CanvasRenderingContext2D): void {

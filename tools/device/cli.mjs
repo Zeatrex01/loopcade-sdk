@@ -1,9 +1,18 @@
 // Distributed inside the Kit. Build only the user's own trusted local project.
-import { existsSync, lstatSync, readFileSync, readdirSync } from 'node:fs';
+import { lstatSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { plan as qaPlan } from '../qa.mjs';
 import { checkBuild } from '../rules.mjs';
+import { optionalPlan, scenarioFor } from './plan.mjs';
 import { startDevice } from './server.mjs';
+
+function readPlan(path) {
+  let stat;
+  try { stat = lstatSync(path); }
+  catch (e) { if (e.code === 'ENOENT') return; throw e; }
+  if (!stat.isFile() || stat.size > 16384) throw Error('Invalid plan file.');
+  return readFileSync(path,'utf8');
+}
 
 function readGame(dir) {
   const files = new Map();
@@ -30,15 +39,12 @@ async function main() {
   if (flag !== undefined && (flag!=='--serial' || !serial || rest.length))
     throw Error('npm run device -- --serial <USB_ID>');
   if (!globalThis.WebSocket) throw Error('Node.js 22.15 or newer is required.');
-  let scenario;
-  const path='device-qa.json';
-  if (existsSync(path)) {
-    const stat=lstatSync(path);
-    if (!stat.isFile() || stat.size>16384) throw Error('device-qa.json is too large or invalid.');
-    scenario=JSON.parse(readFileSync(path,'utf8'));
-  }
   const game=readGame('.loopcade/device-dist');
-  const profile=qaPlan(JSON.parse(readFileSync('loopcade.qa.json','utf8')),game.manifest);
+  const scenario=optionalPlan('device-qa.json',readPlan,value=>{
+    scenarioFor(game.manifest,value);
+    return value;
+  });
+  const profile=optionalPlan('loopcade.qa.json',readPlan,value=>qaPlan(value,game.manifest));
   const panel=await startDevice({...game,serial,scenario,profile});
   console.log('Loopcade Kit · Android USB\nOpen the panel on this computer. Do not share the link.\n'+panel.url+'\nPress Ctrl+C to quit');
   let closing=false;
