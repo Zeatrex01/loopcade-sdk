@@ -6,19 +6,67 @@ Use one navigation model and stable preference IDs across games. Keep each game'
 
 1. During development decide what needs depth. For marks, labels, eyes, bolts, fixed windows, far silhouettes and leaves compare atlas, decals, sprite, baked shading or an opaque cluster. Keep a mesh when parallax, silhouette, animation or interaction justifies it. Use a separate simple collider. Review repeated geometry, chunk boundaries, shadows, depth sorting and transparency overdraw on representative cameras. Do not convert every leaf to a transparent quad. For 2D check texture memory, layers and update frequency. See SCENES.md.
 2. On a mobile target verify the compatible Kit first. Create loopcade.mobile.json in the project root before building. Run the source check during edits. Exercise home → play/continue → pause → settings → resume and confirmed return to home. Settings must also be reachable before play. Provide audio and graphics separately. Expose music, effects, vibration, motion reduction, controls and language where supported. Pause and release inputs on background. Resume explicitly, save preferences separately from progression through the existing host and preserve legacy saves. Check interruption, back, touch layout, safe areas and text wrapping.
-3. Reuse integrations/mobile/graphics.js. Four IDs in order are auto, eco, balanced, high. Translate labels. Auto adapts to measured load or device class. Implement cost changes in the actual renderer. Possible choices include internal resolution, shadow passes, particles, texture pages and decorative animation rate. Maintain readable UI, time, hits, physics and gameplay content. Test fallback renderers. Never infer FPS from pixels or browser emulation.
+3. Use casualGraphics from integrations/mobile/graphics.js and set modeSet to casual-v1. Offer Standard (auto) and Battery saver (eco). Translate both labels. Only a player action changes the saved setting. Older balanced and high choices open as Standard. Existing four-profile plans without modeSet still use the legacy checker. Standard adapts to measured load or device class. Implement cost changes in the actual renderer. Possible choices include internal resolution, shadow passes, particles, texture pages and decorative animation rate. Maintain readable UI, time, hits, physics and gameplay content. Test fallback renderers. Never infer FPS from pixels or browser emulation.
 4. For new DOM games load integrations/mobile/menu.css, create a .lc-menu container above the canvas and call mountMenu(root, adapter) from integrations/mobile/menu.js. Supply synchronous read() returning preferences, save(prefs) returning false on failure, apply(prefs) setting real renderer and mixer, releaseInput(), pause(), start(), resume(), home(), title and optional hasSave(), lang, labels and defaults. Only set defaults.music, effects, haptic or calm when supported. Pause the simulation before initial start. Ignore play inputs outside the play route and events from menu controls. Wire the platform back button to the returned back(), dispose with destroy(). Style via --menu-bg, --menu-button, --menu-primary and --menu-font. Existing UIs can keep native screens and bind the same routes.
 5. Example plan structure below. Replace all descriptions and selectors with the actual game. The agent records the visual decisions, never the player.
 
 ```json
 {
- "renderer":"3d","output":"dist","report":".loopcade/mobile.json",
+ "renderer":"3d","modeSet":"casual-v1","output":"dist","report":".loopcade/mobile.json",
  "routes":{"home":"[data-route=home]","play":"[data-action=play]","pause":"[data-action=pause]","resume":"[data-action=continue]","returnHome":"[data-action=menu] then confirm","settingsHome":"[data-route=home] [data-action=settings]","settingsPaused":"[data-route=pause] [data-action=settings]","audio":"[name=audio]","graphics":"[name=graphics]"},
- "profiles":{"auto":"adapt pixel budget after stable samples","eco":"low pixel budget","balanced":"medium pixel budget","high":"full pixel budget"},
+ "profiles":{"auto":"adapt pixel budget and draw up to 60 fps","eco":"conservative detail and a 30 fps drawing cap"},
  "visuals":[{"asset":"shop sign","method":"atlas","reason":"flat lettering with no silhouette change"}]
 }
 ```
 
-Run node tools/mobile-check.mjs --source-only. For mesh, lod or batch decisions also supply alternative describing a cheaper method considered. For the candidate, use npm run check:mobile -- --digest to print the built tree hash (or use node tools/mobile-check.mjs --digest). Keep evidence outside the build. Gather actual observations from game QA. Store build (digest), environment, scenario, checks (each of home, play, pause, resume, returnHome, settingsHome, settingsPaused, audio, restore, background, safeArea, input and visuals must be tested and true), selected and restored (same non-auto ID after restart), autoEvidence (observed condition and result), metric and samples (numeric values keyed by each profile). Compare matched views at the same DPR. Choose pixels, triangles, drawCalls, particles, textureBytes, updatesPerSecond or frameCap with eco below balanced and balanced at most high. If a device caps all profiles equally, measure a workload that distinguishes them. Never fill unknowns with success. Keep supporting screenshots and traces for review.
+Run node tools/mobile-check.mjs --source-only. For mesh, lod or batch decisions also supply alternative describing a cheaper method considered. For the candidate, use npm run check:mobile -- --digest to print the built tree hash (or use node tools/mobile-check.mjs --digest). Keep evidence outside the build. Gather actual observations from game QA. Store build (digest), environment, scenario, checks (each of home, play, pause, resume, returnHome, settingsHome, settingsPaused, audio, restore, background, safeArea, input and visuals must be tested and true), selected and restored (same non-auto ID after restart), autoEvidence (observed condition and result), metric and samples (numeric values keyed by each profile). Compare matched views at the same display DPR. Choose pixels, triangles, drawCalls, particles, textureBytes, updatesPerSecond or frameCap. For casual-v1 measure a lower cost for eco than auto on a capable device and verify eco survives reload. Legacy plans still need eco below balanced and balanced at most high. If a device caps both profiles equally, measure a workload or device where they differ. Never fill unknowns with success. Keep supporting screenshots and traces for review.
 
 npm run check:mobile validates the plan and supplied report. It does not drive the game. npm run check and check:offline run it automatically for marked projects after normal QA. Set LOOPCADE_MOBILE=1 for mobile-only jobs to catch a missing plan. For other build systems call the same tool in their local checks. The source plan runs with the development audit. Recheck each distinct build with --dist and --report as needed. Report physical device FPS, P95 and thermal results separately as unknown until measured. Missing checks mean an incomplete candidate.
+
+## Adaptive rendering for custom games
+
+Import [adaptive.js](integrations/mobile/adaptive.js) into your game source and bundle it for offline play. Keep the official SDK script separate. Use one controller per renderer. It reads no browser state and creates no timers, additional loops or network requests. The controller suggests a budget. Your adapter must apply it before the first large GPU allocation and after changes.
+
+```js
+import { createAdaptiveGraphics } from './integrations/mobile/adaptive.js';
+
+const budget = createAdaptiveGraphics({
+  mobile: true,
+  cores: navigator.hardwareConcurrency,
+  memoryGB: navigator.deviceMemory,
+  mode: savedPreferences.graphics,
+  perf: Loopcade.host?.get?.('perf', 'normal'),
+  software: usingSoftwareFallback,
+  onChange: applyBudget
+});
+function applyBudget(profile) {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (!w || !h) return;
+  const ratio = budget.pixelRatio(w, h, devicePixelRatio);
+  // These functions belong to your renderer. Allocate only when size changes.
+  resizeDrawingBuffer(Math.floor(w * ratio), Math.floor(h * ratio));
+  configureDecorations(profile.detail, profile.shadows);
+}
+applyBudget(budget.profile);
+Loopcade.on('welcome', host => budget.setPerf(host.get('perf', 'normal')));
+
+function tick(now) {
+  // Tick runs inside the game's existing animation loop.
+  if (paused || document.hidden || contextUnavailable) {
+    budget.pause();
+    return;
+  }
+  stepFixedSimulation(now);
+  if (!budget.shouldRender(now)) return;
+  draw();
+  budget.frame(now, playing);
+}
+```
+
+- Call applyBudget again on resize and orientation changes. Keep the HUD readable and update input transforms to match the drawing buffer. In Three.js avoid applying the pixel ratio twice. Use bounded texture pages, visible chunks, pooled effects and disposal on scene changes. Even a small canvas can exhaust memory with large textures.
+- Save the selected ID and call budget.setMode(id) from the menu adapter. Read budget.mode for that setting. The internal budget.profile.id can change independently. Standard caps draws at 60 per second and Battery saver at 30. A software fallback or prior context loss caps both at 30. Keep input, time and fixed simulation steps independent from drawing.
+- Unknown mobile hardware starts with low detail, no shadows and at most 512,000 pixels. A low host hint, at most 2 GB of reported memory or two CPU cores keeps that ceiling. Capable hardware starts at balanced. Missing mobile hints or modest hardware permit at most balanced. Balanced allows up to 921,600 pixels. High allows up to 2,073,600 pixels. Treat these limits as starting points and measure the busiest scene.
+- Supply monotonic animation timestamps in milliseconds only when a frame was drawn. Pass false as the second frame argument during menus or loading. Call pause() on interruptions even when animation callbacks stop. On explicit resume, rebase the game's clock. Call restart() for a new run. Reuse the controller to retain a lower safety ceiling.
+- In two-second windows, two slow samples (average below 29 FPS or p95 above 42 ms), or a single severe one (below 20 FPS or p95 above 80 ms), drop one tier. A promotion requires 20 seconds at 50 FPS or higher with p95 at most 25 ms. After a drop there is a further cooldown. A 30 Hz phone cannot trigger a promotion by staying at 30.
+- On webglcontextlost, prevent the default if restoration is supported, call contextLost(), stop drawing and release inputs. After webglcontextrestored rebuild resources using budget.profile, then call contextRestored(). It re-applies the safe budget through onChange. Offer an explicit resume or exit. Keep a working exit visible if restoration fails. A killed browser process cannot dispatch these callbacks. Save progress at meaningful checkpoints.
+- Run `node tools/adaptive.test.mjs` for synthetic schedules. Inspect budget.report() outside the frame loop for active intervals, average FPS, hitches above 100 ms, context loss count and recent p95. The last completed window identifies the tier that produced it. Before that, recent describes a partial window if available. These are local diagnostics. Test hardware separately before drawing conclusions.
