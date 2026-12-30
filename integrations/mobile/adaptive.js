@@ -19,7 +19,7 @@ export function createAdaptiveGraphics({
   const ceiling = () => mode === 'eco' || software || weak || losses || perf === 'low' ? 0 : limited ? 1 : 2;
   const initial = () => Math.min(ceiling(), mobile && limited ? 0 : 1);
   const target = () => mode === 'eco' || software || losses ? 30 : 60;
-  let tier = initial(), reason = 'start', next = null, last = null;
+  let tier = initial(), reason = 'start', next = null, drawnAt = null, last = null;
   // Bounded active windows. The normal cadence is 60 or 30 draws per second.
   const samples = new Float32Array(512);
   let count = 0, elapsed = 0, slow = 0, cleanMs = 0, cooldown = 0;
@@ -30,14 +30,14 @@ export function createAdaptiveGraphics({
     count = elapsed = cleanMs = slow = 0;
   }
   function pause() {
-    next = null;
+    next = drawnAt = null;
     boundary();
   }
   function change(to, why) {
     tier = to;
     reason = why;
     boundary();
-    if (why === 'lost' || why === 'restored' || why === 'mode') next = null;
+    if (why === 'lost' || why === 'restored' || why === 'mode') next = drawnAt = null;
     if (!lost) onChange?.(tiers[tier], why);
   }
   function measure() {
@@ -83,9 +83,19 @@ export function createAdaptiveGraphics({
     // from its prior phase on non-divisible displays (e.g. 60 draws at 90 Hz).
     shouldRender(now, active = true) {
       if (!active || lost) { pause(); return false; }
-      if (!Number.isFinite(now) || (next !== null && now + 0.5 < next)) return false;
       const period = 1000 / target();
-      next = next === null || now - next >= period ? now + period : next + period;
+      // Even an overdue deadline cannot request back-to-back submissions.
+      if (!Number.isFinite(now) || (drawnAt !== null && now - drawnAt < period / 2 - 2)) return false;
+      // Two timestamps can each move by 1 ms. Keep the phase on ordinary
+      // jitter, including fractional refresh rates such as 29.97 and 59.94.
+      const late = next === null ? Infinity : now - next;
+      if (late < -2) return false;
+      // A missed deadline can cost one more draw if we rebase on a late
+      // timestamp. Keep half a period of slack once. Forget longer stalls.
+      if (late >= 2 * period) next = now + period;
+      else if (late >= period) next = now + period / 2;
+      else next += period;
+      drawnAt = now;
       return true;
     },
     frame(now, playing = true) {

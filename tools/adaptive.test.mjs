@@ -203,3 +203,102 @@ test('suspension and long gaps do not demand catch-up draws', () => {
   assert.equal(g.shouldRender(2020),false);
   assert.equal(g.shouldRender(2030),true);
 });
+
+test('fractional and non-divisible clocks tolerate jitter without losing phase', () => {
+  for (const hz of [29.97, 30, 59.94, 60, 75, 90, 120]) {
+    for (const mode of ['eco','auto']) {
+      // Keep the tier fixed so no profile transition resets the telemetry window.
+      const g = createAdaptiveGraphics({mode,perf:'low'});
+      const expected = Math.min(hz, g.targetFps);
+      let seed = 82379;
+      const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32;
+      let draws = 0;
+      for (let i = 0; i < 90 * hz; i++) {
+        const jitter = 2 * random() - 1;
+        const now = Math.round((1000 + 1000*i/hz + jitter) * 10) / 10;
+        if (g.shouldRender(now)) {
+          draws++;
+          g.frame(now);
+        }
+      }
+      const report = g.report();
+      assert.equal(report.frames, draws - 1);
+      assert.ok(Math.abs(draws - expected * 90) <= 1, mode+' draws at '+hz+' Hz: '+draws);
+      assert.ok(Math.abs(report.fps - expected) < 0.04, mode+' at '+hz+' Hz: '+report.fps);
+      if (hz <= g.targetFps) assert.ok(report.recent.p95Ms < 1000/hz + 2.2);
+    }
+  }
+});
+
+test('a missed callback near the draw rate does not discard the next real frame', () => {
+  for (const mode of ['eco','auto']) {
+    const g = createAdaptiveGraphics({mode});
+    const period = 1000 / g.targetFps;
+    for (let i = 0; i < 2400; i++) {
+      if (i % 17 === 2) continue;
+      const now = 1000 + i * period + Math.sin(i*2) * 0.9;
+      assert.ok(g.shouldRender(now), mode+' lost callback '+i);
+      g.frame(now);
+    }
+    const {fps} = g.report();
+    assert.ok(fps < g.targetFps && fps > g.targetFps * 0.93);
+  }
+});
+
+test('slow input and stale timestamps never create phantom frames or inflate telemetry', () => {
+  for (const mode of ['eco','auto']) {
+    const g = createAdaptiveGraphics({mode});
+    for (let i = 0; i <= 600; i++) {
+      const now = 1000 + 50 * i;
+      assert.equal(g.shouldRender(now), true);
+      g.frame(now);
+      for (const stale of [now, now-1, now-50, NaN, Infinity]) {
+        assert.equal(g.shouldRender(stale), false);
+        g.frame(stale);
+      }
+    }
+    const {frames, fps, activeMs} = g.report();
+    assert.equal(frames, 600);
+    assert.equal(fps, 20);
+    assert.equal(activeMs, 30000);
+  }
+});
+
+test('200 ms stalls, pause and resume do not burst on high refresh displays', () => {
+  for (const hz of [120,144,240]) for (const mode of ['eco','auto']) {
+    const g = createAdaptiveGraphics({mode});
+    g.shouldRender(0);
+    g.frame(0);
+    const period = 1000 / g.targetFps;
+    const drawn = [];
+    for (let i = 0; i < hz; i++) {
+      const now = 200 + i * 1000 / hz;
+      if (g.shouldRender(now)) { drawn.push(now); g.frame(now); }
+    }
+    assert.equal(drawn[0], 200);
+    assert.ok(drawn[1] >= 200 + period - 2);
+    assert.equal(drawn.length, g.targetFps);
+    assert.equal(g.report().hitches, 1);
+    const before = g.report().frames;
+    g.pause();
+    assert.equal(g.shouldRender(15000, false), false);
+    assert.equal(g.shouldRender(30000), true);
+    g.frame(30000);
+    assert.equal(g.report().frames, before);
+    assert.equal(g.shouldRender(30000 + 1000 / hz), false);
+    assert.equal(g.report().hitches, 1);
+  }
+});
+
+test('just missing a deadline cannot cause a second immediate submission', () => {
+  for (const mode of ['eco','auto']) {
+    const g = createAdaptiveGraphics({mode});
+    const period = 1000 / g.targetFps;
+    assert.equal(g.shouldRender(0), true);
+    for (const t of [2 * period - 0.1, 4 * period + 0.1]) {
+      assert.equal(g.shouldRender(t), true);
+      assert.equal(g.shouldRender(t + 1), false);
+      assert.equal(g.shouldRender(t + 1000 / 240), false);
+    }
+  }
+});
