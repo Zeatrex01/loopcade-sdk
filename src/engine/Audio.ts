@@ -50,14 +50,18 @@ export class Audio {
     return this.master;
   }
 
-  play(name: string, volume = 1): void {
+  /** Optional admission callback runs only for loaded, audible effects. */
+  play(name: string, volume = 1, admit?: (time: number) => ((source: AudioBufferSourceNode) => void) | null): void {
     if (this._muted || this.paused) return;
     const buf = this.assets.sounds.get(name);
     if (!buf) return;
     const ctx = this.assets.ctx();
+    const track = admit?.(ctx.currentTime);
+    if (track === null) return;
     const src = ctx.createBufferSource(), gain = ctx.createGain();
     gain.gain.value = volume;
     src.buffer = buf; src.connect(gain).connect(this.out(ctx)); src.start();
+    track?.(src);
   }
   /** Short beep without a sound file (for prototypes). */
   beep(freq = 440, duration = 0.08, volume = 0.08): void {

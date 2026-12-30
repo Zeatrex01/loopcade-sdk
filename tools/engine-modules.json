@@ -69,7 +69,7 @@
       "files": [
         {
           "path": "src/engine/Audio.ts",
-          "sha256": "e6ee553f6575107b5c522b1a9e1ed3801f5e5f28bab8e2108f0185b4a56d4aee"
+          "sha256": "6ace8053c6afbdef053a7b15c9d84606382e3aea9c18a9eb2b05012fa1e456b2"
         }
       ]
     },
@@ -220,6 +220,22 @@
         {
           "path": "src/engine/AnimationBudget.ts",
           "sha256": "43d37e4187fcdae53b48aab761f5dcbc1f7b7201e5a955e3c6a0f9f7f494f02c"
+        }
+      ]
+    },
+    {
+      "id": "effect-limits",
+      "exports": [
+        "Effects"
+      ],
+      "needs": [
+        "audio"
+      ],
+      "description": "Optional voice limits and priority for effects.",
+      "files": [
+        {
+          "path": "src/engine/Effects.ts",
+          "sha256": "52d36a194088cbf6a4ec814eec7cf65d75181987e5e1c8962d2fd64f9fd98113"
         }
       ]
     }
