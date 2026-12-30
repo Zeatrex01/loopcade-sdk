@@ -15,7 +15,7 @@ async function main() {
         !Array.isArray(m.exports) || !Array.isArray(m.files) || !m.files.length) throw Error('Invalid module');
     map.set(m.id, m);
     for (const f of m.files) {
-      if (!/^src\/engine\/[A-Za-z][A-Za-z0-9]*\.ts$/.test(f.path) ||
+      if ((!/^src\/engine\/[A-Za-z][A-Za-z0-9]*\.ts$/.test(f.path) && !['src/metrics.js', 'src/metrics.d.ts'].includes(f.path)) ||
           createHash('sha256').update(read(f.path)).digest('hex') !== f.sha256) throw Error('Module hash mismatch: ' + f.path);
     }
   }

@@ -39,7 +39,7 @@
       "files": [
         {
           "path": "src/engine/FixedStep.ts",
-          "sha256": "8045b3886e189f0cefea22a818f01b7e7bcec38e2e78186bcd58149def4e9bb6"
+          "sha256": "e336167e78f4c1f3eabdcd63c183b151b3ddad6d7fa1e9d41aa5dff3f8c95ebe"
         }
       ]
     },
@@ -156,6 +156,14 @@
         {
           "path": "src/engine/Game.ts",
           "sha256": "3ed16821e9207796254c074992a7ae2256b59e735a55d1279803df910dd03c14"
+        },
+        {
+          "path": "src/metrics.js",
+          "sha256": "ca117302b3eeaa1b6bfa09aaac81dc9777fa9b0e0528fb6090ddd21e299c5972"
+        },
+        {
+          "path": "src/metrics.d.ts",
+          "sha256": "96f53393e5b1b01995529b57fdd7dab29388ea49fb1bf0c2b96de740d90993ef"
         }
       ]
     },

@@ -16,11 +16,12 @@ export class FixedStep {
 
   /** Adds elapsed time and calls `step(dt)` for each accumulated step. Returns the number of steps taken. */
   advance(seconds: number, step: (dt: number) => void): number {
+    if (!Number.isFinite(seconds)) return 0;
     this.acc += Math.min(Math.max(seconds, 0), this.maxFrame);
     let n = 0;
-    while (this.acc >= this.dt) {
+    while (this.acc + this.dt * 1e-10 >= this.dt) {
       step(this.dt);
-      this.acc -= this.dt;
+      this.acc = Math.max(0, this.acc - this.dt);
       n++;
     }
     return n;

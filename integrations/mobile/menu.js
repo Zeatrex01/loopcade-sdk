@@ -90,7 +90,14 @@ export function mountMenu(root,game){
   }else if(page==='result'){
    if(outcome.score!=null)node('output',String(outcome.score)).dataset.part='score'
    if(outcome.best!=null)node('p',labels.best+': '+outcome.best).dataset.part='best'
-   button('again',()=>{game.releaseInput();game.start();to('play')})
+   const ready=performance.now()+600
+   const again=button('again',()=>{
+    if(page!=='result'||!root.contains(again)||performance.now()<ready)return
+    game.releaseInput();game.start();to('play')
+   })
+   again.onkeydown=e=>{
+    if((e.key==='Enter'||e.key===' ')&&(e.repeat||performance.now()<ready))e.preventDefault()
+   }
    button('menu',back)
   }else{
    choice('graphics',graphics.ids.map(id=>[id,graphics.label(id,lang)]))
