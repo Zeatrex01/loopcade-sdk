@@ -9,7 +9,7 @@ It works only when the site turns development mode on. In a normal play session 
 The template already imports it in `src/main.ts`. For an existing game copy `src/dev-snapshot.js` and load it once, after the SDK:
 
 ```html
-<script src="./loopcade/sdk-1.5.0.js"></script>
+<script src="./loopcade/sdk-1.5.1.js"></script>
 <script src="./dev-snapshot.js"></script>
 ```
 

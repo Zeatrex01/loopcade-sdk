@@ -1,5 +1,7 @@
 # Loopcade SDK
 
+**1.5.1 candidate.** Use the [stable release](https://github.com/Zeatrex01/loopcade-sdk/releases/latest) for live uploads until the host accepts this build. [Score and replay rules](SDK.md#round-results).
+
 Everything you need to put a browser game on [Loopcade](https://loopcade.games), in one download:
 
 - **The SDK**: one file that connects your game to the site. Add it to a game you already have.
@@ -51,18 +53,18 @@ You can use another engine. Phaser, PixiJS, Three.js and your own code all work,
 
 You do not need the template. In the folder that holds your built game's `index.html`:
 
-1. Copy `public/loopcade/sdk-1.5.0.js` from this kit to `loopcade/sdk-1.5.0.js`. Do not change the file: the site checks it.
+1. Copy `public/loopcade/sdk-1.5.1.js` from this kit to `loopcade/sdk-1.5.1.js`. Do not change the file: the site checks it.
 2. Load it before your own code:
 
    ```html
-   <script src="./loopcade/sdk-1.5.0.js"></script>
+   <script src="./loopcade/sdk-1.5.1.js"></script>
    ```
 
 3. Put a `loopcade.json` next to `index.html`:
 
    ```json
    {
-     "kit": "1.5.0",
+     "kit": "1.5.1",
      "id": "my-game",
      "title": "My Game",
      "version": "1.0.0",

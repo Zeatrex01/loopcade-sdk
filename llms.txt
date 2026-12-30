@@ -3,7 +3,7 @@
 <!-- Loopcade guide -->
 ## Before editing a game
 
-**Loopcade Kit guide.17 · SDK 1.5.0**
+**Loopcade Kit guide.17 · SDK 1.5.1**
 
 Run `npm run rules` before editing. For new games start in the verified template. Use Node 22.15 or newer, run `npm ci` and install Chromium with `npx playwright install chromium` or set LOOPCADE_CHROME to a compatible local binary. Set the real target in `public/loopcade.json`. Keep `art/` and `loopcade.content.json` under version control. Replace the sample art, IDs, scene and gameplay together. Choose 2d, arena or world for the project. Read CONTENT.md and SCENES.md before creating a scene. The dev and build commands compile and check content. Both check commands test the actual output.
 
@@ -76,7 +76,7 @@ Create one createVisibility({Matrix4, Vector3, Box3, Frustum}) result for a view
 
 > Web game template and SDK for Loopcade (loopcade.games). Download: https://loopcade.games/kit/loopcade-kit.zip (versions and checksum: https://loopcade.games/kit/index.json). An AI agent sets up and checks the game; this file is the agent's entry point. SDK version: 1.4.0.
 
-Start with two required files. `index.html` loads the official SDK file unchanged (`<script src="./loopcade/sdk-1.5.0.js"></script>`, checked by SHA-256) and the root has a valid `loopcade.json`. Choose your own engine and follow the package limits and game standard below.
+Start with two required files. `index.html` loads the official SDK file unchanged (`<script src="./loopcade/sdk-1.5.1.js"></script>`, checked by SHA-256) and the root has a valid `loopcade.json`. Choose your own engine and follow the package limits and game standard below.
 
 The agent's loop:
 1. At game start, `await Loopcade.init({ canvas })`.

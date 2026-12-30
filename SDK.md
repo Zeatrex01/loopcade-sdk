@@ -7,7 +7,7 @@ The SDK is the bridge between your game and the Loopcade site. The shortest way 
 `index.html` must have this line, and the file must be unchanged:
 
 ```html
-<script src="./loopcade/sdk-1.5.0.js"></script>
+<script src="./loopcade/sdk-1.5.1.js"></script>
 ```
 
 With another engine use the global `Loopcade`, for example `Loopcade.play()`. The kit's engine calls `Loopcade.init()` itself inside `Game.start()` and offers the same object as `sdk()`:
@@ -30,6 +30,14 @@ With another engine use the global `Loopcade`, for example `Loopcade.play()`. Th
 | `sdk().on('pause' \| 'resume' \| 'mute' \| 'audio', fn)` | Requests from the site (`audio`: sound on/off) |
 
 The site asks for screenshots and the SDK takes them from the canvas; you do not need to do anything.
+
+## Round results
+
+Call `Loopcade.play()` once at the start and `Loopcade.end({ score })` once at the end. Zero is a valid result. If a round has no score, omit the field. The SDK closes gameplay even when the input is invalid. Its run summary then uses `null`, and no leaderboard message is sent. For compatibility, finite numeric strings are accepted and fractions are rounded down. Blank strings, booleans, objects and non-finite values are rejected.
+
+Within a live round, `score`, `submitScore` and `end` share a set of normalized mode and integer pairs. Different modes and updated values pass independently. A synchronous echo of the final pair immediately after `end` is ignored until the next microtask or new round. Outside that boundary standalone submissions remain independent. This is local duplicate prevention. Delivery retries and cross-device reconciliation belong to the host.
+
+Only pass a replay when you have a recording. Invalid replay data (including explicit null) returns `-1` from `play` or `run.start`, without starting or replacing a round. An omitted or undefined replay selects live play. Check `seed === -1` since zero is valid. A replay issues only a replay result, even if gameplay calls `score`. The lower-level `run.end` only closes the recording.
 
 ## Player progress
 
@@ -99,8 +107,8 @@ Rules: everything that affects the result happens in `update(dt)` and uses `run.
 
 Games built with SDK 1.4.0 or older use other file and call names. They keep running on Loopcade and you can still update them as they are. To move one to this SDK:
 
-1. Remove the old SDK folder and add `loopcade/sdk-1.5.0.js` with its `<script>` tag.
-2. Rename the game's manifest to `loopcade.json` and set `"kit": "1.5.0"`. Keep the same `id`.
+1. Remove the old SDK folder and add `loopcade/sdk-1.5.1.js` with its `<script>` tag.
+2. Rename the game's manifest to `loopcade.json` and set `"kit": "1.5.1"`. Keep the same `id`.
 3. Call the same functions on `Loopcade`. Their names, arguments and results are the same as in 1.4.0.
 
 Players keep their saves on Loopcade when the `id` and the save keys stay the same. Outside Loopcade, on your own page, a save made with an older SDK is not read.

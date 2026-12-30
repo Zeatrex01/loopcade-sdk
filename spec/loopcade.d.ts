@@ -1,5 +1,5 @@
 /**
- * Loopcade SDK 1.5.0: type definitions for window.Loopcade (single source, machine-readable).
+ * Loopcade SDK 1.5.1: type definitions for window.Loopcade (single source, machine-readable).
  * Games that do not use the kit's engine (Phaser, PixiJS, your own code) can copy this file into their project.
  * Warning and error codes: spec/warnings.json · Run recording: spec/loopcade-run.schema.json
  * The version next to each member is the SDK version that added it; call it with `?.` if you support older versions.
@@ -59,6 +59,7 @@ declare global {
 
     /** run recording. */
     interface Run {
+      /** Returns a nonnegative seed, or -1 without starting a run for invalid replay data. */
       start(opts?: RunStart): number;
       step(n: number): void;
       input(step: number, code: number): void;
@@ -87,7 +88,7 @@ declare global {
       /** loading started (same name as Poki / CrazyGames). */ loadingStart(): void;
       /** loading finished; the site gets one 'loaded' { ms } message and hides its loader. gameplayStart() calls it if you did not. */ loadingStop(): void;
       /** @deprecated use loadingStart() / loadingStop(). progress 1 = loadingStop(). */ loading(progress: number): void;
-      /** a run started (gameplayStart + recording). Returns the seed. */ play(opts?: RunStart): number;
+      /** a run started (gameplayStart + recording). Returns the seed or -1 for invalid replay data. */ play(opts?: RunStart): number;
       /** the run ended (recording + score + gameplayStop). */ end(info?: RunEnd & { mode?: string }): void;
       /** request to the site; rejects with RequestError. */ request<T = unknown>(type: string, data?: unknown, opts?: { timeout?: number }): Promise<T>;
       /** */ gameplayStart(): void;

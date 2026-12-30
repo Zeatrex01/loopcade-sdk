@@ -19,7 +19,7 @@ try { walk(dir); } catch { console.error(`✗ "${dir}" folder not found. First r
 const r = checkBuild(files, { lang: 'en' });
 if (process.argv.includes('--offline')) {
   if (files.size > 512) r.errors.push('Offline packages can contain at most 512 files.');
-  if (r.sdk !== '1.5.0') r.errors.push('This SDK version is unsupported offline.');
+  if (!['1.5.0', '1.5.1'].includes(r.sdk)) r.errors.push('This SDK version is unsupported offline.');
   if (!/^\d{1,8}\.\d{1,8}\.\d{1,8}$/.test(r.manifest?.version)) r.errors.push('Offline builds need a numeric x.y.z version.');
   for (const name of files.keys()) {
     if (!/^[a-zA-Z0-9_.\-/]+$/.test(name)) r.errors.push('Use a simple relative path for offline play. Check ' + name);

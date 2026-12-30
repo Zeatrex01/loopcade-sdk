@@ -49,7 +49,7 @@ export interface LoopcadeSDK {
   mark?(name: string, data?: Record<string, unknown>): void;
   /** integer score (submitScore is the old name). */
   score?(value: number, mode?: string): void;
-  /** a run started (gameplayStart + recording). Returns the seed. */
+  /** a run started (gameplayStart + recording). Returns the seed or -1 for invalid replay data. */
   play?(opts?: { hz?: number; inputs?: Record<number, string>; replay?: LoopcadeReplay }): number;
   /** the run ended (recording + score + gameplayStop). On replay it only reports the result. */
   end?(info: { score?: number; steps?: number; check?: number; mode?: string; reason?: 'quit' | 'cap' }): void;
@@ -79,6 +79,7 @@ export interface LoopcadeHost {
 export interface LoopcadeReplay { seed: number; hz: number; inputs: number[]; steps: number; score: number | null; check: number | null; }
 /** run recording. The game must advance on a fixed step and take randomness from Loopcade.random(). */
 export interface LoopcadeRun {
+  /** Invalid replay data returns -1 and leaves an existing run untouched. */
   start(opts?: { hz?: number; inputs?: Record<number, string>; replay?: LoopcadeReplay }): number;
   step(n: number): void;
   input(step: number, code: number): void;
@@ -96,6 +97,6 @@ declare global { interface Window { Loopcade: LoopcadeSDK; } }
 
 /** SDK access: throws a clear error if index.html did not load the SDK. */
 export function sdk(): LoopcadeSDK {
-  if (!window.Loopcade) throw new Error('Loopcade SDK is not loaded. index.html must include ./loopcade/sdk-1.5.0.js.');
+  if (!window.Loopcade) throw new Error('Loopcade SDK is not loaded. index.html must include ./loopcade/sdk-1.5.1.js.');
   return window.Loopcade;
 }

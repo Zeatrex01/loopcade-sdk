@@ -3,7 +3,7 @@
    Messages come in English and Turkish: checkBuild(files, { lang: 'en' | 'tr' }); the default is Turkish (the site's language). */
 import { createHash } from 'node:crypto';
 
-export const KIT_VERSION = '1.5.0';
+export const KIT_VERSION = '1.5.1';
 /** Names inside a build. checkBuild(files, { names }) can check a build that uses other names. */
 export const NAMES = { manifest: 'loopcade.json', folder: 'loopcade', api: 'Loopcade', shots: 'npm run shots' };
 let N = NAMES;
@@ -16,6 +16,7 @@ const T = v => (v && typeof v === 'object' ? L(v.en, v.tr) : v);
 const setLang = lang => { LANG = lang === 'en' ? 'en' : 'tr'; };
 /** SHA-256 fingerprints of the official SDK files. A new release is added here. */
 export const OFFICIAL_SDK = {
+  '1.5.1': 'b72e8e37186ca9cc6ef658aab74494910fe266efa6c380bc6936fe1eb3363303',
   '1.5.0': '453a50ce29e54df8622edabeab01fd78976551a78abf82ebc8d924ebc2f011e7',
 };
 const MB = 1024 * 1024;

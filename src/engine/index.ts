@@ -10,4 +10,4 @@ export { Assets } from './Assets';
 export { Audio } from './Audio';
 export { Rect, Sprite, Text, Velocity, Box } from './components';
 export { sdk, type LoopcadeSDK, type LoopcadeManifest, type Vec2, type LoopcadeReplay } from './types';
-export const KIT_VERSION = '1.5.0';
+export const KIT_VERSION = '1.5.1';

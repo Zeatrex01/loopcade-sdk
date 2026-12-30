@@ -1,6 +1,6 @@
 {
   "format": "loopcade-engine-modules/1",
-  "sdk": "1.5.0",
+  "sdk": "1.5.1",
   "profiles": {
     "sdk-only": [],
     "2d": [
@@ -83,7 +83,7 @@
       "files": [
         {
           "path": "src/engine/types.ts",
-          "sha256": "e9c30d0b1a78e99d6192eef617eb41cc220f2b5ee3287c32ef33cfe605fb1b41"
+          "sha256": "f44d95c04eb44f04fd8487811f6da807a0103c4f478729d8de444cfbb20995ae"
         }
       ]
     },

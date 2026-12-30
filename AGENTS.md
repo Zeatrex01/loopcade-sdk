@@ -3,7 +3,7 @@
 <!-- Loopcade guide -->
 ## Before editing a game
 
-**Loopcade Kit guide.17 · SDK 1.5.0**
+**Loopcade Kit guide.17 · SDK 1.5.1**
 
 Run `npm run rules` before editing. For new games start in the verified template. Use Node 22.15 or newer, run `npm ci` and install Chromium with `npx playwright install chromium` or set LOOPCADE_CHROME to a compatible local binary. Set the real target in `public/loopcade.json`. Keep `art/` and `loopcade.content.json` under version control. Replace the sample art, IDs, scene and gameplay together. Choose 2d, arena or world for the project. Read CONTENT.md and SCENES.md before creating a scene. The dev and build commands compile and check content. Both check commands test the actual output.
 
@@ -79,7 +79,7 @@ This folder is a web game to be uploaded to Loopcade (loopcade.games). Follow th
 ## Do not change
 
 - Never change, move, rename or bundle `public/loopcade/sdk-*.js`. The site checks the file's SHA-256; if one byte changes, the upload is refused.
-- Do not remove the `<script src="./loopcade/sdk-1.5.0.js"></script>` line in `index.html` and do not add `type="module"` to it.
+- Do not remove the `<script src="./loopcade/sdk-1.5.1.js"></script>` line in `index.html` and do not add `type="module"` to it.
 - Only the SDK and `loopcade.json` are required by the site. If the user wants another engine or library, that is fine; the SDK rules stay.
 - `src/engine/` is engine code. If you need new behaviour, write a new `Component` class under `src/game/`.
 

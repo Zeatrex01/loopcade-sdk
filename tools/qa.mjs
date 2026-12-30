@@ -214,7 +214,7 @@ async function run(){
         scenario:(o.android?'android':'desktop')+'-'+screen.join('x')+'-'+report.test,sample};
       writeFileSync(dir+'/frames.json',JSON.stringify(frame));
     }
-    const lines=[{v:1,t:0,kind:'session_start',data:{game:p.id,game_version:p.version,kit_version:'1.5.0',engine:renderer,screen,started}},
+    const lines=[{v:1,t:0,kind:'session_start',data:{game:p.id,game_version:p.version,kit_version:'1.5.1',engine:renderer,screen,started}},
       ...events,{v:1,t:events.at(-1)?.t||0,kind:'session_end',data:{reason:'toggle'}}];
     writeFileSync(dir+'/events.jsonl',lines.map(e=>JSON.stringify(e)).join('\n')+'\n');
     if(process.argv.includes('--review-mobile') && !o.android){
