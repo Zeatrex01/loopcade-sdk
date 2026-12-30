@@ -1,11 +1,11 @@
 # Changelog
 
-## 1.5.1 · unreleased
+## 1.5.1
 
 - Reject malformed replay requests before changing the active run. An invalid replay returns -1 and warns once (W013).
 - Preserve zero and legacy numeric strings. Empty and nonnumeric values no longer submit a score.
 - Deduplicate identical scores by mode and round. The low-level recording API still does not submit scores.
-- Deploy host support for the exact SDK file before distributing new builds. Existing 1.5.0 games can keep their SDK.
+- Existing 1.5.0 games can keep their SDK.
 
 ## 1.5.0
 - The SDK, its file names and its calls now have one name: `Loopcade.*`, `loopcade.json`, `loopcade/sdk-1.5.0.js` and `LOOPCADE_W...` warnings. The functions work as in 1.4.0. Games on an older SDK keep running; [SDK.md](SDK.md) has the three steps to move one.

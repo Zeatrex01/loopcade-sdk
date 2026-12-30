@@ -1,6 +1,6 @@
 # Loopcade SDK
 
-**1.5.1 candidate.** Use the [stable release](https://github.com/Zeatrex01/loopcade-sdk/releases/latest) for live uploads until the host accepts this build. [Score and replay rules](SDK.md#round-results).
+**[Download SDK 1.5.1](https://raw.githubusercontent.com/Zeatrex01/loopcade-sdk/v1.5.1/public/loopcade/sdk-1.5.1.js)** · [Score and replay rules](SDK.md#round-results)
 
 Everything you need to put a browser game on [Loopcade](https://loopcade.games), in one download:
 
