@@ -12,13 +12,14 @@ export function settings(game:Game){
  document.body.append(root)
  const key='display-v1'
  const saved=sdk().load<{graphics:string;audio:boolean;language?:string}>(key,{graphics:'auto',audio:true})
- let chosen=language(saved?.language),manual=false
+ let chosen=language(saved?.language)
+ const initial=initialLanguage(chosen)
  const menu=mountMenu(root,{
-   title:game.manifest.title,lang:initialLanguage(chosen),
+   title:game.manifest.title,lang:initial,
    languages:[{id:'en',label:'English'},{id:'tr',label:'Türkçe'}],
-   read:()=>({...saved,language:initialLanguage(chosen)}),
+   read:()=>({...saved,language:initial}),
    save:(p,changed)=>{
-     if(changed==='language'){chosen=language(p.language);manual=true}
+     if(changed==='language')chosen=language(p.language)
      // A sound or graphics change must not turn an inferred language into a saved choice.
      return sdk().save(key,{graphics:p.graphics,audio:p.audio,...(chosen?{language:chosen}:{})})
    },
@@ -37,7 +38,7 @@ export function settings(game:Game){
      game.holdMenu(false)
    }
  })
- sdk().on('welcome',()=>{if(!manual)menu.setLanguage(initialLanguage(chosen))})
+ sdk().on('welcome',()=>menu.setLanguage(initialLanguage(chosen)))
  game.onScene=scene=>{
    root.hidden=game.run.replaying||!(scene instanceof PlayScene||scene instanceof MenuScene)
    if(root.hidden)menu.syncInactive()

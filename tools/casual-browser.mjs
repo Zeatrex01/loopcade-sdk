@@ -96,31 +96,72 @@ try {
  }
  // Same-origin test harness to keep this profile's game preferences between launches.
  // Production sandbox + CORS behavior is exercised separately by check:site.
+ let immediate
  await p.route(origin+'/host',route=>route.fulfill({contentType:'text/html',body:
-  '<!doctype html><meta name="viewport" content="width=device-width"><body style="margin:0"><iframe src="/" style="border:0;width:100vw;height:100vh"></iframe>'}))
- async function hosted(locale,explicit,expected){
+  `<!doctype html><meta name="viewport" content="width=device-width"><body style="margin:0">
+  <script>
+    const hello=${JSON.stringify(immediate)}
+    if(hello)addEventListener('message',e=>{
+     if(e.source===document.querySelector('iframe').contentWindow&&e.data?.source==='loopcade-sdk'&&e.data.type==='ready')
+       e.source.postMessage({source:'loopcade-host',type:'welcome',data:hello},location.origin)
+    })
+  </script>
+  <iframe src="/" style="border:0;width:100vw;height:100vh"></iframe>`}))
+ let cases=0
+ async function hosted(source,locale,saved,expected,delayed,manual,explicit=source!=='default'){
+  const cause=JSON.stringify({source,locale,saved,expected,delayed,manual,explicit})
+  const data={locale,perf:'low',...(explicit!==null?{localeExplicit:explicit}:{}),...(source?{localeSource:source}:{})}
+  immediate=delayed?null:data
+  await p.evaluate(value=>{
+   const sdk=window.Loopcade||document.querySelector('iframe').contentWindow.Loopcade
+   sdk.save('display-v1',{graphics:'eco',audio:true,...(value?{language:value}:{})})
+  },saved)
   await p.goto(origin+'/host')
   const frame=p.frameLocator('iframe')
   const menu=frame.locator('.runner')
+  const selector=frame.locator('[name=language]')
+  const connected=()=>p.waitForFunction(()=>document.querySelector('iframe').contentWindow.Loopcade?.host.connected)
+  if(!delayed)await connected()
   await frame.locator('[data-action=settings]').tap()
-  const send=()=>p.evaluate(data=>document.querySelector('iframe').contentWindow.postMessage({source:'loopcade-host',type:'welcome',data},location.origin),{locale,localeExplicit:explicit,perf:'low'})
-  await send()
-  await menu.evaluate(async root=>{
-   for(let i=0;i<30&&!window.Loopcade.host.connected;i++)await new Promise(requestAnimationFrame)
-   if(!window.Loopcade.host.connected)throw Error('no welcome')
-  })
-  assert.equal(await menu.getAttribute('lang'),expected)
-  assert.equal(await menu.getAttribute('data-route'),'settings')
-  assert.equal(await frame.locator('[name=language]').inputValue(),expected)
-  const before=await menu.evaluate(()=>window.Loopcade.load('display-v1',{}))
-  assert.equal(before.language,'tr')
-  assert.equal(before.graphics,'eco')
-  assert.equal(await frame.locator('[name=graphics]').inputValue(),'eco')
+  if(delayed){
+   assert.equal(await selector.inputValue(),saved||'en',cause)
+   if(manual)await selector.selectOption(manual)
+   await p.evaluate(data=>document.querySelector('iframe').contentWindow.postMessage({source:'loopcade-host',type:'welcome',data},location.origin),data)
+   await connected()
+  }
+  assert.equal(await menu.getAttribute('lang'),expected,cause)
+  assert.equal(await frame.locator('html').getAttribute('lang'),expected,cause)
+  assert.equal(await menu.getAttribute('data-route'),'settings',cause)
+  assert.equal(await selector.inputValue(),expected,cause)
+  assert.equal(await frame.locator('[name=graphics]').inputValue(),'eco',cause)
+  const choice=manual||saved
+  const read=()=>menu.evaluate(()=>window.Loopcade.load('display-v1',{}))
+  assert.equal((await read()).language,choice,cause)
+  await frame.locator('[name=audio]').uncheck()
+  await frame.locator('[name=graphics]').selectOption('auto')
+  assert.deepEqual(await read(),{graphics:'auto',audio:false,...(choice?{language:choice}:{})},cause)
+  cases++
  }
- await p.evaluate(()=>window.Loopcade.save('display-v1',{graphics:'eco',audio:true,language:'tr'}))
- await hosted('en',false,'tr')
- await hosted('en',true,'en')
- await hosted('tr',true,'tr')
+ for(const delayed of [false,true]){
+  await hosted('profile','tr',undefined,'tr',delayed)
+  await hosted('profile','tr','en','en',delayed)
+  await hosted('profile','en','tr','tr',delayed)
+  await hosted('preference','tr',undefined,'tr',delayed)
+  await hosted('preference','en','tr','tr',delayed)
+  await hosted('link','en','tr','en',delayed)
+  await hosted('link','tr',undefined,'tr',delayed)
+  await hosted('default','tr',undefined,'en',delayed)
+  // Legacy releases could infer the locale from the device and send no flags.
+  await hosted(undefined,'tr',undefined,'en',delayed,undefined,null)
+  await hosted(undefined,'en','tr','tr',delayed,undefined,null)
+  await hosted(undefined,'tr',undefined,'tr',delayed)
+ }
+ await hosted('profile','en',undefined,'tr',true,'tr')
+ await hosted('link','en',undefined,'en',true,'tr')
+ await hosted(undefined,'en',undefined,'tr',true,'tr',null)
+ await hosted(undefined,'en','tr','tr',true)
+ await hosted(undefined,'tr',undefined,'en',true,undefined,false)
+ console.log(cases,'hosted language cases passed with immediate and delayed welcome.')
  assert.deepEqual(errors,[])
  console.log('Template screens, choices, restart, pause and legacy settings checked in simulated Chromium.',out)
 } finally { await browser?.close();server.close() }

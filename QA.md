@@ -31,7 +31,7 @@ For Remote Config, activate cached remote values outside play. Supply remoteTuni
 
 ## Mobile baseline
 
-For the sample, run `node tools/casual-browser.mjs dist` after `npm run check` and repeat with `dist-offline` after `npm run check:offline`. Inspect the images under `.loopcade/casual-*`. Adapt these selectors to the actual game. The test covers a new Turkish browser, an explicit language, preference reload, legacy graphics IDs, pause and resume, and small display layouts. This is a local Chromium simulation.
+For the sample, run `node tools/casual-browser.mjs dist` after `npm run check` and repeat with `dist-offline` after `npm run check:offline`. Inspect the images under `.loopcade/casual-*`. Adapt these selectors to the actual game. The test covers a new Turkish browser, an explicit language, preference reload, legacy graphics IDs, pause and resume, and small display layouts. With both immediate and delayed welcome messages, it also checks link, game, profile and site preference priority and confirms that audio and graphics changes never save a temporary locale. This is a local Chromium simulation.
 
 Run `npm run check:site` with quality enabled. Q09 compares the English-first menu on a Turkish browser, a delayed Turkish welcome, and two localized runs. Canvas and DOM sampling cannot read artwork. Inspect screens manually, including the tutorial, results, rewards and error messages. Missing language or active draw evidence yields an incomplete local check.
 

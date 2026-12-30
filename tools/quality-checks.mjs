@@ -375,7 +375,7 @@ export async function runQuality({ browser, sustained = false, hostUrl, manifest
       });
       await page.waitForTimeout(1000);
       const first = await visible();
-      await page.evaluate(() => window.host.send('welcome',{ muted:true,locale:'tr',localeExplicit:true,features:['ping','request'] }));
+      await page.evaluate(() => window.host.send('welcome',{ muted:true,locale:'tr',localeExplicit:true,localeSource:'profile',features:['ping','request'] }));
       await page.waitForTimeout(300);
       await visible();
       await page.waitForTimeout(700);

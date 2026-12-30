@@ -93,7 +93,7 @@ const send = (type, data) => f.contentWindow.postMessage({ source: 'loopcade-hos
 addEventListener('message', e => {
   const m = e.data; if (e.source !== f.contentWindow || !m || m.source !== 'loopcade-sdk') return;
   window.log.push({ t: performance.now(), type: m.type, data: m.data, v: m.v, origin: e.origin });
-  if (m.type === 'ready' && m.data && m.data.protocol >= 2 && !origin) { origin = e.origin === 'null' ? '*' : e.origin; if (!qs.has('hold')) send('welcome', { muted: true, locale: LOCALE, localeExplicit: !!qs.get('locale'), features: ['ping', 'request'], ...(GATE && !selfStart(m.data) ? { gate: true, paused: true } : {}) }); }
+  if (m.type === 'ready' && m.data && m.data.protocol >= 2 && !origin) { origin = e.origin === 'null' ? '*' : e.origin; if (!qs.has('hold')) send('welcome', { muted: true, locale: LOCALE, localeExplicit: !!qs.get('locale'), localeSource: qs.get('locale') ? 'link' : 'default', features: ['ping', 'request'], ...(GATE && !selfStart(m.data) ? { gate: true, paused: true } : {}) }); }
   if (m.type === 'request') send('response', { id: m.data.id, ok: false, error: { code: 'E_UNSUPPORTED', message: 'check:site' } });
   if (m.type === 'pong') window.pongMs = performance.now() - pingAt;
 });

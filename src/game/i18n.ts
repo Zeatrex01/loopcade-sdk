@@ -9,14 +9,17 @@ export function language(value: unknown): Language | undefined {
   if (code === 'en' || code === 'tr') return code;
 }
 
-/** Resolve explicit choices only. Host.language can reflect the device language. */
+/** A launch link is temporary. Never use host.language because it can come from the browser. */
 export function initialLanguage(saved?: string): Language {
   const host = sdk().host;
   const link = window.parent === window ? language(new URLSearchParams(location.search).get('lang')) : undefined;
   const site = language(host?.locale);
-  const explicit = host?.get?.<boolean>('localeExplicit');
-  return link || (explicit === true ? site : undefined) || language(saved)
-    || (explicit === undefined ? site : undefined) || 'en';
+  const source = host?.get?.<string>('localeSource');
+  // Legacy sites sometimes infer the locale from the OS. Require a positive flag.
+  const preferred = source === 'profile' || source === 'preference'
+    || (source === undefined && host?.get?.<boolean>('localeExplicit') === true);
+  return link || (source === 'link' ? site : undefined) || language(saved)
+    || (preferred ? site : undefined) || 'en';
 }
 
 export function setLanguage(value?: string): void {
