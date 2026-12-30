@@ -44,4 +44,4 @@ Public Beta 2 uses the unchanged SDK 1.5.0 and keeps the `guide.24` compatibilit
 | Kit | SDK | Distribution | Published source |
 | --- | --- | --- | --- |
 | Public Beta 1 | [1.5.0](https://github.com/Zeatrex01/loopcade-sdk/tree/v1.5.0) | `guide.24` | [Original ZIP](https://github.com/Zeatrex01/loopcade-sdk/releases/download/guide.24-public-beta.1/Loopcade-Kit-guide.24-public-beta.1.zip) |
-| Public Beta 2 | [1.5.0](https://github.com/Zeatrex01/loopcade-sdk/tree/v1.5.0) | `guide.24` | [ZIP](https://github.com/Zeatrex01/loopcade-sdk/releases/download/kit-v1.5.0-beta.2/Loopcade-Kit-1.5.0-beta.2.zip) |
+| Public Beta 2 | [1.5.0](https://github.com/Zeatrex01/loopcade-sdk/tree/v1.5.0) | `guide.24` | [ZIP](https://github.com/Zeatrex01/loopcade-sdk/archive/refs/tags/kit-v1.5.0-beta.2.zip) |
