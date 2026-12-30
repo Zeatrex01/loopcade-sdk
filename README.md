@@ -1,6 +1,6 @@
 # Loopcade Kit
 
-**Beta 2 RC2 · SDK 1.5.0**
+**Public Beta 2 · SDK 1.5.0**
 
 New web games default to one score per round. Keep the best score and preferences in memory until reload. Do not add persistent progress or require storage tests. Preserve existing games’ own data handling.
 
@@ -10,7 +10,7 @@ New web games default to one score per round. Keep the best score and preference
 
 Choose a starting point. Use the 2D sample for a new idea, or [add the SDK to an existing game](#add-the-sdk-to-a-game-you-already-have) while keeping your engine, controls and save keys. Work on a copy. For a read-only review, run `npm run architecture -- --src "../my-game/src"` in the installed Kit.
 
-This is a local release candidate. Public Beta 1 remains available from the [original download](WORKFLOW.md#compatibility). Website access, hosted stress tests and publishing permissions are separate. The website download can still be an earlier release. For compatibility checks, this release uses `guide.24` in `package.json` under `loopcade.distribution`.
+Public Beta 1 remains available from the [original download](WORKFLOW.md#compatibility). Website access, hosted stress tests and publishing permissions are separate. The website download can still be an earlier release. For compatibility checks, this release uses `guide.24` in `package.json` under `loopcade.distribution`.
 
 Choose [Artbench, Keyframe or rig checks](ART.md) for art production. To keep a private record of a finished build, see [Game protection](PROTECTION.md). Both work independently of game builds.
 

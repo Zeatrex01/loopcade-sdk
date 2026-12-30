@@ -5,7 +5,7 @@ const file = name => new URL('../' + name, import.meta.url)
 const read = name => readFileSync(file(name), 'utf8')
 const { loopcade } = JSON.parse(read('package.json'))
 const data = JSON.parse(read('roadmap.json'))
-const label = loopcade.channel.replace(/^beta\.(\d+)-rc\.(\d+)$/, 'Beta $1 RC$2')
+const label = loopcade.channel.replace(/^public-beta[.]([0-9]+)$/, 'Public Beta $1').replace(/^beta\.(\d+)-rc\.(\d+)$/, 'Beta $1 RC$2')
 const version = `${label} · SDK ${loopcade.sdk}`
 const esc = text => text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const names = {tr:'Yol haritası', en:'Roadmap'}

@@ -29,6 +29,8 @@ With another engine use the global `Loopcade`, for example `Loopcade.play()`. Th
 | `sdk().mark?.('name', {...})` | A moment in the run, written to the run recording (`event` is the old name) |
 | `sdk().on('pause' \| 'resume' \| 'mute' \| 'audio', fn)` | Requests from the site (`audio`: sound on/off) |
 
+For score games, pass a finite integer to `end({ score })` exactly once. Check empty input before converting it to a number. Do not also call `score()` for that round. Only pass validated replay data to `play()`. A malformed replay can start a live run in SDK 1.5.0.
+
 The site asks for screenshots and the SDK takes them from the canvas; you do not need to do anything.
 
 ## Player progress

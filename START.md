@@ -1,6 +1,6 @@
 # Loopcade Kit — start here
 
-**Loopcade Kit · Beta 2 RC2 · SDK 1.5.0**
+**Loopcade Kit · Public Beta 2 · SDK 1.5.0**
 
 New web games default to one score per round. Keep the best score and preferences in memory until reload. Do not add persistent progress or require storage tests. Preserve existing games’ own data handling.
 

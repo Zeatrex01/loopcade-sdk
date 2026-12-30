@@ -3,7 +3,7 @@
 <!-- Loopcade guide -->
 ## Before editing a game
 
-**Loopcade Kit · Beta 2 RC2 · SDK 1.5.0**
+**Loopcade Kit · Public Beta 2 · SDK 1.5.0**
 
 New web games default to one score per round. Keep the best score and preferences in memory until reload. Do not add persistent progress or require storage tests. Preserve existing games’ own data handling.
 
@@ -82,7 +82,7 @@ Create one createVisibility({Matrix4, Vector3, Box3, Frustum}) result for a view
 4. For custom QA, add tools/scene-probe.js as a Playwright init script before loading a local page. Call window.probe.reset() immediately before one known frame and window.probe.sample() immediately after. Never ship the probe, hook workers or collect user data.
 <!-- /Loopcade guide -->
 
-> Loopcade Kit Beta 2 RC2 (unreleased). Read the local package.json, START.md and ROADMAP.md. The website distribution may differ.
+> Loopcade Kit Public Beta 2. Read the local package.json, START.md and ROADMAP.md. The website distribution may differ.
 
 Start with two required files. `index.html` loads the official SDK file unchanged (`<script src="./loopcade/sdk-1.5.0.js"></script>`, checked by SHA-256) and the root has a valid `loopcade.json`. Choose your own engine and follow the package limits and game standard below.
 

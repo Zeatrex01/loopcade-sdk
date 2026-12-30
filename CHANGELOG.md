@@ -1,6 +1,6 @@
 # Changelog
 
-## Beta 2 RC2 · unreleased
+## Public Beta 2
 
 - Report one score per round. The sample keeps its best score and preferences in memory only. No storage adapter is required for the menu. Existing games retain their SDK APIs.
 - Ignore early replay taps even when released late. Keep simulation ticks stable at 144 Hz.

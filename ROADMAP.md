@@ -1,6 +1,6 @@
 # Loopcade Kit
 
-Beta 2 RC2 · SDK 1.5.0
+Public Beta 2 · SDK 1.5.0
 
 [Türkçe başlangıç](BASLA.md) · [English quick start](README.md) · [HTML](roadmap.html)
 
@@ -10,7 +10,7 @@ Kit, geliştiriciye ve kodlama ajanına başlangıç örneği, modüler 2D motor
 
 **Kit yol gösterir ve uyarır. Testler, puanlar ve raporlar oyunu başlatmanın veya paketlemenin ön koşulu olmaz. Studio, sahne editörü ve animasyon editörü kapsam dışıdır.**
 
-### Beta 2 adayı · İki başlangıç yolu
+### Açık Beta 2 · İki başlangıç yolu
 
 - **Çalışan oyun veya prototip** — Bir kopyada SDK 1.5.0 bağlantısını kontrol et. Motoru, kontrolleri, oyun kimliğini ve kayıt anahtarlarını koru. Mimari inceleme kaynakları değiştirmeden okur.
 - **Fikir veya erken taslak** — Önce eldeki dosyaları incele. Yeni klasörde Pati Kaç örneğini çalıştır. Kit’in 12 modülünden ihtiyacın olanları seç. Oyunun kurallarını ortak motordan ayrı tut.
@@ -21,7 +21,7 @@ Kit, geliştiriciye ve kodlama ajanına başlangıç örneği, modüler 2D motor
 
 ### Öncelik 1 · Gerçek cihazda doğrulama
 
-- **Önceki telefon denemesi** — Galaxy S9’da önceki sürümün önceden indirilen Pati Kaç kopyası uçak modunda yeniden açıldı. Rekor ve tercihler korundu. Beta 2 adayında ayrıca doğrula.
+- **Önceki telefon denemesi** — Galaxy S9’da önceki sürümün önceden indirilen Pati Kaç kopyası uçak modunda yeniden açıldı. Bu sürümde rekor ve ayarlar sayfa yenilendiğinde sıfırlanır. Yeni paketi cihazda ayrıca dene.
 - **Animasyon ve temas** — Aynı hareketin iskelet ve kare dizisi sürümlerini karşılaştır. 30, 60 ve 120 Hz’de ayak konumunu, tek vuruşu ve duraklatmayı kontrol et. İndirme boyutunu ve kare sürelerini ölç.
 - **Uzun oturum** — Android ve iPhone’da iki parmak, ekran dönüşü, arka plandan dönüş ve ağsız açılışı dene. İlk ve son dakika kare sürelerini ve ölçülebilen cihaz sıcaklığını kaydet.
 - **Kit · SDK uyumu** — Yerel dosya doğrulamasını kararlı SDK etiketiyle otomatik karşılaştırmaya genişlet. Fark varsa bakım ekibine bildir. Oyun dosyalarını kendiliğinden değiştirme.
@@ -46,7 +46,7 @@ The Kit gives developers and coding agents a sample, a modular 2D engine and opt
 
 **The Kit offers guidance and warnings. Running and packaging a game require no tests, scores or reports. Studio, scene editors and animation editors are outside this scope.**
 
-### Beta 2 candidate · Two starting points
+### Public Beta 2 · Two starting points
 
 - **Working game or prototype** — Check the SDK 1.5.0 integration on a copy. Preserve the engine, controls, game ID and save keys. The architecture review reads source files without changing them.
 - **Idea or early draft** — Inspect any existing files first. Run the Pati Kaç sample in a fresh folder. Pick the modules you need from the 12 available. Keep game rules separate from shared engine code.
@@ -57,7 +57,7 @@ The Kit gives developers and coding agents a sample, a modular 2D engine and opt
 
 ### Priority 1 · Test on real devices
 
-- **Earlier device run** — On a Galaxy S9, a previously downloaded build of the sample reopened in airplane mode with its high score and settings intact. Repeat with the Beta 2 candidate.
+- **Earlier device run** — On a Galaxy S9, a previously downloaded build of the sample reopened in airplane mode in airplane mode. Test this build separately. Scores and settings reset on reload.
 - **Animation and contact** — Compare a skeleton and a baked strip of the same move. Check foot placement, single hits and pause at 30, 60 and 120 Hz. Measure transfer size and frame times.
 - **Long sessions** — Check two fingers, rotation, resume and offline startup on Android and iPhone. Compare the first and last minute of frame times and record device temperature when available.
 - **Kit · SDK compatibility** — Extend the local integrity check to compare against the stable SDK tag automatically. Notify maintainers of differences. Leave game files untouched.

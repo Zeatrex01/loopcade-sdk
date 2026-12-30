@@ -30,7 +30,7 @@ body:
     attributes:
       label: Kit and Node.js version
       description: The Kit release from CHANGELOG.md, the SDK version and the output of node -v.
-      placeholder: Beta 2 RC2, SDK 1.5.0, v22.15.0
+      placeholder: Public Beta 2, SDK 1.5.0, v22.15.0
     validations:
       required: true
   - type: dropdown
