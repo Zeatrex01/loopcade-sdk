@@ -1,6 +1,8 @@
 # Loopcade Kit · Türkçe başlangıç
 
-**Beta 2 yayın adayı 1 · SDK 1.5.0**
+**Beta 2 yayın adayı 2 · SDK 1.5.0**
+
+Örnek web oyunu tur başına bir skor gönderir. Rekor ve ayarlar yalnızca sayfa açıkken bellekte kalır. Yenileyince sıfırlanır. Mevcut oyunların verilerine dokunma.
 
 [Hazır oyuna SDK](#oyunum-zaten-var) · [Yeni oyuna Kit ve 2D Engine](#fikrim-var-ilk-turu-nasıl-oynarım) · [Ajan ve dal planı](WORKFLOW.md#tek-depo-plani)
 

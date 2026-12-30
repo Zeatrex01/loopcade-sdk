@@ -1,4 +1,4 @@
-import {Game,sdk} from '../engine'
+import {Game} from '../engine'
 import {mountMenu} from '../../integrations/mobile/menu.js'
 import '../../integrations/mobile/menu.css'
 import './settings.css'
@@ -10,15 +10,12 @@ export function settings(game:Game){
  const root=document.createElement('div')
  root.className='lc-menu runner'
  document.body.append(root)
- const key='display-v1'
  const en=isEN()
  const menu=mountMenu(root,{
    title:game.manifest.title,lang:en?'en':'tr',
    labels:en?{play:'Play',back:'Back',pause:'Pause',paused:'Paused',settings:'Settings',graphics:'Graphics',
      audio:'Audio',continue:'Resume',menu:'Home',leave:'Leave this round?',yes:'Leave',no:'Stay',
      reset:'Reset',unsaved:'Settings apply to this session only.'}:{},
-   read:()=>sdk().load(key,{graphics:'auto',audio:true}),
-   save:p=>sdk().save(key,p),
    apply:p=>game.preferences(p.graphics,p.audio),
    releaseInput:()=>game.input.clear(),
    pause:()=>game.holdMenu(true),

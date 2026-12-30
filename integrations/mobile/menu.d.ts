@@ -6,7 +6,7 @@ export interface Adapter {
  languages?:{id:string;label:string}[]; defaults?:Record<string,string|boolean>
  quick?:string[]; decorate?(root:HTMLElement,page:string,result:Result):void
  hasSave?():boolean
- read():Preferences; save(p:Preferences):boolean; apply(p:Preferences):void
+ read?():Preferences; save?(p:Preferences):boolean; apply(p:Preferences):void
  releaseInput():void; pause():void; resume():void; start():void; home():void
 }
 export function mountMenu(root:HTMLElement,game:Adapter):{

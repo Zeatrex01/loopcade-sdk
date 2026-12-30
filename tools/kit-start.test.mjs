@@ -32,10 +32,10 @@ test('2d selection builds in isolation and keeps exact ticks',async t=>{
  }
 })
 
-test('result protects replay for 600 ms and ignores held Enter',async t=>{
+async function resultPage(t){
  const browser=await chromium.launch({executablePath:process.env.LOOPCADE_CHROME||undefined})
  t.after(()=>browser.close())
- const page=await browser.newPage()
+ const page=await browser.newPage({hasTouch:true})
  const out=await build({entryPoints:['integrations/mobile/menu.js'],globalName:'menu',bundle:true,write:false})
  await page.addScriptTag({content:out.outputFiles[0].text})
  await page.evaluate(()=>{
@@ -43,10 +43,15 @@ test('result protects replay for 600 ms and ignores held Enter',async t=>{
   performance.now=()=>now
   const noop=()=>{}
   window.starts=0
-  window.view=menu.mountMenu(document.body,{read:noop,save:noop,apply:noop,pause:noop,start:()=>starts++,resume:noop,home:noop,releaseInput:noop})
+  window.view=menu.mountMenu(document.body,{apply:noop,pause:noop,start:()=>starts++,resume:noop,home:noop,releaseInput:noop})
   document.querySelector('button').click()
   view.finish()
  })
+ return page
+}
+
+test('result protects replay for 600 ms and ignores held Enter',async t=>{
+ const page=await resultPage(t)
  await page.keyboard.down('Enter')
  await page.evaluate(()=>{now=599;document.querySelector('button').click();now=600})
  await page.keyboard.down('Enter')
@@ -54,4 +59,44 @@ test('result protects replay for 600 ms and ignores held Enter',async t=>{
  assert.equal(await page.evaluate(()=>starts),1)
  await page.keyboard.press('Enter')
  assert.equal(await page.evaluate(()=>starts),2)
+})
+
+test('holding Space through the result guard requires a fresh press',async t=>{
+ const page=await resultPage(t)
+ await page.keyboard.down('Space')
+ await page.evaluate(()=>{now=600})
+ await page.keyboard.up('Space')
+ assert.equal(await page.evaluate(()=>starts),1)
+ await page.keyboard.press('Space')
+ assert.equal(await page.evaluate(()=>starts),2)
+})
+
+test('a held or canceled touch cannot leak into replay, a fresh tap works',async t=>{
+ const page=await resultPage(t)
+ const cdp=await page.context().newCDPSession(page)
+ const again=page.locator('[data-action=again]')
+ const {x,y}=await again.boundingBox()
+ const touch=type=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchStart'?[{x:x+5,y:y+5}]:[]})
+ await page.evaluate(()=>{now=599})
+ await touch('touchStart')
+ await page.evaluate(()=>{now=700})
+ await touch('touchEnd')
+ assert.equal(await page.evaluate(()=>starts),1)
+ await touch('touchStart')
+ await touch('touchCancel')
+ await again.dispatchEvent('click',{detail:1})
+ assert.equal(await page.evaluate(()=>starts),1)
+ await again.tap()
+ assert.equal(await page.evaluate(()=>starts),2)
+})
+
+test('menu preferences work in memory without read or save hooks',async t=>{
+ const page=await resultPage(t)
+ await page.locator('[data-action=menu]').click()
+ await page.locator('[data-action=settings]').click()
+ await page.locator('[name=audio]').uncheck()
+ assert.equal(await page.locator('[role=status]').isVisible(),false)
+ await page.locator('[data-action=back]').click()
+ await page.locator('[data-action=settings]').click()
+ assert.equal(await page.locator('[name=audio]').isChecked(),false)
 })

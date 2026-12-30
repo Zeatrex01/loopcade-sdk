@@ -4,6 +4,7 @@ import {execFileSync} from 'node:child_process'
 import {writeFileSync,readFileSync} from 'node:fs'
 export async function reviewMobile(page,out){
  const config=JSON.parse(readFileSync('loopcade.mobile.json','utf8'))
+ const session=config.preferences==='session'
  const q=key=>page.locator(config.routes[key])
  const act=a=>page.locator('[data-action="'+a+'"]').tap()
  const route=async name=>{
@@ -32,13 +33,21 @@ export async function reviewMobile(page,out){
  assert(samples.auto===samples.balanced||samples.auto===samples.eco,'auto cost')
  assert(samples.eco<samples.balanced&&samples.balanced<=samples.high,'profile cost')
  const selected=await select.inputValue()
- await page.reload({waitUntil:'domcontentloaded'})
+ if(session)await act('back')
+ else await page.reload({waitUntil:'domcontentloaded'})
  await route('home');await q('settingsHome').tap()
  const restored=await select.inputValue()
  assert.equal(restored,selected)
  assert.equal(await pixels(),samples.balanced)
  assert.notEqual(await audio.isChecked(),before)
  checks.audio=checks.restore=true
+ if(session){
+  await page.reload({waitUntil:'domcontentloaded'})
+  await route('home');await q('settingsHome').tap()
+  assert.equal(await select.inputValue(),'auto')
+  assert.equal(await audio.isChecked(),before)
+  checks.sessionReset=true
+ }
  await act('reset');await act('back');await route('home')
  await q('play').tap();await route('play')
  await page.waitForFunction(()=>window.LoopcadeMetrics.read().counts.run_start===1)
@@ -65,7 +74,7 @@ export async function reviewMobile(page,out){
  checks.returnHome=checks.safeArea=true
  const build=execFileSync(process.execPath,['tools/mobile-check.mjs','--digest','--dist',out],{encoding:'utf8'}).trim()
  const report={build,environment:'Local Chromium touch simulation '+JSON.stringify(page.viewportSize()),
-  scenario:'Template menu, preference reload, canvas color, viewport bounds, simulated pagehide and confirmed return',
+  scenario:'Template menu, '+(session?'session preferences and reset on reload':'preference reload')+', canvas color, viewport bounds, simulated pagehide and confirmed return',
   checks,samples,metric:'pixels',selected,restored,autoEvidence:'Auto selected the measured '+(samples.auto===samples.eco?'eco':'balanced')+' resolution'}
  writeFileSync('.loopcade/mobile-'+out+'.json',JSON.stringify(report,null,2)+'\n')
 }

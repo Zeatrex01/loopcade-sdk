@@ -1,6 +1,8 @@
 # Loopcade Kit
 
-**Beta 2 RC1 · SDK 1.5.0**
+**Beta 2 RC2 · SDK 1.5.0**
+
+New web games default to one score per round. Keep the best score and preferences in memory until reload. Do not add persistent progress or require storage tests. Preserve existing games’ own data handling.
 
 [Existing game → SDK](#add-the-sdk-to-a-game-you-already-have) · [New game → Kit + 2D Engine](#five-minute-start) · [Agent and branch workflow](WORKFLOW.md#one-repository-plan)
 

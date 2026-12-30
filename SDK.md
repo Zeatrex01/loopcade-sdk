@@ -33,7 +33,7 @@ The site asks for screenshots and the SDK takes them from the canvas; you do not
 
 ## Player progress
 
-Choose a stable game `id` in `public/loopcade.json`. Keep it and the save keys across releases. After SDK initialization, restore a checkpoint, then save at a meaningful boundary.
+For older projects that already store progress, choose a stable game `id` in `public/loopcade.json`. Keep it and the save keys across releases. After SDK initialization, restore a checkpoint, then save at a meaningful boundary.
 
 ```js
 const checkpoint = Loopcade.load('checkpoint', 1);
@@ -43,7 +43,7 @@ Loopcade.save('checkpoint', checkpoint + 1);
 
 - Validate loaded values. A save can be missing, old or edited. Keep the game playable without it. Never use it as evidence of a score or reward.
 - Allow at most 64 keys and 32 KiB of serialized data per game, including keys and JSON overhead. Leave headroom. Direct browser storage can be temporary or blocked in the sandbox (W101). A successful SDK call cannot confirm a durable write or cloud upload.
-- Guests and members have separate local saves. Members choose when to transfer guest progress, upload a backup or restore it in My account. Clearing browser data can erase local copies. Previews, replays, archived versions and playtests do not update player progress.
+- The score template keeps settings and the best score in memory until reload. No cloud backup or restore service is assumed.
 
 ## Downloadable games
 
@@ -52,7 +52,7 @@ Loopcade.save('checkpoint', checkpoint + 1);
 - Include all assets and libraries in the package. Use local relative paths. Network access is blocked in the offline player. Check any custom loader on the target device.
 - Use the kit's SDK file, a numeric x.y.z version, at most 512 files and at most 12 MiB unpacked. Keep the manifest id and save format compatible within a major version. Changes of major version and downgrades cannot replace a downloaded copy in place.
 - For phone play, target `mobile` and verify orientation, touch controls, backgrounding and resume. In the developer editor use **Game file → Check without uploading**. Then test a real downloaded copy in airplane mode, including a restart. The checker cannot exercise network-dependent game logic.
-- Players download published, eligible games and their updates manually. Offline runs are not sent to analytics. Removing a downloaded game keeps its local progress.
+- Players download published, eligible games and their updates manually. Offline runs are not sent to analytics. The sample resets when the page reloads.
 
 ## Run check (check:site)
 
@@ -103,4 +103,4 @@ Games built with SDK 1.4.0 or older use other file and call names. They keep run
 2. Rename the game's manifest to `loopcade.json` and set `"kit": "1.5.0"`. Keep the same `id`.
 3. Call the same functions on `Loopcade`. Their names, arguments and results are the same as in 1.4.0.
 
-Players keep their saves on Loopcade when the `id` and the save keys stay the same. Outside Loopcade, on your own page, a save made with an older SDK is not read.
+For existing games keep the same `id` and keys for compatibility. Outside Loopcade, on your own page, a save made with an older SDK is not read.

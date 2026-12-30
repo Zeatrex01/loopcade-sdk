@@ -40,6 +40,6 @@ export class MenuScene extends Scene {
     }
     ctx.fillStyle = '#9aa0b4';
     fitText(ctx, t('Sola/sağa dokun ya da ← → ile şerit değiştir', 'Tap left/right or use ← → to switch lanes'), w / 2, h * 0.6, maxW, 500, 22);
-    if (this.best) fitText(ctx, `${t('Rekor', 'Best')}: ${this.best}`, w / 2, h * 0.68, maxW, 500, 22);
+    if (this.best) fitText(ctx, `${t('Oturum rekoru', 'Session best')}: ${this.best}`, w / 2, h * 0.68, maxW, 500, 22);
   }
 }

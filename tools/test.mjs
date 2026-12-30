@@ -24,14 +24,12 @@ const USAGE = 'Usage: node tools/test.mjs [dist] [--json] [--note "what changed"
 const stop = message => { console.error(message); process.exit(2); };
 if ((noteAt >= 0 && (!note || note.startsWith('--'))) || args.some(a => !['dist', '--json', '--restart'].includes(a))) stop(USAGE);
 
-let code = ''; // The game's own scripts, without the SDK.
 let measured = false; // The first-action test needs the start and end events of src/metrics.js.
 function fingerprint() {
-  measured = false; code = '';
+  measured = false;
   return packageFiles(dir, (path, body) => {
     if (!/\.(html|m?js)$/i.test(path)) return;
     if (body.includes('LoopcadeMetrics')) measured = true;
-    if (!path.startsWith('loopcade/')) code += body;
   }).package;
 }
 
@@ -149,7 +147,7 @@ function written() {
 }
 if (!written()) {
   tests.scenarios = { status: 'not_run', optional: true };
-  need('scenarios', 'scenarios', 'tip', 'This game has no scenarios of its own.', 'Write 5 to 10 in ' + SCENARIOS + ' (see SCENARIOS.md): win, lose, pause, an older save, fast taps.');
+  need('scenarios', 'scenarios', 'tip', 'This game has no scenarios of its own.', 'Write 5 to 10 in ' + SCENARIOS + ' (see SCENARIOS.md): win, lose, pause, scoring, fast taps.');
 } else if (tests.site.status === 'failed' && site.build?.errors?.length) {
   tests.scenarios = { status: 'not_run' };
   need('scenarios', 'scenarios', 'not_run', 'The scenarios wait for a valid package.', 'Fix the package errors first.');
@@ -166,7 +164,6 @@ if (!written()) {
     /not installed/.test(own.error || '') ? INSTALL : 'Run npm run scenarios -- dist and read its message.');
   for (const p of list.flatMap(s => s.pictures || [])) if (describe(p)) need('scenarios', 'picture', ['new', 'same'].includes(p.status) ? 'tip' : 'look', describe(p),
     p.status === 'changed' ? 'Look at both. If the new picture is right, keep it: npm run scenarios -- dist --keep-pictures. If not, the change broke something.' : p.status === 'same' ? 'Nothing to do if these spots do not matter.' : 'Look at it, then keep it: npm run scenarios -- dist --keep-pictures');
-  if (!own.crashed && !own.error && !list.some(s => s.id === 'saves') && /\.save\(|localStorage/.test(code)) need('scenarios', 'saves', 'tip', 'This game writes saves, but damaged saves are not tested.', 'Add "saves" to ' + SCENARIOS + ' (see SCENARIOS.md, "Damaged saves").');
   for (const s of bad) need('scenarios', 'scenario', s.unverified ? 'not_run' : 'error', 'Scenario "' + s.title + '": ' + explain(s),
     'Decide first whether the game or the scenario is wrong. Play only this one: npm run scenarios -- dist --only ' + s.id + (s.picture ? '. Picture: ' + s.picture : ''));
 }

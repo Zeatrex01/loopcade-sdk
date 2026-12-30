@@ -1,6 +1,13 @@
 # Changelog
 
-## Beta 2 RC1 · unreleased
+## Beta 2 RC2 · unreleased
+
+- Report one score per round. The sample keeps its best score and preferences in memory only. No storage adapter is required for the menu. Existing games retain their SDK APIs.
+- Ignore early replay taps even when released late. Keep simulation ticks stable at 144 Hz.
+- Include metrics dependencies in the 2D selection. [Effect limits](EFFECTS.md) are optional.
+- SDK 1.5.0 and guide.24 remain compatible. The Converter and experimental recovery module are excluded.
+
+## Beta 2 RC1 · earlier candidate
 
 - SDK 1.5.0 and the `guide.24` compatibility ID stay unchanged. The original Beta 1 ZIP is still available.
 - The 2D engine tracks fingers separately and releases removed children and scene listeners.

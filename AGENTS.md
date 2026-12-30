@@ -3,7 +3,9 @@
 <!-- Loopcade guide -->
 ## Before editing a game
 
-**Loopcade Kit · Beta 2 RC1 · SDK 1.5.0**
+**Loopcade Kit · Beta 2 RC2 · SDK 1.5.0**
+
+New web games default to one score per round. Keep the best score and preferences in memory until reload. Do not add persistent progress or require storage tests. Preserve existing games’ own data handling.
 
 [Choose a starting point](WORKFLOW.md#one-repository-plan) before editing. Inspect existing projects first. For a playable game, follow [SDK.md](SDK.md) on a copy and preserve the existing engine. For a new game, start from the Kit in a fresh folder with the 2D engine in `src/engine/`. Both paths use the official SDK. In `loopcade.json`, keep `kit` aligned with the SDK version. The distribution ID `guide.24` belongs to the development tools.
 
@@ -17,13 +19,13 @@ For optional local artwork and animation adapters, see [ART.md](ART.md). To reco
 
 For an optional architecture review, run `npm run architecture` in the Kit. To read another project, use `npm run architecture -- --src "../my-game/src"` from the Kit. See STRUCTURE.md. Keep the current engine and controls. Inspect each suggestion in context, explain a small change and how to compare play before and after. Ask before editing an existing game. No score or report is needed to publish.
 
-Tests are optional. To summarize existing local QA and performance evidence, use `npm run insights` (QA.md, Local insights). For a browser test, install Chromium with `npx playwright install chromium` or set LOOPCADE_CHROME to a compatible local binary. QA.md explains the first action (`npm run qa -- dist`) and the full local test (`npm run test:game`). Set the real renderer, ready signal, first action and outcome before testing. SCENARIOS.md covers game rules, damaged saves, drawing speeds and pictures. Keep results local, separate from player analytics. Report skipped tests honestly. Only test a physical phone with the owner’s permission.
+Tests are optional. To summarize existing local QA and performance evidence, use `npm run insights` (QA.md, Local insights). For a browser test, install Chromium with `npx playwright install chromium` or set LOOPCADE_CHROME to a compatible local binary. QA.md explains the first action (`npm run qa -- dist`) and the full local test (`npm run test:game`). Set the real renderer, ready signal, first action and outcome before testing. SCENARIOS.md covers game rules, scoring, drawing speeds and pictures. Keep results local, separate from player analytics. Report skipped tests honestly. Only test a physical phone with the owner’s permission.
 
 1. Run `npm run rules` in this folder and read `tools/loopcade-rules.json`. Both work locally before installing dependencies. When updating an older kit, check `https://loopcade.games/loopcade-rules.json` for changes. Keep the official SDK and verifier intact.
 2. Read `START.md` and use `npm run modules -- list` or `npm run modules -- auto <kind> [features] --json` to find modules. Use `existing` to preserve a working engine. Share supported exact versions only for web, bundle locally for offline. Consider the target device, orientation, controls, intended offline support and expected unpacked size. Preserve the game ID, save keys and existing progress. Never embed API keys or player data.
 3. To check budget and upload rules, use `npm run check` or `npm run check:offline`. Inspect large files with `npm run budget -- dist --json` or `npm run budget -- dist-offline --json`. Use `npm run perf -- dist --json` (or `dist-offline`) to check costs. Compare a local baseline before reporting a speedup. Treat Fast Open as a recommendation.
 4. When the user says "test my game", run `npm run test:game` and follow its "To do" list (QA.md, "Test this game").
-5. When testing, try the intended controls, pause, resume and save recovery. For offline support, try airplane mode. State what you measured and what remains unknown. Upload only when explicitly requested.
+5. When testing, try the intended controls, pause, resume and score submission. For offline support, try airplane mode. State what you measured and what remains unknown. Upload only when explicitly requested.
 
 ## Details a game page needs
 
@@ -98,7 +100,7 @@ This folder is a web game to be uploaded to Loopcade (loopcade.games). Follow th
 - For run recording, every random value that affects play comes from `this.game.run.random()` and player decisions are read with `this.game.run.action('name', live)`; `Math.random` is only for visual decoration. Start the run with `run.start()` before creating entities.
 - The game world has the size of `loopcade.json → resolution`; the engine scales the screen. Use world coordinates, not pixels.
 - Score: `game.run.end(score)` (or `sdk().score?.(n)`). Moments: `sdk().mark?.('name', { ... })`. Use these names (`loadingStart/Stop`, `gameplayStart/Stop`, `score`, `mark`); the old ones (`event`, `flow`, `loading`, `submitScore`) warn `LOOPCADE_W012`.
-- Use `Loopcade.save` and `Loopcade.load` after init. Keep the manifest id, key names and save format compatible. Stay below 64 keys and 32 KiB of serialized data per game including overhead. Handle missing and edited data safely. Avoid direct browser storage. Do not write progress in a replay. Cloud backups are manual.
+- Only for existing integrations that already use storage, preserve their calls to `Loopcade.save` and `Loopcade.load` after init. Keep the manifest id, key names and save format compatible. Stay below 64 keys and 32 KiB of serialized data per game including overhead. Handle missing and edited data safely. Avoid direct browser storage. Do not write progress in a replay. Cloud backups are manual.
 - Keep personal data out of run logs. Online gameplay data is collected separately from optional site analytics. Agent API access is optional and read-only by default. Keep credentials out of the game.
 - The game stops when `pause` arrives; the engine does this. Do not use timers (`setTimeout`, `setInterval`); count in `update(dt)`.
 

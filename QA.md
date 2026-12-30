@@ -6,7 +6,7 @@ For a supervised USB session use `npm run device`. Read DEVICE.md for live previ
 
 ## Test this game
 
-When the user says "test my game", run `npm run test:game`. It builds the game, then runs size, site rules, quality, first-action and asset checks plus the game’s own scenarios and damaged saves (SCENARIOS.md). It can take several minutes. It needs no account or API key and sends nothing.
+When the user says "test my game", run `npm run test:game`. It builds the game, then runs size, site rules, quality, first-action and asset checks plus the game’s own scenarios. Storage checks run only when explicitly configured (SCENARIOS.md). It can take several minutes. It needs no account or API key and sends nothing.
 
 1. Read the "To do" list. Fix `error` items first. `not_run` means the test could not run. It never counts as a pass.
 2. For a large package start with the files it lists. Ask before lowering visible quality. Test again with `npm run test:game -- --note "Converted 12 images to WebP"`. The note goes into the report, so keep personal data out of it.

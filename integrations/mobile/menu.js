@@ -4,7 +4,7 @@ import {mobileGraphics as graphics} from './graphics.js'
 // Hold simulation synchronously. A game adapter owns saves, audio and resets.
 export function mountMenu(root,game){
  const doc=root.ownerDocument
- for(const name of ['read','save','apply','pause','start','resume','home','releaseInput']){
+ for(const name of ['apply','pause','start','resume','home','releaseInput']){
   if(typeof game[name]!=='function')throw Error('Missing adapter: '+name)
  }
  const events=new AbortController(), listener={signal:events.signal}
@@ -16,7 +16,7 @@ export function mountMenu(root,game){
  const defaults={graphics:'auto',audio:true,...(game.languages?{language:game.lang}:{}),...game.defaults}
  const prefs={...defaults}
  try{
-  const old=game.read()||{}
+  const old=game.read?.()||{}
   for(const key of Object.keys(defaults))if(typeof old[key]===typeof defaults[key])prefs[key]=old[key]
  }catch{temporary=true}
  prefs.graphics=graphics.normalize(prefs.graphics)
@@ -34,7 +34,7 @@ export function mountMenu(root,game){
   if(key) prefs[key]=value
   else Object.assign(prefs,defaults,game.languages?{language:prefs.language}:{})
   apply()
-  try{temporary=game.save({...prefs})===false}catch{temporary=true}
+  try{temporary=game.save?.({...prefs})===false}catch{temporary=true}
   const warning=root.querySelector('[role=status]')
   if(warning)warning.hidden=!temporary
  }
@@ -91,10 +91,17 @@ export function mountMenu(root,game){
    if(outcome.score!=null)node('output',String(outcome.score)).dataset.part='score'
    if(outcome.best!=null)node('p',labels.best+': '+outcome.best).dataset.part='best'
    const ready=performance.now()+600
-   const again=button('again',()=>{
+   // A tap can begin during the guard and generate its click after the guard.
+   let acceptedPress=false
+   const again=button('again',e=>{
+    if(e.detail>0&&!acceptedPress)return
     if(page!=='result'||!root.contains(again)||performance.now()<ready)return
     game.releaseInput();game.start();to('play')
    })
+   again.onpointerdown=e=>{
+    if(e.isPrimary)acceptedPress=e.button===0&&performance.now()>=ready
+   }
+   again.onpointercancel=e=>{if(e.isPrimary)acceptedPress=false}
    again.onkeydown=e=>{
     if((e.key==='Enter'||e.key===' ')&&(e.repeat||performance.now()<ready))e.preventDefault()
    }

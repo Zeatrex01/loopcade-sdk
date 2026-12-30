@@ -7,23 +7,7 @@
     "right": { "tap": [0.75, 0.7] },
     "continue": { "tap": "[data-action=continue]" }
   },
-  "saves": {
-    "start": { "seed": 3, "save": { "rekor": 4000 } },
-    "steps": [{ "expect": { "scene": "menu" } }, { "do": "start" }, { "until": { "scene": "result" }, "within": 60000 }],
-    "expect": { "best": 4000 }
-  },
   "scenarios": [
-    {
-      "id": "invalid-best",
-      "title": "A malformed best score cannot break the menu or the next round",
-      "start": { "seed": 3, "save": { "rekor": { "toString": 1 } } },
-      "steps": [
-        { "expect": { "scene": "menu", "best": 0 } },
-        { "do": "start" },
-        { "until": { "scene": "result" }, "within": 60000 },
-        { "expect": { "kit.scores": 1 } }
-      ]
-    },
     {
       "id": "catch-fish",
       "title": "A caught fish gives its points once",
@@ -71,28 +55,18 @@
       ]
     },
     {
-      "id": "legacy-score",
-      "title": "A numeric score saved as text is still readable",
-      "start": { "seed": 3, "save": { "rekor": "4000" } },
+      "id": "score-session",
+      "title": "Score once and start a fresh session on reload",
+      "start": { "seed": 3 },
       "steps": [
-        { "expect": { "scene": "menu", "best": 4000 } },
+        { "expect": { "scene": "menu", "best": 0 } },
         { "do": "start" },
+        { "until": { "scene": "play" } },
+        { "do": "right" },
         { "until": { "scene": "result" }, "within": 60000 },
+        { "expect": { "kit.scores": 1, "best": { "min": 5 } } },
         { "reload": true },
-        { "expect": { "scene": "menu", "best": 4000 } }
-      ]
-    },
-    {
-      "id": "old-save",
-      "title": "A best score from an earlier version survives a weaker round",
-      "start": { "seed": 3, "save": { "rekor": 4000 } },
-      "steps": [
-        { "expect": { "scene": "menu", "best": 4000 } },
-        { "do": "start" },
-        { "until": { "scene": "result" }, "within": 60000 },
-        { "expect": { "best": 4000 } },
-        { "reload": true },
-        { "expect": { "scene": "menu", "best": 4000 } }
+        { "expect": { "scene": "menu", "best": 0 } }
       ]
     },
     {

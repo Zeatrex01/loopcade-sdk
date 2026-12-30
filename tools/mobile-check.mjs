@@ -43,6 +43,7 @@ function digest(){
 }
 if(args.includes('--digest')){console.log(digest());process.exit(0)}
 if(!exists)unavailable('Missing '+file+' (optional, see MOBILE.md).')
+check(c.preferences===undefined||['session','persistent'].includes(c.preferences),'preferences must be session or persistent')
 check(['2d','3d','hybrid'].includes(c.renderer),'renderer')
 for(const k of ['home','play','pause','resume','returnHome','settingsHome','settingsPaused','audio','graphics']){
  check(typeof c.routes?.[k]==="string"&&c.routes[k].trim().length>0,'route '+k)
@@ -70,7 +71,9 @@ if(!args.includes('--source-only')){
   const values=choices.map(k=>r.samples?.[k])
   check(['pixels','triangles','drawCalls','particles','textureBytes','updatesPerSecond','frameCap'].includes(r.metric),'measured graphics metric')
   check(values.every(n=>Number.isFinite(n)&&n>=0)&&values[1]<values[2]&&values[2]<=values[3],'measure eco < balanced <= high in a workload that exercises the setting')
-  check(choices.includes(r.restored)&&r.restored!=='auto'&&r.selected===r.restored,'manual preference after reload')
+  const session=c.preferences==='session'
+  if(session)check(r.checks?.sessionReset===true,'session preferences return to defaults on reload')
+  check(choices.includes(r.restored)&&r.restored!=='auto'&&r.selected===r.restored,session?'manual preference after reopening settings':'manual preference after reload')
   check(valid(r.autoEvidence),'automatic adaptation or device selection evidence')
  }
 }
