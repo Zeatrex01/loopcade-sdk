@@ -16,6 +16,9 @@ export abstract class Scene {
   exit(): void {}
   /** Called before entities: scene logic (score, spawning...). */
   update(_dt: number): void {}
+  /** Optional full-canvas presentation in CSS pixels. Return true to skip world drawing.
+   * Input and simulation always use world coordinates. */
+  drawViewport?(ctx: CanvasRenderingContext2D, width: number, height: number): boolean;
   /** UI drawn after entities (score text etc.). */
   drawUI(_ctx: CanvasRenderingContext2D): void {}
 

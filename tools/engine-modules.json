@@ -121,7 +121,7 @@
       "files": [
         {
           "path": "src/engine/Scene.ts",
-          "sha256": "23ca9148d0d42bd27607cd8dcbc5e3561330256e304f4b132ad7860a6a5d427d"
+          "sha256": "b438a1803e3ac0d2185d2252b80412f71c5715cd52f1aed6c79ceebd202cb546"
         },
         {
           "path": "src/engine/Entity.ts",
@@ -155,7 +155,7 @@
       "files": [
         {
           "path": "src/engine/Game.ts",
-          "sha256": "464a76d7a8e5972aa9ce16fd9e6af679e14fe538ca189d468921bf8bc68bc5b9"
+          "sha256": "d649ff8c8ce7e867b05e09028f8fb6ac330df061659b1e21d45e5935b2468d61"
         }
       ]
     },

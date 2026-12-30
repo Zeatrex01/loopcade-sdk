@@ -2,6 +2,7 @@ import { Scene, sdk } from '../../engine';
 import { sprite } from '../art';
 import { CONFIG } from '../config';
 import { PlayScene } from './PlayScene';
+import { wideScreen } from '../wide';
 import { t, fitText } from '../i18n';
 
 /* The game starts itself: one tap on this title screen starts a run with the default choice (Q13).
@@ -26,6 +27,9 @@ export class MenuScene extends Scene {
   update(): void {
     if (startRequested) { startRequested = false; this.game.go(new PlayScene()); return; }
     if (this.game.input.pressed('tap') || this.game.input.pressed('left') || this.game.input.pressed('right')) this.game.go(new PlayScene());
+  }
+  drawViewport(ctx: CanvasRenderingContext2D, w: number, h: number): boolean {
+    return wideScreen(ctx, w, h, this.best, !siteGate());
   }
   drawUI(ctx: CanvasRenderingContext2D): void {
     const { width: w, height: h } = this.game;

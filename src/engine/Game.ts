@@ -90,6 +90,7 @@ export class Game {
   readonly run: RunRecorder;
   private last = 0;
   private raf = 0;
+  private viewWidth = 0; private viewHeight = 0;
   private scale = 1; private offX = 0; private offY = 0;
 
   constructor(private opts: GameOptions) {
@@ -172,7 +173,9 @@ export class Game {
 
   private resize(): void {
     const dpr = this.dpr();
-    const w = this.canvas.clientWidth * dpr, h = this.canvas.clientHeight * dpr;
+    this.viewWidth = this.canvas.clientWidth;
+    this.viewHeight = this.canvas.clientHeight;
+    const w = this.viewWidth * dpr, h = this.viewHeight * dpr;
     this.canvas.width = w; this.canvas.height = h;
     // Fit the game world to the screen; the edges fill with the background colour (letterbox)
     this.scale = Math.min(w / this.width, h / this.height);
@@ -215,6 +218,13 @@ export class Game {
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
     if (!this.scene) return;
+    if (this.scene.drawViewport && this.viewWidth && this.viewHeight) {
+      ctx.save();
+      ctx.scale(this.canvas.width / this.viewWidth, this.canvas.height / this.viewHeight);
+      const handled = this.scene.drawViewport(ctx, this.viewWidth, this.viewHeight);
+      ctx.restore();
+      if (handled) return;
+    }
     ctx.setTransform(this.scale, 0, 0, this.scale, this.offX, this.offY);
     ctx.save();
     ctx.beginPath(); ctx.rect(0, 0, this.width, this.height); ctx.clip();

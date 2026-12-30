@@ -1,6 +1,7 @@
 import { Scene } from '../../engine';
 import { CONFIG } from '../config';
 import { PlayScene } from './PlayScene';
+import { wideScreen } from '../wide';
 import { t, fitText } from '../i18n';
 
 export class OverScene extends Scene {
@@ -11,6 +12,9 @@ export class OverScene extends Scene {
   update(dt: number): void {
     this.wait -= dt;
     if (this.wait <= 0 && this.game.input.pressed('tap')) this.game.go(new PlayScene());
+  }
+  drawViewport(ctx: CanvasRenderingContext2D, w: number, h: number): boolean {
+    return wideScreen(ctx, w, h, this.best, true, this.score, this.wait > 0);
   }
   drawUI(ctx: CanvasRenderingContext2D): void {
     const { width: w, height: h } = this.game;

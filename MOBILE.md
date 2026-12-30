@@ -75,3 +75,9 @@ function tick(now) {
 ## 2D reference template
 
 `src/main.ts` passes a controller through the optional `GameOptions.graphics` field. The engine always advances input and fixed simulation steps, then checks whether to draw. It counts only rendered active frames. Without this option the original engine policy stays in place. The sample caps Battery saver drawing at 30 FPS and scales its low-tier pixel ratio by 0.85. Standard aims for at least 30 FPS and may draw up to 60 on capable hardware. Actual results depend on the device and scene. The casual menu probe checks the visible IDs and writes `checks.twoModes` alongside the measured pixel counts. Provide that observation with a custom casual report too.
+
+### Short landscape displays in the 2D sample
+
+`MenuScene` and `OverScene` share the cat and fish atlas in `src/game/wide.ts`. They use two columns on landscape displays at least 420 CSS pixels wide and up to 540 pixels high. No rotation lock is needed. The optional `Scene.drawViewport(ctx, width, height)` draws in CSS pixels before the world clip. Return true only for a complete replacement view. Return false to keep world rendering. Scene input remains in world coordinates, so the sample still starts on a single tap anywhere outside Settings. The running game's lanes, hitboxes and recording remain unchanged.
+
+After building, run `node tools/casual-wide.mjs dist` or `node tools/casual-wide.mjs dist-offline`. It checks the actual English and Turkish canvas text at 568 × 320, turns the viewport, and exercises the restart delay, retry and a host with its own start gate. The browser test does not establish physical device performance.
