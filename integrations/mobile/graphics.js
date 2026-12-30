@@ -9,3 +9,15 @@ export const mobileGraphics = Object.freeze({
  },
  choose(id,values){return values[this.normalize(id)]}
 })
+
+// Two player choices. The renderer remains free to use the legacy internal tiers.
+export const casualGraphics = Object.freeze({
+ ids:Object.freeze(['auto','eco']),
+ normalize(id){return id==='eco'?'eco':'auto'},
+ next(id){return this.normalize(id)==='eco'?'auto':'eco'},
+ label(id,lang='en'){
+  const tr=/^tr(?:-|$)/i.test(lang)
+  return this.normalize(id)==='eco'?(tr?'Pil tasarrufu':'Battery saver'):(tr?'Standart':'Standard')
+ },
+ choose(id,values){return values[this.normalize(id)]}
+})

@@ -43,7 +43,8 @@ menu.finish({title: 'So close!', score: 35, best: 84, art: awardNode})   // once
 ```
 
 - `root` is an empty element with class `lc-menu` above the canvas. Update your own `scoreNode` and `livesNode` during play.
-- Language choice: set `adapter.languages = [{id:'tr',label:'Türkçe'},{id:'en',label:'English'}]` and make `labels` a function of the language. `apply` receives `language`; redraw the game's own text there. Without a saved choice start with `Loopcade.host.locale`.
+- Start with the English labels. For a bilingual game set `adapter.languages = [{id:'en',label:'English'},{id:'tr',label:'Türkçe'}]`. Render the game's own text in `apply` using `language`. Set `lang` on `mountIntro` for explicit Turkish. Call `menu.setLanguage(id)` when a late explicit welcome arrives. It preserves the current route and calls no save. See `src/game/settings.ts` and QUALITY.md for precedence.
+- Keep the same settings in the home and pause menus. The two graphics choices are Standard (`auto`) and Battery saver (`eco`), localized as Standart and Pil tasarrufu. Store the choice per game. Keep renderer details out of the menu.
 - `mountMenu` also accepts `finish`, `languages` and a `labels` function without a layout.
 - `profile` is reserved for the player's Loopcade profile. Leave it out for now. Never build a sign-in form in a game.
 - Keep loading honest. Skip the opening on a tap, and shorten it to a soft fade when `calm` is true.

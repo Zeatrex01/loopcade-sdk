@@ -20,23 +20,31 @@ const args = process.argv.slice(2);
 const dir = args.find(a => !a.startsWith('--')) || 'dist';
 const asJson = args.includes('--json');
 const quality = !args.includes('--no-quality');
+const sustained = args.includes('--sustained');
 const seconds = Math.min(60, Math.max(3, Number((args.find(a => a.startsWith('--seconds=')) || '').split('=')[1]) || 8));
 
 const report = { format: 'loopcade-check/1', ok: false, kit: KIT_VERSION, game: null, checks: [], messages: {}, warnings: [], errors: [], console: [], external: [], timing: {} };
 const check = (id, ok, level, message, fix = '') => { report.checks.push({ id, ok, level, message, ...(ok ? {} : { fix }) }); };
 
 function finish(code) {
-  report.ok = report.checks.every(c => c.ok || c.level !== 'error');
+  report.qualityRequested = quality;
+  report.sustainedRequested = sustained;
+  const failed = report.checks.some(c => !c.ok && c.level === 'error');
+  report.ok = !report.incomplete && !failed;
   if (asJson) console.log(JSON.stringify(report, null, 1));
   else {
     const g = report.game;
     console.log(g ? `${g.title || g.id} ${g.version || ''} · SDK ${g.sdk || '?'}` : 'Oyun');
     for (const c of report.checks) console.log(`${c.ok ? '✓' : c.level === 'error' ? '✗' : '!'} ${c.id} ${c.message}${c.ok || !c.fix ? '' : '\n    Fix: ' + c.fix}`);
-    console.log(report.ok ? '\nCheck passed.' : '\nCheck failed.');
+    console.log(report.ok ? quality ? '\nCheck passed.' : '\nProtocol checked. Quality skipped.' : failed ? '\nCheck failed.' : '\nCheck incomplete.');
   }
-  process.exit(code ?? (report.ok ? 0 : 1));
+  process.exit(code ?? (failed ? 1 : report.incomplete ? 2 : 0));
 }
 
+if (sustained && !quality) {
+  check('C00', false, 'error', 'The sustained test requires quality checks.');
+  finish(2);
+}
 // 1) Build rules
 const files = new Map();
 function walk(d) { for (const n of readdirSync(d)) { const f = join(d, n); if (statSync(f).isDirectory()) walk(f); else files.set(relative(dir, f).split(sep).join('/'), readFileSync(f)); } }
@@ -78,14 +86,14 @@ const HOST_HTML = `<!doctype html><meta charset="utf-8"><meta name="viewport" co
 <iframe id="f" src="${GAME}/index.html" sandbox="allow-scripts allow-pointer-lock allow-forms" allow="autoplay; fullscreen; gamepad"
  style="border:0;display:block;width:${Math.round(w * scale)}px;height:${Math.round(h * scale)}px"></iframe>
 <script>
-const f = document.getElementById('f'); const qs = new URLSearchParams(location.search), LOCALE = qs.get('locale') || 'tr', GATE = qs.get('gate') === '1';
+const f = document.getElementById('f'); const qs = new URLSearchParams(location.search), LOCALE = qs.get('locale') || 'en', GATE = qs.get('gate') === '1';
 if (qs.get('full')) { f.style.width = '100vw'; f.style.height = '100vh'; } window.log = []; let origin = null, pingAt = 0;
 const selfStart = d => Array.isArray(d.features) && d.features.includes('self_start');
 const send = (type, data) => f.contentWindow.postMessage({ source: 'loopcade-host', type, data }, origin || '*');
 addEventListener('message', e => {
   const m = e.data; if (e.source !== f.contentWindow || !m || m.source !== 'loopcade-sdk') return;
   window.log.push({ t: performance.now(), type: m.type, data: m.data, v: m.v, origin: e.origin });
-  if (m.type === 'ready' && m.data && m.data.protocol >= 2 && !origin) { origin = e.origin === 'null' ? '*' : e.origin; send('welcome', { muted: true, locale: LOCALE, features: ['ping', 'request'], ...(GATE && !selfStart(m.data) ? { gate: true, paused: true } : {}) }); }
+  if (m.type === 'ready' && m.data && m.data.protocol >= 2 && !origin) { origin = e.origin === 'null' ? '*' : e.origin; if (!qs.has('hold')) send('welcome', { muted: true, locale: LOCALE, localeExplicit: !!qs.get('locale'), features: ['ping', 'request'], ...(GATE && !selfStart(m.data) ? { gate: true, paused: true } : {}) }); }
   if (m.type === 'request') send('response', { id: m.data.id, ok: false, error: { code: 'E_UNSUPPORTED', message: 'check:site' } });
   if (m.type === 'pong') window.pongMs = performance.now() - pingAt;
 });
@@ -188,7 +196,7 @@ try {
   await page.close();
   if (quality) {
     const tq = Date.now();
-    await runQuality({ browser, hostUrl: loc => `http://localhost:${hostPort}/?full=1&locale=${loc}`, manifest: build.manifest, buildWarnings: build.warnings, check, report, game: GAME });
+    await runQuality({ browser, sustained, hostUrl: loc => `http://localhost:${hostPort}/?full=1&locale=${loc}`, manifest: build.manifest, buildWarnings: build.warnings, check, report, game: GAME });
     report.timing.quality_ms = Date.now() - tq;
   }
   report.timing.total_ms = Date.now() - t0;

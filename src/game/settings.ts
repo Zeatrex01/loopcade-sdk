@@ -2,7 +2,7 @@ import {Game,sdk} from '../engine'
 import {mountMenu} from '../../integrations/mobile/menu.js'
 import '../../integrations/mobile/menu.css'
 import './settings.css'
-import {isEN} from './i18n'
+import {initialLanguage,language,setLanguage} from './i18n'
 import {MenuScene} from './scenes/MenuScene'
 import {PlayScene} from './scenes/PlayScene'
 
@@ -11,15 +11,22 @@ export function settings(game:Game){
  root.className='lc-menu runner'
  document.body.append(root)
  const key='display-v1'
- const en=isEN()
+ const saved=sdk().load<{graphics:string;audio:boolean;language?:string}>(key,{graphics:'auto',audio:true})
+ let chosen=language(saved?.language),manual=false
  const menu=mountMenu(root,{
-   title:game.manifest.title,lang:en?'en':'tr',
-   labels:en?{play:'Play',back:'Back',pause:'Pause',paused:'Paused',settings:'Settings',graphics:'Graphics',
-     audio:'Audio',continue:'Resume',menu:'Home',leave:'Leave this round?',yes:'Leave',no:'Stay',
-     reset:'Reset',unsaved:'Settings apply to this session only.'}:{},
-   read:()=>sdk().load(key,{graphics:'auto',audio:true}),
-   save:p=>sdk().save(key,p),
-   apply:p=>game.preferences(p.graphics,p.audio),
+   title:game.manifest.title,lang:initialLanguage(chosen),
+   languages:[{id:'en',label:'English'},{id:'tr',label:'Türkçe'}],
+   read:()=>({...saved,language:initialLanguage(chosen)}),
+   save:(p,changed)=>{
+     if(changed==='language'){chosen=language(p.language);manual=true}
+     // A sound or graphics change must not turn an inferred language into a saved choice.
+     return sdk().save(key,{graphics:p.graphics,audio:p.audio,...(chosen?{language:chosen}:{})})
+   },
+   apply:p=>{
+     setLanguage(p.language)
+     game.canvas.setAttribute('aria-label',p.language==='tr'?'Pati Kaç. Oynamak için dokun veya boşluk tuşuna bas.':'Pati Kaç. Tap or press Space to play.')
+     game.preferences(p.graphics,p.audio)
+   },
    releaseInput:()=>game.input.clear(),
    pause:()=>game.holdMenu(true),
    resume:()=>game.holdMenu(false),
@@ -30,9 +37,11 @@ export function settings(game:Game){
      game.holdMenu(false)
    }
  })
+ sdk().on('welcome',()=>{if(!manual)menu.setLanguage(initialLanguage(chosen))})
  game.onScene=scene=>{
-   if(scene instanceof PlayScene)menu.syncPlaying()
-   root.hidden=game.run.replaying
+   root.hidden=game.run.replaying||!(scene instanceof PlayScene||scene instanceof MenuScene)
+   if(root.hidden)menu.syncInactive()
+   else if(scene instanceof PlayScene)menu.syncPlaying()
  }
  game.onInterrupt=()=>menu.pause()
 }

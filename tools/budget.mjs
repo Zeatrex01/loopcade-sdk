@@ -98,12 +98,16 @@ function budget(dir, limits, { ALLOWED, checkManifest, detectBundled, importMapT
   if (!offline) for (const name of bundled)
     advice.add([...shared.values()].some(lib=>lib.name===name) ? 'Both shared and bundled ' + name + ' detected. Check for duplicate imports.' :
       'Bundled ' + name + ' detected. Check version compatibility before choosing the shelf.');
+  // Decimal, unpacked project target. Keep the independent Fast Open and upload policies intact.
+  const targetBytes = 5_000_000;
+  const mobile_target = { bytes:targetBytes, scope:'unpacked', excess_bytes:Math.max(0,bytes-targetBytes),
+    status:errors.size?'incomplete':bytes>targetBytes?'review':'within-target' };
   const largest = Array.from(files, ([path, bytes]) => ({ path, bytes }))
     .sort((a, b) => b.bytes - a.bytes || a.path.localeCompare(b.path, 'en'))
     .slice(0, 3).map(file => ({ ...file, advice: fileAdvice(file.path) }));
   return {
     format: 'loopcade-budget/1', ok: errors.size === 0, directory: dir,
-    bytes, max_bytes: limits.max_bytes, remaining_bytes: limits.max_bytes - bytes,
+    bytes, mobile_target, max_bytes: limits.max_bytes, remaining_bytes: limits.max_bytes - bytes,
     files: files.size, max_files: maxFiles, fast_open_bytes: limits.fast_open_bytes,
     fast_open: bytes <= limits.fast_open_bytes && errors.size === 0,
     bytes_to_fast_open: Math.max(0, bytes - limits.fast_open_bytes),
@@ -118,6 +122,8 @@ function display(result) {
     if (result.directory) {
       console.log(result.directory + ' unpacked · ' + mb(result.bytes) + ' / ' + mb(result.max_bytes)
         + ' · ' + byteCount(result.remaining_bytes) + ' remaining · ' + result.files + ' / ' + result.max_files + ' files');
+      console.log('Mobile goal · 5 MB unpacked · ' + result.mobile_target.status +
+        (result.mobile_target.excess_bytes ? ' · review ' + byteCount(result.mobile_target.excess_bytes) + ' over target' : ''));
       console.log('Fast Open target · ' + mb(result.fast_open_bytes) + (result.bytes_to_fast_open
         ? ' · save ' + byteCount(result.bytes_to_fast_open) + ' to reach it' : ' · within size target'));
       if (result.shared.length) console.log('Shared libraries (outside ZIP, cold cache estimate): ' + result.shared.join(', ') + ' · ' + mb(result.shared_bytes));

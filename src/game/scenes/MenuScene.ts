@@ -1,4 +1,5 @@
 import { Scene, sdk } from '../../engine';
+import { sprite } from '../art';
 import { CONFIG } from '../config';
 import { PlayScene } from './PlayScene';
 import { t, fitText } from '../i18n';
@@ -13,7 +14,6 @@ const siteGate = () => { const h = sdk().host; return h?.gate ?? !!h?.get?.('gat
 export class MenuScene extends Scene {
   background = CONFIG.colors.bg;
   private best = 0;
-  private t = 0;
   enter(): void {
     this.best = sdk().load('rekor', 0);
     if (!hooked) {
@@ -23,22 +23,38 @@ export class MenuScene extends Scene {
       else sdk().on?.('host', m => { if (m.type === 'start') go(); });
     }
   }
-  update(dt: number): void {
-    this.t += dt;
+  update(): void {
     if (startRequested) { startRequested = false; this.game.go(new PlayScene()); return; }
     if (this.game.input.pressed('tap') || this.game.input.pressed('left') || this.game.input.pressed('right')) this.game.go(new PlayScene());
   }
   drawUI(ctx: CanvasRenderingContext2D): void {
     const { width: w, height: h } = this.game;
-    ctx.fillStyle = CONFIG.colors.text; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const maxW = w - 48;
-    fitText(ctx, 'Pati Kaç', w / 2, h * 0.36, maxW, 800, 72);
-    if (!siteGate()) {   // the site shows its own start prompt
-      ctx.globalAlpha = 0.6 + Math.sin(this.t * 4) * 0.4;
-      fitText(ctx, t('Başlamak için dokun', 'Tap to start'), w / 2, h * 0.52, maxW, 500, 26); ctx.globalAlpha = 1;
+    const x = w / 2, maxW = w - 48;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    // Reuse the game's atlas. The first tap anywhere still starts the run.
+    ctx.fillStyle = '#242d45';
+    ctx.beginPath(); ctx.arc(x, h * 0.26, 99, 0, Math.PI * 2); ctx.fill();
+    sprite(ctx, 'cat', x - 54, h * 0.26 - 63, 108, 126);
+    sprite(ctx, 'fish', x + 60, h * 0.26 - 91, 56, 30);
+    ctx.fillStyle = CONFIG.colors.text;
+    fitText(ctx, 'Pati Kaç', x, h * 0.43, maxW, 850, 76);
+    if (!siteGate()) {
+      const y = h * 0.57;
+      ctx.fillStyle = CONFIG.colors.cat;
+      ctx.beginPath();
+      ctx.arc(x - 128, y, 43, Math.PI / 2, 1.5 * Math.PI);
+      ctx.arc(x + 128, y, 43, -Math.PI / 2, Math.PI / 2);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = CONFIG.colors.bg;
+      fitText(ctx, t('Başlamak için dokun', 'Tap to start'), x, y, 316, 750, 32);
     }
-    ctx.fillStyle = '#9aa0b4';
-    fitText(ctx, t('Sola/sağa dokun ya da ← → ile şerit değiştir', 'Tap left/right or use ← → to switch lanes'), w / 2, h * 0.6, maxW, 500, 22);
-    if (this.best) fitText(ctx, `${t('Rekor', 'Best')}: ${this.best}`, w / 2, h * 0.68, maxW, 500, 22);
+    ctx.fillStyle = '#bac5df';
+    fitText(ctx, t('Şerit değiştir. Balıkları topla.', 'Switch lanes. Catch the fish.'), x, h * 0.68, maxW, 600, 27);
+    fitText(ctx, t('Sağa veya sola dokun ya da ← → kullan', 'Tap left or right, or use ← →'), x, h * 0.73, maxW, 500, 23);
+    if (this.best) {
+      ctx.fillStyle = CONFIG.colors.cat;
+      fitText(ctx, `${t('Rekor', 'Best')}: ${this.best}`, x, h * 0.81, maxW, 700, 26);
+    }
   }
 }

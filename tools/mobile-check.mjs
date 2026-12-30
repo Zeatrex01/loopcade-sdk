@@ -11,9 +11,11 @@ if(args.includes('--if-mobile')&&!requirements().mobile)process.exit(0)
 const errors=[]
 const check=(ok,msg)=>{if(!ok)errors.push(msg)}
 const valid=v=>typeof v==='string'&&v.trim().length>3
-const choices=['auto','eco','balanced','high']
 const read=p=>JSON.parse(readFileSync(p,'utf8'))
 const c=exists?read(file):{}
+const casual=c.modeSet==='casual-v1'
+const choices=casual?['auto','eco']:['auto','eco','balanced','high']
+check(c.modeSet===undefined||casual,'unknown modeSet')
 const out=opt('--dist',c.output||'dist')
 function digest(){
  const hash=createHash('sha256')
@@ -57,7 +59,9 @@ if(!args.includes('--source-only')){
   }
   const values=choices.map(k=>r.samples?.[k])
   check(['pixels','triangles','drawCalls','particles','textureBytes','updatesPerSecond','frameCap'].includes(r.metric),'measured graphics metric')
-  check(values.every(n=>Number.isFinite(n)&&n>=0)&&values[1]<values[2]&&values[2]<=values[3],'measure eco < balanced <= high in a workload that exercises the setting')
+  const cost=casual?values[1]<values[0]:values[1]<values[2]&&values[2]<=values[3]
+  check(values.every(n=>Number.isFinite(n)&&n>=0)&&cost,casual?'measure Battery saver below Standard on a capable device':'measure eco < balanced <= high in a workload that exercises the setting')
+  if(casual)check(r.checks?.twoModes===true,'verify both visible choices')
   check(choices.includes(r.restored)&&r.restored!=='auto'&&r.selected===r.restored,'manual preference after reload')
   check(valid(r.autoEvidence),'automatic adaptation or device selection evidence')
  }

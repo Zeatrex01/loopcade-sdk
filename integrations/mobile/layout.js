@@ -65,7 +65,8 @@ export function withLayout(game,options){
 // Remove it with done() just before mountMenu(root, ...).
 export function mountIntro(root,options){
  const {box,doc}=setup(root,options), {labels={}}=options
- const words={loading:'Yükleniyor',skip:'Atla',...labels}
+ root.lang=options.lang||'en'
+ const words=/^tr(?:-|$)/i.test(root.lang)?{loading:'Yükleniyor',skip:'Atla',...labels}:{loading:'Loading',skip:'Skip',...labels}
  const heading=doc.createElement('h2');heading.setAttribute('aria-label',options.name||doc.title);heading.append(options.title)
  const hero=box('hero',options.hero), foot=box('foot'), screen=box('screen',box('bar'),heading,hero,foot)
  root.replaceChildren(screen);root.dataset.route='opening'

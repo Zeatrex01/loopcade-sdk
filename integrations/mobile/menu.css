@@ -1,10 +1,32 @@
-.lc-menu{position:fixed;inset:0;z-index:50;display:flex;align-items:center;flex-direction:column;gap:.75rem;overflow:auto;overscroll-behavior:contain;color:var(--menu-ink,#fcfaf1);background:var(--menu-bg,#152332ee);padding:max(1rem,env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right)) max(1rem,env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left));font:var(--menu-font,600 1rem/1.25 system-ui)}
-.lc-menu h2{margin:auto 0 .65rem;text-align:center;font-size:1.75em}
+/* Neutral shell. Override the menu variables to keep each game's own palette and type. */
+.lc-menu{position:fixed;inset:0;z-index:50;display:flex;align-items:center;flex-direction:column;gap:.75rem;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;color:var(--menu-ink,#fcfaf1);background:var(--menu-bg,#152332f7);padding:max(1rem,env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right)) max(1rem,env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left));font:var(--menu-font,600 1rem/1.25 system-ui)}
+.lc-menu[hidden]{display:none}
+.lc-menu>*{flex-shrink:0;max-width:100%}
+.lc-menu h2{margin:auto 0 .65rem;text-align:center;font-size:clamp(1.6rem,5vh,2.25rem);letter-spacing:-.025em;overflow-wrap:anywhere}
 .lc-menu :is(button,label,select){box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:.5em;flex-wrap:wrap;font:inherit;min-height:48px}
 .lc-menu :is(button,label){width:min(100%,22rem)}
-.lc-menu button,.lc-menu select{justify-content:center;border:1px solid currentColor;border-radius:.9em;padding:.5rem .85rem;background:var(--menu-button,#263f52);color:inherit;touch-action:manipulation}
-.lc-menu button:first-of-type:not([data-action=reset]){background:var(--menu-primary,#f7c15c);color:var(--menu-on-primary,#152332)}
+.lc-menu label{padding:.375rem .5rem .375rem 1rem;background:var(--menu-button,#263f52);border-radius:var(--menu-radius,.9rem)}
+.lc-menu button,.lc-menu select{justify-content:center;border:1px solid transparent;border-radius:var(--menu-radius,.9rem);padding:.5rem .85rem;background:var(--menu-button,#263f52);color:inherit;touch-action:manipulation;cursor:pointer}
+.lc-menu select{max-width:100%;width:10.5rem;padding:.25rem .45rem;background:var(--menu-field,#101b2b);border-color:#ffffff35;border-radius:.625rem;color-scheme:dark}
+.lc-menu button:is([data-action=play],[data-action=continue],[data-action=again],[data-action=no],[data-action=back]){background:var(--menu-primary,#f7c15c);color:var(--menu-on-primary,#152332)}
+.lc-menu [data-action=reset]{background:none;border-color:#ffffff40}
+.lc-menu [role=status]{margin:0;max-width:22rem;text-align:center}
 .lc-menu button:last-child{margin-bottom:auto}
-.lc-menu input{height:1.55em;width:1.55em;accent-color:var(--menu-primary,#f7c15c)}
+.lc-menu input[type=checkbox]{appearance:none;position:relative;flex:none;margin:.5rem .375rem;height:1.875rem;width:3.375rem;border-radius:99px;background:var(--menu-off,#707d90);cursor:pointer}
+.lc-menu input[type=checkbox]::after{content:"";position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:var(--menu-knob,#fff)}
+.lc-menu input:checked{background:var(--menu-primary,#f7c15c)}
+.lc-menu input:checked::after{left:28px;background:var(--menu-on-primary,#152332)}
+.lc-menu :is(button,select,input):focus-visible{outline:3px solid var(--menu-focus,#fcfaf1);outline-offset:3px}
 .lc-menu[data-route=play]{background:none;pointer-events:none;align-items:end}
 .lc-menu[data-route=play] button{width:auto;pointer-events:auto}
+@media (max-width:340px){.lc-menu label{padding-left:.625rem}.lc-menu select{width:9.75rem}}
+@media (max-height:480px){
+ .lc-menu{gap:.5rem;padding-block:max(.5rem,env(safe-area-inset-top)) max(.5rem,env(safe-area-inset-bottom))}
+ .lc-menu h2{margin-bottom:0}
+ .lc-menu[data-route=settings]{display:grid;grid-template-columns:repeat(2,minmax(0,20rem));justify-content:center;align-content:safe center;align-items:center}
+ .lc-menu[data-route=settings] :is(h2,[role=status],label:last-of-type){grid-column:1/-1;justify-self:center}
+ .lc-menu label{padding:.25rem .5rem}
+ .lc-menu select{width:9.75rem}
+}
+@media (max-height:480px) and (max-width:540px){.lc-menu[data-route=settings]{display:flex}}
+@media (forced-colors:active){.lc-menu input[type=checkbox]{appearance:auto}}

@@ -37,7 +37,7 @@ export function check(s,p,full){
 const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.wasm':'application/wasm',
   '.css':'text/css','.json':'application/json','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml',
   '.mp3':'audio/mpeg','.ogg':'audio/ogg','.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
-function serve(root){
+export function serve(root){
   const server=createServer((req,res)=>{
     try{
       const url=new URL(req.url,'http://127.0.0.1');
@@ -210,7 +210,7 @@ async function run(){
     check(state,p,o.full);
     if(sample?.frames>=60&&!o.software){
       report.performance=sample;
-      const frame={format:'loopcade-frames/1',id:p.id,version:p.version,directory:o.dir,
+      const frame={format:'loopcade-frames/1',id:p.id,version:p.version,directory:o.dir,environment:report.environment,
         scenario:(o.android?'android':'desktop')+'-'+screen.join('x')+'-'+report.test,sample};
       writeFileSync(dir+'/frames.json',JSON.stringify(frame));
     }

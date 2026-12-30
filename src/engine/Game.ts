@@ -1,4 +1,5 @@
 import '../metrics.js';
+import type { AdaptiveGraphics } from '../../integrations/mobile/adaptive.js';
 import { Input, type Bindings } from './Input';
 import { Assets } from './Assets';
 import { Audio } from './Audio';
@@ -9,6 +10,8 @@ import { sdk, type LoopcadeManifest, type LoopcadeReplay } from './types';
 
 export interface GameOptions {
   canvas: HTMLCanvasElement;
+  /** New templates opt in. Omit to retain the original rendering policy. */
+  graphics?: AdaptiveGraphics;
   /** Action map, e.g. { jump: ['Space', 'pointer'] } */
   input: Bindings;
   /** Fixed steps per second (default 60). In games that record runs, changing it breaks old recordings. */
@@ -69,6 +72,7 @@ export class Game {
   preferences(profile:string,audio:boolean):void{
     if(this.profile!==profile)this.renderWindow=this.renderCount=0;
     this.profile=profile;
+    this.opts.graphics?.setMode(profile);
     this.sound=audio;
     this.audio.muted=this.hostMute||!audio;
     this.resize();
@@ -102,6 +106,7 @@ export class Game {
   async start(first: Scene): Promise<void> {
     sdk().loadingStart?.();
     this.manifest = await sdk().init({ canvas: this.canvas });
+    this.opts.graphics?.setPerf(this.lowPerf()?'low':'normal');
     this.width = this.manifest.resolution.width;
     this.height = this.manifest.resolution.height;
     this.input = new Input(this.canvas, this.opts.input, (cx, cy) => ({ x: (cx * this.dpr() - this.offX) / this.scale, y: (cy * this.dpr() - this.offY) / this.scale }));
@@ -109,7 +114,8 @@ export class Game {
     sdk().on('pause', () => {this.hostHold=true;this.onInterrupt?.();this.setPaused(true)});
     sdk().on('resume', () => {this.hostHold=false;this.setPaused(this.menuHold)});
     sdk().on('mute', m => { this.hostMute=!!m; this.audio.muted=this.hostMute||!this.sound; });
-    sdk().on('welcome', host => {this.hostMute=!!host.muted;this.audio.muted=this.hostMute||!this.sound;this.resize()});   // the device hint (perf) arrives with the welcome
+    sdk().on('welcome', host => {this.hostMute=!!host.muted;this.audio.muted=this.hostMute||!this.sound;
+      this.opts.graphics?.setPerf(this.lowPerf()?'low':'normal');this.resize()});   // the device hint (perf) arrives with the welcome
     this.hostMute=!!sdk().host?.muted;
     const replay = this.opts.onReplay;
     if (replay) onReplay(r => {
@@ -131,6 +137,7 @@ export class Game {
     if (this._paused === p) return;
     this.renderWindow=this.renderCount=0;
     this._paused = p;
+    this.opts.graphics?.pause();
     window.LoopcadeMetrics.pause(p);
     this.audio._setPaused(p);
     if (p) { cancelAnimationFrame(this.raf); this.raf = 0; this.draw(); return; }
@@ -140,6 +147,7 @@ export class Game {
 
   /** Change scene. */
   go(scene: Scene): void {
+    this.opts.graphics?.pause();
     this.scene?.exit();
     scene.game = this;
     this.scene = scene;
@@ -148,6 +156,12 @@ export class Game {
   }
 
   private dpr():number {
+    const graphics=this.opts.graphics;
+    if(graphics){
+      const ratio=graphics.pixelRatio(this.canvas.clientWidth,this.canvas.clientHeight,devicePixelRatio);
+      // Battery saver still reduces work on a device already at the lowest automatic tier.
+      return graphics.mode==='eco'?ratio*0.85:ratio;
+    }
     const native=Math.min(devicePixelRatio||1,1.5,Math.sqrt(720000/(this.canvas.clientWidth*this.canvas.clientHeight||1)));
     const mode=this.profile==='auto'?((this.lowPerf()||this.autoLow)?'eco':'balanced'):this.profile;
     if(mode==='eco')return native*0.7;
@@ -170,10 +184,11 @@ export class Game {
   private frame(now: number): void {
     if (this.paused) { this.raf = 0; return; }
     this.raf = requestAnimationFrame(t => this.frame(t));
-    window.LoopcadeMetrics.frame(now);
+    const graphics = this.opts.graphics;
+    if (!graphics) window.LoopcadeMetrics.frame(now);
     const dt = (now - this.last) / 1000;
     this.last = now;
-    this.adaptResolution(dt);
+    if (!graphics) this.adaptResolution(dt);
     if (!this.paused && this.scene) {
       this.loop.advance(dt, step => {
         this.run._begin();
@@ -182,6 +197,14 @@ export class Game {
         this.time += step;
         this.input._endFrame();
       });
+    }
+    if (graphics) {
+      // Only drawing is paced. Every input and fixed simulation step runs above.
+      if (!graphics.shouldRender(now, !this.paused && !document.hidden)) return;
+      const before = graphics.profile;
+      graphics.frame(now, this.run.active && !this.run.replaying);
+      if (before !== graphics.profile) this.resize();
+      window.LoopcadeMetrics.frame(now);
     }
     this.draw();
   }

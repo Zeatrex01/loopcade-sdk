@@ -12,7 +12,8 @@ import { readFileSync } from 'node:fs';
 
 /** Added to the game's index.html. window.__loopcadeQ = { texts: {text: count}, over: {text: overflow px} } */
 export const QUALITY_SHIM = '<script>(function(){var R=window.__loopcadeQ={texts:{},over:{},win:{},font:null,fr:[],first:0,to:performance.timeOrigin};'
-  + 'function drew(){if(!R.first)R.first=performance.now();}var lt=0;function tick(t){if(lt&&R.fr.length<20000)R.fr.push(Math.round((t-lt)*10)/10);lt=t;requestAnimationFrame(tick);}requestAnimationFrame(tick);'
+  + 'var drawn=false;function drew(ctx){var c=ctx.canvas;if(!c||!c.isConnected)return;if(!R.first)R.first=performance.now();drawn=true;}function tick(t){if(drawn&&!document.hidden&&R.fr.length<20000)R.fr.push(t);drawn=false;requestAnimationFrame(tick);}requestAnimationFrame(tick);'
+  + 'document.addEventListener("visibilitychange",function(){drawn=false;if(R.fr.length<20000)R.fr.push(null);});'
   + 'var L=/\\p{L}/u;'
   + 'function key(t){return String(t).replace(/\\s+/g," ").trim().replace(/\\d+/g,"#");}'
   + 'function small(k,px){px=Math.round(px*10)/10;if(px>0&&(!R.font||px<R.font.px))R.font={px:px,text:k.slice(0,40)};}'
@@ -22,10 +23,10 @@ export const QUALITY_SHIM = '<script>(function(){var R=window.__loopcadeQ={texts
   + 'var T=ctx.getTransform(),p=T.a*l+T.c*y+T.e,q=T.a*(l+m)+T.c*y+T.e;if(p>q){var s=p;p=q;q=s;}var b=c.getBoundingClientRect();if(!c.width||!b.width)return;var f=b.width/c.width;over(k,b.left+p*f,b.left+q*f);'
   + 'var fm=/(\\d+(?:\\.\\d+)?)px/.exec(ctx.font);if(fm)small(k,+fm[1]*Math.sqrt(T.a*T.a+T.b*T.b)*f);}catch(e){}}'
   + 'var P=window.CanvasRenderingContext2D&&CanvasRenderingContext2D.prototype;if(P){var F=P.fillText,S=P.strokeText;'
-  + 'P.fillText=function(t,x,y,mw){drew();rec(this,t,x,y,mw);return F.apply(this,arguments);};P.strokeText=function(t,x,y,mw){drew();rec(this,t,x,y,mw);return S.apply(this,arguments);};'
-  + '["fillRect","drawImage","fill","putImageData"].forEach(function(n){var o=P[n];if(o)P[n]=function(){drew();return o.apply(this,arguments);};});}'
-  + '[window.WebGLRenderingContext,window.WebGL2RenderingContext].forEach(function(G){if(!G)return;var g=G.prototype;["drawArrays","drawElements"].forEach(function(n){var o=g[n];if(o)g[n]=function(){drew();return o.apply(this,arguments);};});});'
-  + 'window.__loopcadeDom=function(){if(!document.body)return;var w=document.createTreeWalker(document.body,4);for(var n;(n=w.nextNode());){if(!L.test(n.textContent))continue;var e=n.parentElement;if(!e)continue;var cs=getComputedStyle(e);'
+  + 'P.fillText=function(t,x,y,mw){drew(this);rec(this,t,x,y,mw);return F.apply(this,arguments);};P.strokeText=function(t,x,y,mw){drew(this);rec(this,t,x,y,mw);return S.apply(this,arguments);};'
+  + '["fillRect","drawImage","fill","putImageData"].forEach(function(n){var o=P[n];if(o)P[n]=function(){drew(this);return o.apply(this,arguments);};});}'
+  + '[window.WebGLRenderingContext,window.WebGL2RenderingContext].forEach(function(G){if(!G)return;var g=G.prototype;["drawArrays","drawElements","drawArraysInstanced","drawElementsInstanced"].forEach(function(n){var o=g[n];if(o)g[n]=function(){drew(this);return o.apply(this,arguments);};});});'
+  + 'window.__loopcadeDom=function(){if(!document.body)return;var w=document.createTreeWalker(document.body,4);for(var n;(n=w.nextNode());){if(!L.test(n.textContent))continue;var e=n.parentElement;if(!e||e.closest("select[name=language]"))continue;var cs=getComputedStyle(e);'
   + 'if(cs.display==="none"||cs.visibility==="hidden"||+cs.opacity===0)continue;var rg=document.createRange();rg.selectNodeContents(n);var b=rg.getBoundingClientRect();if(!b.width)continue;var k=key(n.textContent);R.texts[k]=(R.texts[k]||0)+1;R.win[k]=1;over(k,b.left,b.right);small(k,parseFloat(cs.fontSize));}};'
   + '})();</script>';
 
@@ -69,14 +70,55 @@ export function judgeFont(font) {
   return font.px < min ? { ok: false, why: `Smallest text is ${font.px} px on screen ("${font.text}"); at least ${min} px.` } : { ok: true, why: `Smallest text is ${font.px} px (at least ${min}).` };
 }
 
-/** Q11: frame intervals (ms) while playing. slow: measured under CPU slowdown (phone). */
-export function judgeFps(intervals, slow) {
-  const L = LIM.Q11, fr = (intervals || []).filter(x => x > 0 && x < 1000);
-  if (fr.length < 30) return { ok: true, level: 'info', why: 'Too few frames measured; smoothness was not checked.' };
-  const fps = 1000 / (fr.reduce((a, b) => a + b, 0) / fr.length), long = fr.filter(x => x > L.longFrameMs).length / fr.length;
-  const min = slow ? L.minFpsSlow : L.minFps, where = slow ? `with the CPU ${L.cpuSlowdown}× slower (a cheap phone)` : 'at normal speed';
-  const why = `${Math.round(fps)} FPS ${where}, ${(long * 100).toFixed(1)}% of frames over ${L.longFrameMs} ms (at least ${min} FPS, at most ${L.maxLongShare * 100}%).`;
-  return { ok: fps >= min && long <= L.maxLongShare, why, fps: Math.round(fps), long: Math.round(long * 1000) / 1000 };
+// Pair visible canvas draw timestamps only inside a single active gameplay interval.
+// No rAF-only, loading, result, background or inter-round frames.
+export function activeFrames(times, log, originOffset) {
+  if (!Array.isArray(times) || !Array.isArray(log) || !Number.isFinite(originOffset)) return [];
+  const intervals = [];
+  let active = false, previous = null, i = 0;
+  for (const stamp of times) {
+    if (!Number.isFinite(stamp)) { previous = null; continue; }
+    const time = stamp + originOffset;
+    while (i < log.length && log[i].t <= time) {
+      const event = log[i++];
+      if (END(event)) { active = false; previous = null; }
+      else if (PLAY(event)) active = true;
+    }
+    if (!active) continue;
+    if (previous !== null && time > previous) intervals.push(time - previous);
+    previous = time;
+  }
+  return intervals;
+}
+
+/** Local simulation. Keep the measured sample separate from sustained device acceptance. */
+export function judgeFps(intervals, slow = false) {
+  const L = LIM.Q11;
+  const fr = Array.isArray(intervals) ? intervals.filter(x => Number.isFinite(x) && x > 0) : [];
+  const durationMs = fr.reduce((a, b) => a + b, 0);
+  const context = { environment: 'chromium-simulation', cpuSlowdown: slow ? L.cpuSlowdown : 1,
+    source: 'active-canvas-draws', frames: fr.length, durationMs, fps: null, p95Ms: null,
+    hitchesOver100Ms: null, floor: { targetFps: 30, windowMs: 10000, windows: [], status: 'incomplete' } };
+  if (fr.length < 30 || !Number.isFinite(durationMs)) return { ...context, ok: false, measured: false, level: 'warning',
+    why: 'Fewer than 30 active canvas frame intervals. Collect a render trace during gameplay.' };
+  const fps = 1000 * fr.length / durationMs;
+  const p95Ms = [...fr].sort((a,b) => a-b)[Math.ceil(fr.length * 0.95) - 1];
+  const long = fr.filter(x => x > L.longFrameMs).length / fr.length;
+  const hitchesOver100Ms = fr.filter(x => x > 100).length;
+  const { floor } = context;
+  let ms = 0, count = 0;
+  for (const dt of fr) {
+    ms += dt; count++;
+    if (ms + 1e-6 < floor.windowMs) continue;
+    floor.windows.push({ frames: count, durationMs: ms, fps: 1000 * count / ms });
+    ms = count = 0;
+  }
+  const low = floor.windows.filter(w => w.fps < floor.targetFps - 1e-6).length;
+  if (fps < floor.targetFps - 1e-6 || low > 0) floor.status = low >= 2 ? 'repeated-drops' : 'review';
+  else if (floor.windows.length >= 2) floor.status = 'observed';
+  const min = slow ? L.minFpsSlow : L.minFps;
+  const why = `${fps.toFixed(1)} FPS in Chromium at ${context.cpuSlowdown}× CPU slowdown, p95 ${p95Ms.toFixed(1)} ms, ${hitchesOver100Ms} frames over 100 ms. 30 FPS windows: ${floor.status}. Advisory target ${min} FPS.`;
+  return { ...context, ok: fps >= min && long <= L.maxLongShare && !low, measured: true, why, fps, p95Ms, hitchesOver100Ms, long: Math.round(long * 1000) / 1000 };
 }
 /** Q12: ms from the game page starting to load to its first drawn frame and to ready. */
 export function judgeStartup(firstMs, readyMs) {
@@ -154,16 +196,30 @@ export function judgeLock(log, taps, lockMs = 500) {
   return { restarted: false, tested: ends.some(e => taps.some(t => t >= e && t <= e + lockMs)) };
 }
 /** texts seen in the tr and en sessions (game title excluded); returns { level: 'error'|'warning'|null, why } */
-export function judgeLanguage(trTexts, enTexts, title = '') {
+export function judgeLanguage(trTexts, enTexts, title = '', opening) {
   // The game's title may be the same in both languages (a name); it is not compared.
   const name = String(title).toLocaleLowerCase('tr').replace(/\s+/g, ' ').trim();
   const keep = t => t.replace(/[^\p{L}]/gu, '').length >= 3 && t.toLocaleLowerCase('tr') !== name;
-  const A = new Set(trTexts.filter(keep)), B = new Set(enTexts.filter(keep));
-  if (!A.size && !B.size) return { level: null, why: 'No text on screen.' };
+  const words = list => new Set((Array.isArray(list) ? list : []).filter(t => typeof t === 'string' && keep(t)));
+  const A = words(trTexts), B = words(enTexts);
+  const unknown = why => ({ level:'warning', measured:false, why });
+  if (!A.size || !B.size) return unknown('Missing readable text for at least one language. Inspect rendered screens manually.');
+  if (opening) {
+    const first = words(opening.first), late = words(opening.late);
+    const trMenu = words(opening.tr), enMenu = words(opening.en);
+    const tr = t => trMenu.has(t) && !enMenu.has(t);
+    const en = t => enMenu.has(t) && !trMenu.has(t);
+    if ([...first].some(t => tr(t) || TR.test(t))) return { level: 'error', why: 'Turkish text appeared before an explicit language choice.' };
+    if (![...first].some(en)) return unknown('English on first launch could not be confirmed on a Turkish browser.');
+    if (![...late].some(tr)) return [...late].some(en)
+      ? { level: 'error', why: 'An explicit late Turkish welcome left the menu in English.' }
+      : unknown('Could not verify the menu after a late Turkish welcome.');
+  }
   const trInEn = [...B].filter(t => TR.test(t));
   if (trInEn.length) return { level: 'error', why: `Turkish text while the site language is English: ${trInEn.slice(0, 3).map(s => `"${s}"`).join(', ')}` };
   const inter = [...A].filter(t => B.has(t)).length, union = new Set([...A, ...B]).size;
-  if (A.size >= 2 && inter === union) return { level: 'error', why: `Same text with the site in Turkish and in English: ${[...A].slice(0, 3).map(s => `"${s}"`).join(', ')}` };
+  if (inter === union) return { level: 'error', why: `Same text with the site in Turkish and in English: ${[...A].slice(0, 3).map(s => `"${s}"`).join(', ')}` };
+  if (inter === A.size || inter === B.size) return unknown('No language-specific text was found for one of the two languages.');
   if (union && inter / union >= 0.6 && A.size >= 2) return { level: 'warning', why: `${Math.round(100 * inter / union)}% of the text is the same in both languages.` };
   return { level: null, why: `Two separate languages (${A.size} Turkish, ${B.size} English texts).` };
 }
@@ -172,7 +228,7 @@ export function judgeLanguage(trTexts, enTexts, title = '') {
  * Opens the game twice at phone (or PC) size: site language tr (Q02, Q03, Q08) and en (Q09).
  * opts: { browser, hostUrl(locale), manifest, buildWarnings, check, report, game (start of the game's address) }
  */
-export async function runQuality({ browser, hostUrl, manifest, buildWarnings, check, report, game }) {
+export async function runQuality({ browser, sustained = false, hostUrl, manifest, buildWarnings, check, report, game }) {
   const mobile = manifest.target === 'mobile';
   const land = manifest.orientation === 'landscape';
   const vpNarrow = mobile ? (land ? { width: 740, height: 360 } : { width: 360, height: 740 }) : { width: 1280, height: 720 }, vp = vpNarrow;
@@ -212,6 +268,7 @@ export async function runQuality({ browser, hostUrl, manifest, buildWarnings, ch
       // Q02: no taps for 6 s
       await page.waitForTimeout(6000); await dom();
       const idle = await log();
+      const menu = await (await frame())?.evaluate(() => Object.keys(window.__loopcadeQ?.texts || {}));
       try { await (await frame())?.evaluate(() => { if (window.__loopcadeQ) window.__loopcadeQ.win = {}; }); } catch {}
       try { await (await frame())?.evaluate(() => { window.__loopcadeQ.fr = []; }); } catch {}
       const firstTap = await tap(); await page.waitForTimeout(1500); await dom();
@@ -219,9 +276,10 @@ export async function runQuality({ browser, hostUrl, manifest, buildWarnings, ch
       let win = [], ratio = 0;
       try { const f = await frame(); win = await f.evaluate(() => Object.keys((window.__loopcadeQ && window.__loopcadeQ.win) || {}));
         ratio = await f.evaluate(() => Math.max(0, ...[...document.querySelectorAll('canvas')].filter(c => c.clientWidth).map(c => c.width / c.clientWidth))); } catch {}
-      const out = { idle, firstTap, taps, win, ratio };
+      const out = { idle, firstTap, taps, win, ratio, menu };
       try { const f = await frame(); const t = await f.evaluate(() => ({ first: window.__loopcadeQ.first, to: window.__loopcadeQ.to }));
         const host = await page.evaluate(() => { const r = window.log.find(m => m.type === 'ready'); return { to: performance.timeOrigin, ready: r ? r.t : 0 }; });
+        out.originOffset = t.to - host.to;
         out.start = { first: t.first, ready: host.ready ? host.to + host.ready - t.to : 0 }; } catch {}
       if (!long) {
         // Q15: 100 ms after each tap vs 100 ms without one
@@ -301,6 +359,65 @@ export async function runQuality({ browser, hostUrl, manifest, buildWarnings, ch
       return await log();
     } catch { return null; } finally { await ctx.close(); }
   }
+  // First launch on a Turkish browser, then an explicit delayed Turkish preference.
+  async function openingSession() {
+    const ctx = await browser.newContext({ viewport: vp, locale: 'tr-TR', hasTouch: mobile, isMobile: mobile });
+    try {
+      const page = await ctx.newPage();
+      await page.goto(hostUrl('') + '&hold=1');
+      await page.waitForFunction(() => window.log.some(m => m.type === 'ready'), null, {timeout:10000});
+      const frame = page.frames().find(f => f.url().startsWith(game));
+      const visible = async () => frame.evaluate(() => {
+        window.__loopcadeDom();
+        const texts = Object.keys(window.__loopcadeQ.texts);
+        window.__loopcadeQ.texts = {};
+        return texts;
+      });
+      await page.waitForTimeout(1000);
+      const first = await visible();
+      await page.evaluate(() => window.host.send('welcome',{ muted:true,locale:'tr',localeExplicit:true,features:['ping','request'] }));
+      await page.waitForTimeout(300);
+      await visible();
+      await page.waitForTimeout(700);
+      return { first, late: await visible() };
+    } catch { return { first: [], late: [] }; }
+    finally { await ctx.close(); }
+  }
+  const opening = await openingSession();
+  // Two full active-time windows. Repeat a fixed tap sequence in fresh, identical contexts.
+  // Short rounds can restart. Stopped runs and idle menus never count towards the sample.
+  async function sustainedSession(slow) {
+    const viewport = mobile ? phone : vpNarrow;
+    const ctx = await browser.newContext({ viewport, locale:'en-US',
+      ...(mobile ? { hasTouch:true, isMobile:true, deviceScaleFactor:QUALITY.phone.dpr } : {}) });
+    try {
+      const page = await ctx.newPage();
+      if (slow) {
+        const cdp = await ctx.newCDPSession(page);
+        await cdp.send('Emulation.setCPUThrottlingRate', {rate:LIM.Q11.cpuSlowdown});
+      }
+      await page.goto(hostUrl('en'));
+      await page.waitForFunction(() => window.log.some(m=>m.type==='loaded'||m.type==='ready'), null, {timeout:10000});
+      await page.waitForTimeout(750);
+      const f = page.frames().find(frame => frame.url().startsWith(game));
+      const offset = await f.evaluate(()=>performance.timeOrigin) - await page.evaluate(()=>performance.timeOrigin);
+      const tap = async x => mobile ? page.touchscreen.tap(x*viewport.width, .55*viewport.height)
+        : page.mouse.click(x*viewport.width, .55*viewport.height);
+      const deadline = Date.now()+35000;
+      let i=0, intervals=[];
+      while(Date.now()<deadline) {
+        await tap([.5,.28,.72,.72,.28,.28,.72][i++%7]);
+        await page.waitForTimeout(350);
+        if (i % 5) continue;
+        const times = await f.evaluate(()=>window.__loopcadeQ.fr);
+        const log = await page.evaluate(()=>window.log);
+        intervals = activeFrames(times,log,offset);
+        if (intervals.reduce((a,b)=>a+b,0) >= 20500) break;
+      }
+      return intervals;
+    } catch { return []; }
+    finally { await ctx.close(); }
+  }
   const slowStart = await slowStartSession();
   const gate = await gateSession();
   const tr = await session('tr', true);
@@ -331,15 +448,27 @@ export async function runQuality({ browser, hostUrl, manifest, buildWarnings, ch
 
   // Q09
   q.texts = { tr: Object.keys((tr.q && tr.q.texts) || {}), en: Object.keys((en.q && en.q.texts) || {}) };
-  const lg = judgeLanguage(q.texts.tr, q.texts.en, manifest.title);
-  check('Q09', !lg.level, lg.level || 'error', lg.why, 'The site language comes from Loopcade.host.locale ("tr" or "en"; filled after the welcome message). Take every game text from a { tr, en } dictionary; show English when locale is "en", otherwise Turkish (like src/game/i18n.ts in the kit template).');
+  const lg = judgeLanguage(q.texts.tr, q.texts.en, manifest.title, { ...opening, tr:tr.menu, en:en.menu });
+  q.language = { status: lg.measured === false ? 'incomplete' : lg.level || 'observed',
+    browserLocale:'tr-TR', expectedFirst:'en', lateWelcome:'tr', coverage:'sampled-menu-and-gameplay' };
+  if (lg.measured === false) report.incomplete = true;
+  check('Q09', !lg.level, lg.level || 'error', lg.why, 'Use English before an explicit choice, then apply welcome.locale and update the open menu and game together. Review image text separately.');
 
   // Warning layer: never an error (spec/quality.json)
   const warn = (code, r) => { const c = QUALITY.checks.find(x => x.code === code); check(code, r.ok, r.level || 'warning', r.why, c.fix); };
   warn('Q13', judgeSingleStart(gate.log, gate.at));
-  const fast = judgeFps(tr.q && tr.q.fr, false), slow = mobile && en.slowFr ? judgeFps(en.slowFr, true) : null;
-  q.fps = { normal: { fps: fast.fps, long: fast.long }, ...(slow ? { slow: { fps: slow.fps, long: slow.long } } : {}) };
-  warn('Q11', slow && fast.ok && !slow.ok ? slow : !fast.ok ? fast : { ...fast, why: fast.why + (slow ? ' ' + slow.why : '') });
+  const fast = judgeFps(sustained ? await sustainedSession(false) : activeFrames(tr.q?.fr, tr.log, tr.originOffset));
+  const slow = mobile ? judgeFps(sustained ? await sustainedSession(true) : activeFrames(en.slowFr, en.log, en.originOffset), true) : null;
+  for (const run of [fast,slow].filter(Boolean)) {
+    if (sustained && run.floor.windows.length < 2) {
+      run.ok = false;
+      run.why += ' Could not collect two full 10-second active windows.';
+      report.incomplete = true;
+    }
+  }
+  if (!fast.measured || (slow && !slow.measured)) report.incomplete = true;
+  q.fps = { scenario: sustained ? 'fixed-taps' : 'smoke', normal: { ...fast, viewport:sustained && mobile ? phone : vpNarrow }, ...(slow ? { slow: { ...slow, viewport:phone } } : {}), realDevice:'not_run' };
+  warn('Q11', { ok: fast.ok && (!slow || slow.ok), why: fast.why + (slow ? ' ' + slow.why : '') });
   q.start = tr.start;
   { const a = judgeStartup(tr.start && tr.start.first, tr.start && tr.start.ready), b = slowStart ? judgeSlowStart(slowStart) : null;
     warn('Q12', b && !b.ok ? (a.ok ? b : { ok: false, why: a.why + ' ' + b.why }) : b && a.ok && !a.level ? { ...a, why: a.why + ' ' + b.why } : a); }

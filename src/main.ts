@@ -1,5 +1,7 @@
 import './dev-snapshot.js';
+import { createAdaptiveGraphics } from '../integrations/mobile/adaptive.js';
 import { loadArt } from './game/art';
+import { initialLanguage, setLanguage, t } from './game/i18n';
 import { settings } from './game/settings';
 import { Game, sdk } from './engine';
 import { MenuScene } from './game/scenes/MenuScene';
@@ -10,6 +12,10 @@ const canvas = document.getElementById('game') as HTMLCanvasElement;
 // Action map: game code asks for actions, not keys
 const game = new Game({
   canvas,
+  graphics: createAdaptiveGraphics({
+    memoryGB: (navigator as Navigator & { deviceMemory?: number }).deviceMemory,
+    cores: navigator.hardwareConcurrency,
+  }),
   input: {
     left: ['ArrowLeft', 'KeyA'],
     right: ['ArrowRight', 'KeyD'],
@@ -34,5 +40,10 @@ window.devNotesContext = () => ({
 
 loadArt().then(()=>game.start(new MenuScene())).then(()=>settings(game)).catch(err => {
   console.error(err);
-  document.body.insertAdjacentHTML('beforeend', `<p class="err">The game could not start: ${String(err.message || err)}</p>`);
+  const message = document.createElement('p');
+  message.className = 'err';
+  message.setAttribute('role', 'alert');
+  try { setLanguage(initialLanguage()); } catch { setLanguage('en'); }
+  message.textContent = t('Oyun başlatılamadı. Lütfen tekrar dene.', 'Could not start the game. Please try again.');
+  document.body.append(message);
 });

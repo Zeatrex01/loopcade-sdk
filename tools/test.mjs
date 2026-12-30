@@ -58,14 +58,14 @@ function tool(name, params, timeout) {
 function browserReady() {
   try {
     const { chromium } = createRequire(import.meta.url)('playwright');
-    return existsSync(chromium.executablePath());
+    return existsSync(process.env.LOOPCADE_CHROME || chromium.executablePath());
   } catch { return false; }
 }
 
 const INSTALL = 'npm install --no-save --package-lock=false playwright@1.62.1 && npx playwright install chromium';
 const todo = [], tests = {};
 const need = (test, id, level, message, fix) => todo.push({ test, id, level, message, fix });
-const mb = bytes => (bytes / 1048576).toFixed(2) + ' MB';
+const mb = bytes => (bytes / 1048576).toFixed(2) + ' MiB';
 
 for (const folder of ['.loopcade', RAW]) {
   if (!existsSync(folder)) mkdirSync(folder, { mode: 0o700 });
@@ -85,10 +85,14 @@ if (size.crashed) {
   tests.size = { status: 'not_run' };
   need('size', 'size', 'not_run', 'The size check ' + size.crashed + '.', 'Run npm run budget -- dist and read its message.');
 } else {
-  tests.size = { status: size.ok ? 'passed' : 'failed', bytes: size.bytes ?? before.bytes, max_bytes: size.max_bytes ?? null, fast_open: size.fast_open ?? false };
+  tests.size = { status: size.ok ? 'passed' : 'failed', bytes: size.bytes ?? before.bytes, max_bytes: size.max_bytes ?? null, fast_open: size.fast_open ?? false,
+    mobile_target: size.mobile_target ?? null };
+  if (size.mobile_target?.status === 'review') need('size','mobile-target','warning',
+    'Unpacked files exceed the 5 MB goal by ' + size.mobile_target.excess_bytes + ' bytes.',
+    'Review the largest files. This goal does not change the upload limit.');
   for (const message of size.errors || []) need('size', 'size', 'error', message, size.bytes > size.max_bytes ? 'Start with the largest files below.' : 'Fix the package contents, then test again.');
   const over = size.bytes > size.max_bytes;
-  if (over || size.bytes_to_fast_open > 0) {
+  if (over || size.bytes_to_fast_open > 0 || size.mobile_target?.excess_bytes > 0) {
     for (const file of (size.largest || []).filter(f => f.bytes >= 262144 && !f.path.startsWith('loopcade/'))) need('size', 'shrink', over ? 'error' : 'tip', file.path + ' is ' + mb(file.bytes) + '.', file.advice);
     for (const note of size.advice || []) need('size', 'shrink', 'tip', note, 'Check it when making the package smaller.');
   }
@@ -105,10 +109,11 @@ if (site.crashed) {
   need('site', 'site', 'not_run', 'The site check ' + site.crashed + '.', 'Run npm run check:site and read its message.');
 } else {
   const bad = site.checks.filter(c => !c.ok && c.level !== 'info');
-  const unfinished = bad.some(c => c.id === 'C00' || c.id === 'C99');
+  const unfinished = site.incomplete || bad.some(c => c.id === 'C00' || c.id === 'C99');
   const errors = bad.filter(c => c.level === 'error' && c.id !== 'C00' && c.id !== 'C99');
   const speed = site.quality?.fps;
   tests.site = { status: errors.length ? 'failed' : unfinished ? 'not_run' : 'passed', environment: 'computer-browser',
+    performance: speed ?? null, language: site.quality?.language ?? null,
     fps: speed?.normal?.fps ?? null, slow_fps: speed?.slow?.fps ?? null,
     checks: site.checks.map(c => ({ id: c.id, ok: c.ok, level: c.level })) };
   for (const c of bad) {
@@ -211,8 +216,8 @@ else {
     console.log(word[tests[name].status] + '  ' + label);
   const change = (label, m, show) => m.first !== null && m.last !== null && m.first !== m.last && console.log(label + ': ' + show(m.first) + ' → ' + show(m.last));
   change('\nSize since the first test', progress.bytes, mb);
-  change('FPS since the first test', progress.fps, String);
-  change('FPS on a slowed-down computer', progress.slow_fps, String);
+  change('FPS since the first test', progress.fps, n => n.toFixed(1));
+  change('FPS on a slowed-down computer', progress.slow_fps, n => n.toFixed(1));
   if (todo.length) console.log('\nTo do:');
   for (const t of todo.filter((t, i) => todo.findIndex(x => x.message === t.message) === i)) console.log('- [' + t.level + '] ' + t.message + '\n    ' + t.fix);
   console.log('\n' + { passed: 'Result: passed.', failed: 'Result: failed. Fix the errors and test again.', incomplete: 'Result: incomplete. Some tests could not run, so this is not a pass.' }[result]);

@@ -24,22 +24,32 @@ export async function reviewMobile(page,out){
  await audio.tap()
  assert.notEqual(await audio.isChecked(),before)
  const select=q('graphics')
- for(const key of ['auto','high','eco','balanced']){
+ const casual=config.modeSet==='casual-v1'
+ if(casual){
+  assert.deepEqual(await select.locator('option').evaluateAll(nodes=>nodes.map(n=>n.value)),['auto','eco'])
+  checks.twoModes=true
+ }
+ for(const key of casual?['auto','eco']:['auto','high','eco','balanced']){
   await select.selectOption(key)
   assert.equal(await select.inputValue(),key)
   samples[key]=await pixels()
  }
- assert(samples.auto===samples.balanced||samples.auto===samples.eco,'auto cost')
- assert(samples.eco<samples.balanced&&samples.balanced<=samples.high,'profile cost')
+ if(casual)assert(samples.eco<samples.auto,'Battery saver must reduce drawing cost')
+ else{
+  assert(samples.auto===samples.balanced||samples.auto===samples.eco,'auto cost')
+  assert(samples.eco<samples.balanced&&samples.balanced<=samples.high,'profile cost')
+ }
  const selected=await select.inputValue()
  await page.reload({waitUntil:'domcontentloaded'})
  await route('home');await q('settingsHome').tap()
  const restored=await select.inputValue()
  assert.equal(restored,selected)
- assert.equal(await pixels(),samples.balanced)
+ assert.equal(await pixels(),samples[selected])
  assert.notEqual(await audio.isChecked(),before)
  checks.audio=checks.restore=true
- await act('reset');await act('back');await route('home')
+ await act('reset')
+ assert.equal(await select.inputValue(),'auto')
+ await act('back');await route('home')
  await q('play').tap();await route('play')
  await page.waitForFunction(()=>window.LoopcadeMetrics.read().counts.run_start===1)
  checks.play=checks.input=true
@@ -66,6 +76,6 @@ export async function reviewMobile(page,out){
  const build=execFileSync(process.execPath,['tools/mobile-check.mjs','--digest','--dist',out],{encoding:'utf8'}).trim()
  const report={build,environment:'Local Chromium touch simulation '+JSON.stringify(page.viewportSize()),
   scenario:'Template menu, preference reload, canvas color, viewport bounds, simulated pagehide and confirmed return',
-  checks,samples,metric:'pixels',selected,restored,autoEvidence:'Auto selected the measured '+(samples.auto===samples.eco?'eco':'balanced')+' resolution'}
+  checks,samples,metric:'pixels',selected,restored,autoEvidence:casual?'Standard drew '+samples.auto+' pixels before switching to Battery saver at '+samples.eco:'Auto selected the measured '+(samples.auto===samples.eco?'eco':'balanced')+' resolution'}
  writeFileSync('.loopcade/mobile-'+out+'.json',JSON.stringify(report,null,2)+'\n')
 }

@@ -1,4 +1,4 @@
-import {mobileGraphics as graphics} from './graphics.js'
+import {casualGraphics as graphics} from './graphics.js'
 
 // For new games. Existing games may use their own views with the same routes.
 // Hold simulation synchronously. A game adapter owns saves, audio and resets.
@@ -8,12 +8,17 @@ export function mountMenu(root,game){
   if(typeof game[name]!=='function')throw Error('Missing adapter: '+name)
  }
  const events=new AbortController(), listener={signal:events.signal}
- const words={play:'Oyna',continue:'Devam et',back:'Geri',pause:'Duraklat',paused:'Mola',settings:'Ayarlar',
+ const en={play:'Play',continue:'Resume',back:'Back',pause:'Pause',paused:'Paused',settings:'Settings',
+  menu:'Home',graphics:'Graphics',audio:'Audio',music:'Music',effects:'Sound effects',haptic:'Vibration',calm:'Reduce motion',
+  reset:'Reset settings',unsaved:'Settings apply to this session only.',leave:'Leave this round?',yes:'Leave',no:'Stay',
+  language:'Language',again:'Play again',result:'Round over',best:'Best'}
+ const tr={play:'Oyna',continue:'Devam et',back:'Geri',pause:'Duraklat',paused:'Mola',settings:'Ayarlar',
   menu:'Ana menü',graphics:'Grafik',audio:'Ses',music:'Müzik',effects:'Ses efektleri',haptic:'Titreşim',calm:'Hareketi azalt',
   reset:'Varsayılana dön',unsaved:'Ayarlar bu oturumda geçerli.',leave:'Bu turdan ayrıl?',yes:'Ayrıl',no:'Vazgeç',language:'Dil',again:'Tekrar oyna',result:'Bitti',best:'En iyi'}
- let labels,lang=game.lang
+ let labels,lang=game.lang||'en'
  let page='home',origin='home',temporary=false,outcome={}
- const defaults={graphics:'auto',audio:true,...(game.languages?{language:game.lang}:{}),...game.defaults}
+ const defaults={graphics:'auto',audio:true,...(game.languages?{language:lang}:{}),...game.defaults}
+ defaults.graphics=graphics.normalize(defaults.graphics)
  const prefs={...defaults}
  try{
   const old=game.read()||{}
@@ -26,7 +31,8 @@ export function mountMenu(root,game){
    if(!game.languages.some(l=>l.id===prefs.language))prefs.language=defaults.language
    lang=prefs.language
   }
-  labels={...words,...(typeof game.labels==='function'?game.labels(lang):game.labels)}
+  root.lang=lang
+  labels={...(/^tr(?:-|$)/i.test(lang)?tr:en),...(typeof game.labels==='function'?game.labels(lang):game.labels)}
  }
  const apply=()=>{translate();game.apply({...prefs})}
  apply()
@@ -34,11 +40,25 @@ export function mountMenu(root,game){
   if(key) prefs[key]=value
   else Object.assign(prefs,defaults,game.languages?{language:prefs.language}:{})
   apply()
-  try{temporary=game.save({...prefs})===false}catch{temporary=true}
+  try{temporary=game.save({...prefs},key)===false}catch{temporary=true}
   const warning=root.querySelector('[role=status]')
   if(warning)warning.hidden=!temporary
  }
- function to(next){page=next;draw()}
+ // A late welcome can change the language without resuming a paused round.
+ function setLanguage(id){
+  if(!id||lang===id||game.languages&&!game.languages.some(l=>l.id===id))return
+  const current=root.contains(doc.activeElement)?doc.activeElement:null
+  const scroll=root.scrollTop
+  if(game.languages)prefs.language=id
+  lang=id;apply();draw()
+  if(current){
+   const match=Array.from(root.querySelectorAll('button,select,input')).find(el=>
+    current.name?el.name===current.name:current.dataset.action&&el.dataset.action===current.dataset.action)
+   match?.focus({preventScroll:true})
+  }
+  root.scrollTop=scroll
+ }
+ function to(next){page=next;root.scrollTop=0;draw()}
  function pause(){
   if(page!=='play')return
   game.releaseInput();game.pause();to('pause')
@@ -59,6 +79,7 @@ export function mountMenu(root,game){
  }
  function draw(){
   root.replaceChildren();root.dataset.route=page
+  if(page==='inactive')return
   const node=(tag,text,parent=root)=>{
    const el=doc.createElement(tag);if(text)el.textContent=text;parent.append(el);return el
   }
@@ -101,11 +122,17 @@ export function mountMenu(root,game){
    button('reset',()=>{change();draw()});button('back',back)
   }
   game.decorate?.(root,page,outcome)
-  if(page!=='home')root.querySelector('h2[tabindex],button,select')?.focus({preventScroll:true})
+  if(page!=='home'){
+   const title=root.querySelector('h2')
+   if(title){title.tabIndex=-1;title.focus({preventScroll:true})}
+  }
  }
  doc.addEventListener('visibilitychange',()=>{if(doc.hidden)pause()},listener)
  doc.defaultView.addEventListener('pagehide',pause,listener)
  doc.addEventListener('keydown',e=>{if(!e.defaultPrevented&&e.key==='Escape'&&!e.repeat&&back())e.preventDefault()},listener)
  draw()
- return {pause,back,finish,syncPlaying(){if(page!=='play')to('play')},get route(){return page},destroy(){events.abort();root.replaceChildren();delete root.dataset.route}}
+ return {pause,back,finish,setLanguage,
+  // The game can render its own locked result. Hidden controls must not catch Escape or pagehide.
+  syncInactive(){page='inactive';root.dataset.route=page;root.replaceChildren()},
+  syncPlaying(){if(page!=='play')to('play')},get route(){return page},destroy(){events.abort();root.replaceChildren();delete root.dataset.route}}
 }
