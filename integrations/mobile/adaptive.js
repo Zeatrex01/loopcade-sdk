@@ -24,10 +24,13 @@ export function createAdaptiveGraphics({
   const samples = new Float32Array(512);
   let count = 0, elapsed = 0, slow = 0, cleanMs = 0, cooldown = 0;
   let frames = 0, activeMs = 0, hitches = 0, window = null;
+  let lateFrames = 0, lateMs = 0, sustained = false, stalls = 0, relief = 0;
 
   function boundary() {
     last = null;
-    count = elapsed = cleanMs = slow = 0;
+    sustained = false;
+    stalls = relief = 0;
+    count = elapsed = cleanMs = slow = lateFrames = lateMs = 0;
   }
   function pause() {
     next = drawnAt = null;
@@ -43,11 +46,15 @@ export function createAdaptiveGraphics({
   function measure() {
     const sorted = samples.slice(0, count).sort();
     return { id: tiers[tier].id, frames: count, fps: 1000 * count / elapsed,
-      p95Ms: sorted[Math.ceil(count * 0.95) - 1] };
+      p50Ms: sorted[Math.ceil(count * 0.5) - 1], p95Ms: sorted[Math.ceil(count * 0.95) - 1] };
   }
   function evaluate() {
     window = measure();
     const { fps, p95Ms } = window;
+    // A choppy 9–11 FPS flight often has a few 80–100 ms gaps, breaking
+    // the consecutive-stall trigger. Require a full window with a slow
+    // median so one pause, upload or shader compile cannot cause a switch.
+    sustained = !software && !tier && count >= 10 && fps < 12 && window.p95Ms >= 100 && window.p50Ms >= 75;
     const severe = fps < 20 || p95Ms > 80;
     slow = fps < 29 || p95Ms > 42 ? slow + 1 : 0;
     cooldown = Math.max(0, cooldown - elapsed);
@@ -65,6 +72,20 @@ export function createAdaptiveGraphics({
     get mode() { return mode; },
     get profile() { return tiers[tier]; },
     get targetFps() { return target(); },
+    // A hint for games with a tested alternate renderer. One compile hitch,
+    // a background tab or entry to a heavier scene must never switch paths.
+    get needsFallback() {
+      // Long GPU submissions interleaved with fast timer callbacks can
+      // otherwise reset both the consecutive and two-second detectors.
+      // Allow at most one quick callback between severe stalls.
+      return !software && !lost && (sustained || stalls >= 3 || (lateFrames >= 5 && lateMs >= 900));
+    },
+    useSoftware() {
+      if (software) return;
+      software = true;
+      pause();
+      change(0, 'fallback');
+    },
     pixelRatio(width, height, dpr = 1) {
       const { maxDpr, maxPixels } = tiers[tier];
       if (!positive(width) || !positive(height)) return 1;
@@ -109,6 +130,15 @@ export function createAdaptiveGraphics({
       frames++;
       activeMs += ms;
       if (ms > 100) hitches++;
+      if (ms <= 42) sustained = false;
+      if (!software && !tier) {
+        if (ms >= 300) { stalls++; relief = 0; }
+        else if (++relief >= 2) stalls = 0;
+      }
+      if (!software && tier === 0 && ms >= 110) {
+        lateFrames++;
+        lateMs += Math.min(250, ms);
+      } else lateFrames = lateMs = 0;
       if (elapsed >= 2000 || count === samples.length) evaluate();
     },
     pause,

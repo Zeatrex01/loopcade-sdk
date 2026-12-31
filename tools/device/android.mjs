@@ -123,6 +123,45 @@ function pageChannel(socket, expected, disconnect) {
   };
 }
 
+// Some Android Chrome versions return 500 for PUT /json/new. Ask Chrome to
+// create just our local test tab. Never list, attach to or reuse existing tabs.
+async function createTestTab(host, game, request, Socket) {
+  const response = await request('http://' + host + '/json/new?' + encodeURIComponent(game),
+    { method: 'PUT', redirect: 'error', signal: AbortSignal.timeout(6000) });
+  if (response.ok) return response.json();
+  if (response.status !== 500) throw closed();
+
+  const info = await request('http://' + host + '/json/version',
+    { method: 'GET', redirect: 'error', signal: AbortSignal.timeout(6000) });
+  if (!info.ok) throw closed();
+  const { webSocketDebuggerUrl } = await info.json();
+  const endpoint = 'ws://' + host + '/devtools/browser';
+  if (typeof webSocketDebuggerUrl !== 'string' || !webSocketDebuggerUrl.startsWith(endpoint)
+      || !/^(?:\/[\w-]{1,128})?$/.test(webSocketDebuggerUrl.slice(endpoint.length))) throw closed();
+
+  const socket = new Socket(webSocketDebuggerUrl);
+  const signal = AbortSignal.timeout(6000);
+  try {
+    await once(socket, 'open', { signal });
+    const reply = new Promise((resolve, reject) => {
+      socket.addEventListener('message', ({ data }) => {
+        try {
+          const message = JSON.parse(data);
+          if (message.id !== 1) return;
+          if (message.error || typeof message.result?.targetId !== 'string') return reject(closed());
+          resolve({ type: 'page', id: message.result.targetId, url: game });
+        } catch { reject(closed()); }
+      });
+      for (const event of ['close', 'error']) socket.addEventListener(event, () => reject(closed()), { once: true });
+      signal.addEventListener('abort', () => reject(closed()), { once: true });
+      socket.send(JSON.stringify({ id: 1, method: 'Target.createTarget', params: { url: game } }));
+    });
+    return await reply;
+  } finally {
+    if (socket.readyState <= 1) socket.close();
+  }
+}
+
 export async function connectAndroid({ port, path, serial, onDisconnect },
   { command = adb, request = fetch, Socket = WebSocket } = {}) {
   if (!Number.isInteger(port) || port < 1024 || port > 65535 || !/^\/[\w/-]+$/.test(path))
@@ -169,10 +208,7 @@ export async function connectAndroid({ port, path, serial, onDisconnect },
     forward = 'tcp:' + debugPort;
     const host = '127.0.0.1:' + debugPort;
     try {
-      const response = await request('http://' + host + '/json/new?' + encodeURIComponent(game),
-        { method: 'PUT', redirect: 'error', signal: AbortSignal.timeout(6000) });
-      if (!response.ok) throw closed();
-      const target = await response.json();
+      const target = await createTestTab(host, game, request, Socket);
       if (target.type !== 'page' || typeof target.id !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(target.id) ||
           (target.url && target.url !== 'about:blank' && target.url !== game)) throw closed();
       // Never follow a supplied WebSocket address or enumerate existing tabs.

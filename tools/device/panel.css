@@ -115,6 +115,7 @@ footer svg { width:16px; height:16px }
   .monitor .bar { padding:10px 16px }
   .label { font-size:11px }
   #status { font-size:12px; padding:4px 8px }
+  dl { grid-template-columns:repeat(3,minmax(0,1fr)); row-gap:8px }
   dt { font-size:12px }
   .buttons { gap:6px }
   #manual:not([hidden]) { flex-basis:100% }

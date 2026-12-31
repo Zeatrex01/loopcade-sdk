@@ -2,9 +2,16 @@
 (() => {
   let frame, state, started;
   const post = (type, data) => frame.contentWindow.postMessage({source:'loopcade-host',type,data}, '*');
+  const measurement = m => {
+    const fields = ['fps','p95Ms','frames','over33Ms','stalls'];
+    if (!fields.every(k=>Number.isFinite(m?.[k]) && m[k]>=0 && m[k]<=60000) ||
+        !Number.isInteger(m.frames) || m.frames<4 || m.frames>600 ||
+        m.over33Ms>m.frames || m.stalls>m.over33Ms) return null;
+    return Object.fromEntries(fields.map(k=>[k,m[k]]));
+  };
   function reset() {
     frame?.remove();
-    state = {ready:false, readyMs:null, inputs:0, errors:0, blocked:0, playing:false, ended:false, sample:null, tap:null};
+    state = {ready:false, readyMs:null, inputs:0, errors:0, blocked:0, playing:false, ended:false, sample:null, callbacks:null, tap:null};
     started = performance.now();
     frame = document.createElement('iframe');
     frame.sandbox = 'allow-scripts allow-pointer-lock';
@@ -27,9 +34,9 @@
         state.inputs++;
         state.tap = {x:data.x,y:data.y};
       }
-      if (type === 'frames' && [data?.fps,data?.p95Ms,data?.frames,data?.over33Ms].every(n=>Number.isFinite(n)&&n>=0&&n<=60000)) {
-        const {fps,p95Ms,frames,over33Ms} = data;
-        state.sample = {fps,p95Ms,frames,over33Ms};
+      if (type === 'frames' && state.inputs>0 && !state.ended) {
+        state.callbacks = measurement(data?.browser);
+        state.sample = measurement(data?.canvas);
       }
       return;
     }
@@ -37,7 +44,12 @@
     if (type === 'ready' && !state.ready) {
       state.ready = true;
       state.readyMs = Math.round(performance.now()-started);
-      post('welcome',{protocol:3,locale:'tr',muted:false,features:['ping','request']});
+      // Match the online host's first visit on a phone, including devices
+      // that do not disclose memory. Do not persist hardware attributes.
+      const modest = n => !Number.isFinite(n) || n<=4;
+      const perf=modest(navigator.deviceMemory)||modest(navigator.hardwareConcurrency)?'low':'normal';
+      post('welcome',{protocol:3,locale:'en',localeSource:'default',localeExplicit:false,perf,
+        muted:false,features:['ping','request']});
       if (!data?.features?.includes?.('self_start')) { post('start'); post('resume'); }
     }
     if (type === 'error') state.errors++;

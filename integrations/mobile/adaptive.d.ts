@@ -1,5 +1,5 @@
 export type GraphicsMode = 'auto' | 'eco';
-export type GraphicsReason = 'start' | 'mode' | 'hint' | 'headroom' | 'pressure' | 'lost' | 'restored';
+export type GraphicsReason = 'start' | 'mode' | 'hint' | 'headroom' | 'pressure' | 'lost' | 'restored' | 'fallback';
 
 export interface GraphicsTier {
   readonly id: 'eco' | 'balanced' | 'high';
@@ -32,13 +32,17 @@ export interface GraphicsReport {
   activeMs: number;
   hitches: number;
   fps: number | null;
-  recent: { id: GraphicsTier['id']; frames: number; fps: number; p95Ms: number } | null;
+  recent: { id: GraphicsTier['id']; frames: number; fps: number; p50Ms: number; p95Ms: number } | null;
 }
 
 export interface AdaptiveGraphics {
   readonly mode: GraphicsMode;
   readonly profile: GraphicsTier;
   readonly targetFps: 30 | 60;
+  /** Only a hint. Keep drawing unless a compatible alternative is ready. */
+  readonly needsFallback: boolean;
+  /** Call after switching to the alternate software renderer for this session. */
+  useSoftware(): void;
   pixelRatio(cssWidth: number, cssHeight: number, devicePixelRatio?: number): number;
   setMode(id: string): void;
   setPerf(hint?: string): void;

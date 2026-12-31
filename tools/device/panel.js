@@ -110,8 +110,11 @@ function metrics() {
     write(id, Number.isFinite(r?.[id]) ? number.format(r[id]) : '—');
   }
   $('errors').classList.toggle('problem', r?.errors > 0);
-  const hint = r?.live ? 'The live view can lower FPS.' : 'p95 is the frame time that 95% of frames stay under.';
-  write('result', [r?.result, hint].filter(Boolean).join(' · '));
+  const raf = r?.callbacks?.fps;
+  const cadence = Number.isFinite(raf) ? 'Browser callbacks ' + number.format(raf) + '/s' : '';
+  const hint = r?.sample ? 'p95 measures the gap between canvas draws.' : 'Waiting for canvas draws.';
+  write('result', [r?.result, cadence, r && hint, r?.live && 'Live view can lower FPS.'].filter(Boolean).join(' · ') ||
+    'Draw FPS counts canvas frames. Browser callbacks are reported separately.');
 }
 
 let displayed = [];

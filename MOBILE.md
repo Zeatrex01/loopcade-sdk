@@ -23,6 +23,14 @@ Run node tools/mobile-check.mjs --source-only. For mesh, lod or batch decisions 
 
 npm run check:mobile validates the plan and supplied report. It does not drive the game. npm run check and check:offline run it automatically for marked projects after normal QA. Set LOOPCADE_MOBILE=1 for mobile-only jobs to catch a missing plan. For other build systems call the same tool in their local checks. The source plan runs with the development audit. Recheck each distinct build with --dist and --report as needed. Report physical device FPS, P95 and thermal results separately as unknown until measured. Missing checks mean an incomplete candidate.
 
+## Short phones and the host frame
+
+Loopcade's public phone player and offline library reserve room for the exit control. For a verified portrait game using SDK 1.5.1, the frame gives the game a minimum layout height of 480 CSS pixels. On a shorter display the parent scales both axes together. An older SDK may still receive a 640-pixel layout. Do not assume the phone's screen size is the size of your game. Measure the frame, update drawing buffers only if their size changes and remap input on resize. Keep the current round and any open panel.
+
+- Test at 320 × 480, 390 × 844 and 568 × 320 in both languages. On a short phone, dismiss the rotation hint once and rotate back with Settings open. Test the desktop frame and installed package too.
+- At 320 × 480, a 48-pixel toolbar can leave a 432-pixel slot. A 480-pixel frame then scales to 90%. For a visible 44-pixel touch target allow at least 49 pixels inside the frame. Aim for 44 visible CSS pixels per essential action, leave space between adjacent actions and keep short text legible. If needed, use a scrolling panel with the primary action reachable.
+- Check the final hit rectangles from the outer page and tap them there. Verify that the first tap after closing a panel cannot trigger the action behind it.
+
 ## Adaptive rendering for custom games
 
 Import [adaptive.js](integrations/mobile/adaptive.js) into your game source and bundle it for offline play. Keep the official SDK script separate. Use one controller per renderer. It reads no browser state and creates no timers, additional loops or network requests. The controller suggests a budget. Your adapter must apply it before the first large GPU allocation and after changes.
@@ -69,6 +77,7 @@ function tick(now) {
 - Supply monotonic animation timestamps in milliseconds only when a frame was drawn. Pass false as the second frame argument during menus or loading. Call pause() on interruptions even when animation callbacks stop. On explicit resume, rebase the game's clock. Call restart() for a new run. Reuse the controller to retain a lower safety ceiling.
 - Call `shouldRender` once per animation callback. A 2 ms tolerance handles timestamp jitter around 29.97 or 59.94 Hz. After a missed deadline, one draw can move up by half a period. Longer stalls reset the deadline. Never loop to make up skipped frames. A tab receiving 20 callbacks per second can draw at most 20 FPS. Report measured draws and check for callback gaps separately.
 - In two-second windows, two slow samples (average below 29 FPS or p95 above 42 ms), or a single severe one (below 20 FPS or p95 above 80 ms), drop one tier. A promotion requires 20 seconds at 50 FPS or higher with p95 at most 25 ms. After a drop there is a further cooldown. A 30 Hz phone cannot trigger a promotion by staying at 30.
+- A WebGL context can exist yet take hundreds of milliseconds per frame. At the lowest detail, five or more consecutive active gaps of 110 ms or longer, with 900 ms total counted at up to 250 ms per gap, raise `budget.needsFallback`. A complete two-second lowest-detail window can also raise the hint below 12 FPS with ten or more intervals, a median of at least 75 ms and p95 of at least 100 ms. A draw within 42 ms clears that window hint. To catch stalls interleaved with quick callbacks, three gaps of 300 ms or more with at most one shorter interval between each at minimum detail also raise the hint. Two consecutive shorter intervals clear the short stall history. If a tested software renderer exists, prepare it once without blocking the current scene. Recheck the hint, tab, controls and context before swapping. Call `budget.useSoftware()` after success. Keep all saves, input, simulation and the player's mode. The 30 FPS software cap lasts for this session. A failed preparation must leave the original renderer usable. This hint never triggers an automatic reload.
 - On webglcontextlost, prevent the default if restoration is supported, call contextLost(), stop drawing and release inputs. After webglcontextrestored rebuild resources using budget.profile, then call contextRestored(). It re-applies the safe budget through onChange. Offer an explicit resume or exit. Keep a working exit visible if restoration fails. A killed browser process cannot dispatch these callbacks. Save progress at meaningful checkpoints.
 - Run `node tools/adaptive.test.mjs` for synthetic schedules. Inspect budget.report() outside the frame loop for active intervals, average FPS, hitches above 100 ms, context loss count and recent p95. The last completed window identifies the tier that produced it. Before that, recent describes a partial window if available. These are local diagnostics. Test hardware separately before drawing conclusions.
 
@@ -81,3 +90,28 @@ function tick(now) {
 `MenuScene` and `OverScene` share the cat and fish atlas in `src/game/wide.ts`. They use two columns on landscape displays at least 420 CSS pixels wide and up to 540 pixels high. No rotation lock is needed. The optional `Scene.drawViewport(ctx, width, height)` draws in CSS pixels before the world clip. Return true only for a complete replacement view. Return false to keep world rendering. Scene input remains in world coordinates, so the sample still starts on a single tap anywhere outside Settings. The running game's lanes, hitboxes and recording remain unchanged.
 
 After building, run `node tools/casual-wide.mjs dist` or `node tools/casual-wide.mjs dist-offline`. It checks the actual English and Turkish canvas text at 568 × 320, turns the viewport, and exercises the restart delay, retry and a host with its own start gate. The browser test does not establish physical device performance.
+
+## Interrupted first frame in a custom 3D game
+
+Use [startup.js](integrations/mobile/startup.js) once after the SDK welcome and before expensive resources. It is optional, independent of saves and inert on earlier hosts. Keep the standard SDK loading lifecycle. A game that needs no alternate renderer can skip this adapter.
+
+```js
+import { beginRenderer } from './integrations/mobile/startup.js';
+const launch = await beginRenderer(sdk, { capture: () => currentSceneJpeg() });
+try {
+  // These are your game's functions. Offer a fallback only after testing it.
+  const view = await buildRenderer({ conservative: launch.safeStart });
+  await showFirstFrame(view);
+  launch.presented();
+} catch (error) {
+  launch.failed();
+  showCloseAndReopenMessage(error);
+} finally {
+  sdk.loadingStop();
+}
+```
+
+- The site offers a local hint if the same build started 1.5–120 seconds earlier without presenting a frame or closing normally. This may be another tab. Treat it as a reason to start smaller, never as proof of a crash. The player’s graphics mode stays intact.
+- An actionable recovery screen must be reachable. If WebGL is lost before the street or first scene appears, call loadingStop once to reveal the recovery UI. Call presented only when the scene actually appears. Do not reload an embedded frame: the initial files and saves may be delivered only once. Fatal startup uses failed and a parent-owned retry button.
+- Omit capture unless your renderer can change canvas. On a supporting host return a JPEG or PNG data URL for the currently visible view, or null. Capture only when requested. This hook does not request, store or upload screenshots on its own.
+- Test a cold start, an interrupted launch with the same build, a different build, GL loss before and during play, a rejected file read and an offline retry. Confirm that the original local save, language, graphics choice and first input still work.

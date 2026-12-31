@@ -116,7 +116,7 @@ export function createSession({manifest, plan, open, target}) {
   async function play({mode,signal,evaluate,send,deadline}) {
     const agent=mode==='agent';
     const round={mode,start:Date.now(),seconds:0,inputs:0,fps:null,p95:null,errors:0,ready:false,
-      live:state.live,result:'',networkBlocks:0,blocked:0,readyMs:null,sample:null};
+      live:state.live,result:'',networkBlocks:0,blocked:0,readyMs:null,sample:null,callbacks:null,frameSource:'canvas',ended:false};
     state.rounds.push(round);
     state.frame=state.tap=null;
     await evaluate('reset');
@@ -145,12 +145,12 @@ export function createSession({manifest, plan, open, target}) {
           if (view.blocked>round.blocked) log('A local content rule blocked a resource.','warn');
           if (!wasPlaying && view.playing) { log('The game started.','ok'); wasPlaying=true; }
           Object.assign(round,{inputs:view.inputs,errors:view.errors,blocked:view.blocked});
-          if (view.sample) {
-            round.sample=view.sample;
-            round.fps=view.sample.fps;
-            round.p95=Math.round(view.sample.p95Ms*10)/10;
-          }
+          round.callbacks=view.callbacks ?? null;
+          round.sample=view.sample ?? null;
+          round.fps=view.sample?.fps ?? null;
+          round.p95=view.sample ? Math.round(view.sample.p95Ms*10)/10 : null;
           if (view.ended || (agent && index===plan.steps.length && now>=next)) {
+            round.ended=view.ended===true;
             round.result=view.ended ? 'End of round received' : 'Scenario finished, end of round not confirmed';
             if (!round.inputs) log('The game received no touch.','warn');
             status(agent?'ready':'finished',round.result,view.ended && !round.errors && round.inputs?'ok':'warn');

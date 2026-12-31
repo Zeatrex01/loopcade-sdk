@@ -19,7 +19,7 @@ Same slots in both. Compare both with the real art, then keep one.
 | home | settings button, profile, title, hero, main button, up to two `extra` buttons |
 | play | pause button, score, status (lives, time) |
 | pause | sound switches, resume, settings, home |
-| settings | switches, graphics, language, done, reset |
+| settings | graphics, language, audio and other switches, reset, done |
 | result | heading, award, score, best, again, home |
 
 ## Use
@@ -44,6 +44,7 @@ menu.finish({title: 'So close!', score: 35, best: 84, art: awardNode})   // once
 
 - `root` is an empty element with class `lc-menu` above the canvas. Update your own `scoreNode` and `livesNode` during play.
 - Start with the English labels. For a bilingual game set `adapter.languages = [{id:'en',label:'English'},{id:'tr',label:'Türkçe'}]`. Render the game's own text in `apply` using `language`. Set `lang` on `mountIntro` for explicit Turkish. Call `menu.setLanguage(id)` when a late explicit welcome arrives. It preserves the current route and calls no save. See `src/game/settings.ts` and QUALITY.md for precedence.
+- Use the same control order throughout the game. Start with Graphics and Language, then audio and any game-specific controls. Keep secondary settings behind one disclosure when needed. Leave the primary Return or Resume action reachable at the bottom. Show the score or objective and Pause during play. Open secondary controls off the playfield.
 - Keep the same settings in the home and pause menus. The two graphics choices are Standard (`auto`) and Battery saver (`eco`), localized as Standart and Pil tasarrufu. Store the choice per game. Keep renderer details out of the menu.
 - `mountMenu` also accepts `finish`, `languages` and a `labels` function without a layout.
 - `profile` is reserved for the player's Loopcade profile. Leave it out for now. Never build a sign-in form in a game.

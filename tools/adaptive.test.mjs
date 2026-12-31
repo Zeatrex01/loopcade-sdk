@@ -302,3 +302,117 @@ test('just missing a deadline cannot cause a second immediate submission', () =>
     }
   }
 });
+
+test('a fallback is optional, local to a prolonged active stall and independent of saved mode', () => {
+  for (const mode of ['auto', 'eco']) {
+    const events = [];
+    const g = createAdaptiveGraphics({ mode, perf: 'low', onChange: (_, why) => events.push(why) });
+    let t = 0;
+    const add = (gap, n = 1) => { for (let i = 0; i < n; i++) g.frame(t += gap); };
+    g.frame(0);
+    add(8000); add(115, 4);
+    assert.equal(g.needsFallback, false);
+    add(35);
+    add(190, 4);
+    assert.equal(g.needsFallback, false);
+    g.pause();
+    add(1600); add(170, 3);
+    assert.equal(g.needsFallback, false);
+    g.frame(t += 3000, false);
+    add(1000); add(180, 5);
+    assert.equal(g.needsFallback, true);
+    add(34);
+    assert.equal(g.needsFallback, false);
+    add(200, 5);
+    assert.equal(g.needsFallback, true);
+    g.contextLost();
+    assert.equal(g.needsFallback, false);
+    g.contextRestored();
+    add(200, 6);
+    assert.equal(g.needsFallback, true);
+    g.useSoftware(); g.useSoftware();
+    assert.equal(g.targetFps, 30);
+    assert.equal(g.mode, mode);
+    assert.equal(g.needsFallback, false);
+    assert.equal(g.report().losses, 1);
+    add(200, 25);
+    assert.equal(g.needsFallback, false);
+    assert.deepEqual(events, ['restored','fallback']);
+  }
+});
+
+test('a prepared software renderer is a session ceiling, not an artificial device loss', () => {
+  const g = createAdaptiveGraphics({ ...capable });
+  stream(g)(5, 200);
+  assert.equal(g.needsFallback, false);
+  g.useSoftware();
+  assert.equal(g.report().losses, 0);
+  assert.equal(g.targetFps, 30);
+  assert.equal(g.mode, 'auto');
+  g.setMode('eco');
+  g.setMode('auto');
+  g.restart();
+  stream(g)(2500, 16);
+  assert.equal(g.profile.id, 'eco');
+  assert.equal(g.targetFps, 30);
+});
+
+test('irregular 10 FPS at minimum detail can request a fallback without 5 consecutive stalls', () => {
+  for (const mode of ['auto','eco']) {
+    const g = createAdaptiveGraphics({mode, perf:'low'});
+    const add = stream(g);
+    add(20, i=>[90,90,120,100][i%4]);
+    assert.equal(g.needsFallback,true);
+    assert.equal(g.report().recent.p50Ms,90);
+    assert.equal(g.report().recent.p95Ms,120);
+    add(1,33);
+    assert.equal(g.needsFallback,false);
+    add(20,100);
+    assert.equal(g.needsFallback,true);
+    g.frame(9000,false);
+    assert.equal(g.needsFallback,false);
+  }
+});
+
+test('a single long load or a mobile 15 FPS lock does not force a renderer switch', () => {
+  const g=createAdaptiveGraphics({perf:'low'}), add=stream(g);
+  add(14,17); add(1,1950);
+  assert.equal(g.needsFallback,false);
+  add(60,1000/15);
+  assert.equal(g.needsFallback,false);
+  g.pause();
+  add(1,8000);
+  add(12,100);
+  assert.equal(g.needsFallback,false,'never join partial or hidden windows');
+  g.pause();
+  add(12,100);
+  assert.equal(g.needsFallback,false);
+});
+
+test('repeated extreme stalls can straddle windows even when quick timer ticks intervene',()=>{
+  for (const mode of ['auto','eco']) {
+    const g=createAdaptiveGraphics({perf:'low',mode});
+    let t=0;
+    g.frame(t);
+    const add=(...gaps)=>gaps.forEach(gap=>g.frame(t+=gap));
+    add(6050,23,4300,33);
+    assert.equal(g.needsFallback,false);
+    add(320);
+    assert.equal(g.needsFallback,true);
+    add(16,34);
+    assert.equal(g.needsFallback,false);
+    add(5000,20,550);
+    g.pause();
+    add(3000,900,15,915);
+    assert.equal(g.needsFallback,false);
+    g.frame(t+=2500,false);
+    add(4000,320,320,16,17,310,15,310);
+    assert.equal(g.needsFallback,false);
+    add(302);
+    assert.equal(g.needsFallback,true);
+    g.useSoftware();
+    add(7000,12,710,12,680);
+    assert.equal(g.needsFallback,false);
+    assert.equal(g.mode,mode);
+  }
+});
