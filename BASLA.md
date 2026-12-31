@@ -47,9 +47,9 @@ Yalnız seçtiğin çıktı klasörünün içini sıkıştır. `index.html` ve `
 - [Animasyon ve görsel araçları](ART.md) ile yerel katalogda ara, iskeletleri karşılaştır veya hazır kare dizilerini oynat.
 - [Oyun Koruması](PROTECTION.md) için `npm run protection -- dist --save web-1` ile paket ve dosya özetlerini yerel bir rapora kaydet. Raporu oyuna ekleme.
 - `npm run rules` yerel paket kurallarını gösterir. `npm run check` web paketini kontrol eder.
-- Örnek oyunu tarayıcıda sınamak için önce `npx playwright install chromium`, ardından `npm run test:game` çalıştır. `npm run insights` yerel sonuçları özetler. Atlanan test, başarı sayılmaz.
+- İlk dokunuşu denemek için `npx playwright install chromium`, `npm run build` ve `npm run qa -- dist` çalıştır.
 - Android için [USB kılavuzunu](DEVICE.md) izle. Tarayıcı benzetimi fiziksel telefon ölçümü yerine geçmez.
-- Kendi oyununa geçerken [senaryoları](SCENARIOS.md) ve [ilk eylemi](QA.md) oyununa uyarla. Geri bildirimde sürümü (dağıtım kodu `guide.24`), cihazı ve sorunu tekrarlama adımını yaz. Kişisel bilgilerini ve kayıt dosyalarını paylaşma.
+- Kendi oyununun kontrol ayarları için [QA.md](QA.md) dosyasına bak.
 
 Kit’in önerileri, testleri ve raporları isteğe bağlıdır. Kodun veya oyunun ihtiyaç duyduğu bir görselin derlenememesi yine düzeltilmelidir. Sitenin yükleme kuralları geçerlidir.
 

@@ -34,7 +34,7 @@ The developer can also record their own play. The site shows the start and stop 
 - when a round started and ended, with its seed (`Loopcade.play()`),
 - the values of `devNotesContext` when they change, at most every 2 seconds.
 
-No picture or sound is recorded. Paused and hidden time is left out. A recording stops by itself after 10 minutes or 200 KB. Start it before the round: a round that is already running has no known start. SCENARIOS.md shows how to turn the file into test scenarios.
+No picture or sound is recorded. Paused and hidden time is left out. A recording stops by itself after 10 minutes or 200 KB. Start it before the round: a round that is already running has no known start.
 
 ## Limits
 

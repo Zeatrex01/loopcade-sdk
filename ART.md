@@ -58,4 +58,4 @@ Omit `--before` to inspect a single skeleton. Review reported findings, removed 
 
 ## For agents
 
-Read the JSON status. `unavailable` means the operation did not run successfully. `review` flags findings or rig changes for a human. Never count missing evidence as a pass. Continue developing without optional tools. Run the local adapter tests with `npm run test:art`.
+Read the JSON status. `unavailable` means the operation did not run successfully. `review` flags findings or rig changes for a human. Never count missing evidence as a pass. Continue developing without optional tools.

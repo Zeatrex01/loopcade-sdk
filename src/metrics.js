@@ -3,10 +3,7 @@
   const w = globalThis;
   if (w.LoopcadeMetrics) return;
   const rules = {
-    game_ready: [], run_start:['level'], run_quit:[], run_end:['score'], flight_start:['n','course','power','kick'],
-    flight_end:['meters','walls','perfect','coins','duration_ms'], first_kick:[], retry:[],
-    duel_start:['titan'], duel_end:['won'], chest_open:['count'], gear_upgrade:['id','level','cost'],
-    training_upgrade:['cost','level'], region_unlock:['level'], rewarded_ad_complete:['id'],
+    game_ready: [], run_start:['level'], run_quit:[], run_end:['score'],
     game_error:['code'], performance_summary:['fps','frames','p95_ms','slow_frames']
   };
   const counts=Object.create(null), qa=w.__loopcadeQA === true, events=[];
@@ -43,10 +40,6 @@
     if(name.endsWith('_start')){
       if(active){duplicates++;return false}
       active=name.split('_')[0]; last=null; n=0; dirty=true;
-      if(name==='flight_start'){
-        if(fields?.n===1&&!counts.first_kick) push('first_kick');
-        if(counts.flight_start) push('retry');
-      }
     }
     if(name.endsWith('_end')||name==='run_quit'){
       if(active!==name.split('_')[0]){duplicates++;return false}

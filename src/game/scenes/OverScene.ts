@@ -19,7 +19,7 @@ export class OverScene extends Scene {
     fitText(ctx, `${t('Skor', 'Score')}: ${this.score}`, w / 2, h * 0.47, maxW, 700, 40);
     ctx.fillStyle = '#9aa0b4';
     fitText(ctx, `${t('Oturum rekoru', 'Session best')}: ${this.best}`, w / 2, h * 0.54, maxW, 500, 26);
-    // Faded until the lock ends so the player sees the result (check:site Q03)
+    // Faded until the lock ends so the player sees the result
     ctx.globalAlpha = this.wait > 0 ? 0.35 : 1;
     fitText(ctx, t('Tekrar için dokun', 'Tap to play again'), w / 2, h * 0.64, maxW, 500, 26);
     ctx.globalAlpha = 1;

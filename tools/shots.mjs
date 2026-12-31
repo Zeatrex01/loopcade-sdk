@@ -2,7 +2,7 @@
    Usage: node tools/shots.mjs [dist] [public]   (run npm run build first)
    Opens the built game in its own orientation (portrait 405×720 at pixel ratio 2 = 810×1440, landscape 1280×720),
    taps to start, keeps tapping left and right, and saves 3 frames as WebP to <public>/shots/1.webp ... 3.webp.
-   If loopcade.json has no "screenshots" yet, it adds them. Rules: spec/assets.json. Needs Playwright (like check:site).
+   If loopcade.json has no "screenshots" yet, it adds them. Rules: spec/assets.json. Needs Playwright.
    The frames are a starting point: replace any of them with a better moment of your game. */
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync } from 'node:fs';

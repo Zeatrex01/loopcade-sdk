@@ -159,7 +159,7 @@
         },
         {
           "path": "src/metrics.js",
-          "sha256": "ca117302b3eeaa1b6bfa09aaac81dc9777fa9b0e0528fb6090ddd21e299c5972"
+          "sha256": "3e05395490e7cd9e22b89aefe7c5eb520615a9ed5d254612759627f074b8d108"
         },
         {
           "path": "src/metrics.d.ts",

@@ -2,7 +2,6 @@
 
 A mobile game can start and build without `loopcade.mobile.json`, a test browser or a report. Keep the game’s own interface. The Kit can point out missing coverage. These suggestions do not stop development, web builds or offline builds.
 
-To test the standard `menu-v1` example, build it and run `npm run qa -- dist --review-mobile` or `npm run qa -- dist-offline --review-mobile`. The menu probe writes `.loopcade/mobile-dist.json` or `.loopcade/mobile-dist-offline.json` for that build. Adapt tools/mobile-probe.mjs to a new scene. For a custom menu, skip the sample probe. You can supply your own measurements as described below. Browser viewport bounds and simulated pagehide cannot establish real touch latency, notches, thermal load or OS background behavior.
 
 Use one navigation model and stable preference IDs across games. Keep each game's own art, controls, locale, progression and renderer. A title screen with the primary action already visible counts as home. Never add a second splash screen. This step does not authorize a port, store submission, paid SDK or publishing.
 

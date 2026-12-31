@@ -3,7 +3,6 @@
 - For a single tap use the existing `pointer` binding. The first active contact supplies `input.pointer`. Lifting a second finger keeps the first held. The aggregate binding releases when the last contact ends.
 - For simultaneous controls, read `game.input.pointers` each fixed step. Assign each pointer ID to a control when it first appears and drop that assignment when its ID disappears. Coordinates are in game units. Cancellation removes the affected ID. Blur and pause clear held input.
 - A scene owns its spawned entities. `game.go(next)` runs the old scene's `exit()` and then removes its entities and descendants. Release scene listeners in `exit()` and component listeners or sounds in `onRemove()`. Keep persistent data outside the scene and create fresh entities in `enter()`.
-- Optional browser checks run with `npm run test:engine` after installing Chromium with `npx playwright install chromium` or setting `LOOPCADE_CHROME` to a local Chrome executable.
 
 ## Mobile scene checks
 
@@ -22,4 +21,3 @@ Create one createVisibility({Matrix4, Vector3, Box3, Frustum}) result for a view
 1. Dynamic batches use world() then object(geometry, worldMatrix, casts) before packing. Keep a true result. Check CPU cost for very small scenes.
 2. For static colored InstancedMesh use prepare(mesh, clusterSize) once with the final full count, then compact(mesh) immediately before every applicable pass. Make no subsequent edits to instance data. This changes count and active prefix in place. Keep gameplay and raycast data separate. Keep an eye on the CPU snapshot memory and GPU upload deltas.
 3. For an indexed static mesh with a unique BufferGeometry, no groups and default draw range, call trim(mesh) before every applicable render. This sets the visible contiguous index range. Move or reset the range before any other consumer. Do not use it on skinning or morph targets.
-4. For custom QA, add tools/scene-probe.js as a Playwright init script before loading a local page. Call window.probe.reset() immediately before one known frame and window.probe.sample() immediately after. Never ship the probe, hook workers or collect user data.

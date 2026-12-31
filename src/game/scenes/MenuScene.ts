@@ -4,7 +4,7 @@ import { CONFIG } from '../config';
 import { PlayScene } from './PlayScene';
 import { t, fitText } from '../i18n';
 
-/* The game starts itself: one tap on this title screen starts a run with the default choice (Q13).
+/* The game starts itself: one tap on this title screen starts a run with the default choice.
    The SDK tells the site so ('self_start'); the site then only loads the game and adds no tap layer of its own.
    An older site may still hold the game behind its own "tap to start" layer (host.gate). Then the game hides its own
    prompt and starts at once when that tap arrives (on('start'); SDK 1.3.x sends it as on('host') type 'start'). */

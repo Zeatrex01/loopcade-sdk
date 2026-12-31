@@ -18,7 +18,7 @@ body:
     id: command
     attributes:
       label: Command
-      placeholder: npm run test:game
+      placeholder: npm run build
   - type: textarea
     id: output
     attributes:
@@ -29,7 +29,7 @@ body:
     id: versions
     attributes:
       label: Kit and Node.js version
-      description: The Kit release from CHANGELOG.md, the SDK version and the output of node -v.
+      description: The Kit release from package.json, the SDK version and the output of node -v.
       placeholder: Public Beta 2, SDK 1.5.0, v22.15.0
     validations:
       required: true

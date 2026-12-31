@@ -56,7 +56,7 @@ export class PlayScene extends Scene {
     }
   }
 
-  /** What a tester needs to know: read by development notes and by scenarios (window.devNotesContext). */
+  /** What a tester needs to know: read by development notes (window.devNotesContext). */
   info() { return { score: this.score, lane: this.cat.get(CatMove)!.lane }; }
 
   /** Summary of the final state: a replay must produce the same value. */

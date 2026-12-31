@@ -1,10 +1,12 @@
 # Loopcade Kit
 
-**Public Beta 2 · SDK 1.5.0**
+**Kit guide.24 · SDK 1.5.0**
 
-New web games default to one score per round. Keep the best score and preferences in memory until reload. Do not add persistent progress or require storage tests. Preserve existing games’ own data handling.
+[Download Kit + Engine](https://github.com/Zeatrex01/loopcade-sdk/archive/refs/heads/kit.zip) · [SDK only](https://github.com/Zeatrex01/loopcade-sdk/tree/main)
 
-[Existing game → SDK](#add-the-sdk-to-a-game-you-already-have) · [New game → Kit + 2D Engine](#five-minute-start) · [Agent and branch workflow](WORKFLOW.md#one-repository-plan)
+New web games default to one score per round. Keep the best score and preferences in memory until reload. Existing games can keep their own data handling.
+
+[Existing game → SDK](#add-the-sdk-to-a-game-you-already-have) · [New game → Kit + 2D Engine](#five-minute-start) · [SDK and Kit downloads](WORKFLOW.md#one-repository-plan)
 
 [Türkçe başlangıç](BASLA.md) · [Roadmap / Yol haritası](ROADMAP.md) · [Offline roadmap](roadmap.html#en)
 
@@ -44,22 +46,15 @@ You need [Node.js](https://nodejs.org) 22.15 or newer.
 
    Tap to start. Tap left or right to change lanes and catch fish. Try changing `startSpeed` in `src/game/config.ts` and start another round.
 
-4. If you want to test it, install the test browser once and run the local test.
-
-   ```bash
-   npx playwright install chromium
-   npm run test:game
-   ```
-
-Do you work with a coding agent? Open the folder in it, tell it your game idea, and later say "test my game". It finds its own instructions in [AGENTS.md](AGENTS.md) and [llms.txt](llms.txt).
+4. For a local first-tap check, see [optional QA tools](QA.md).
 
 ## Make it your game
 
 1. In `public/loopcade.json` set `id`, `title`, `target` (`mobile` or `pc`), `orientation` and `resolution`. Keep the `id` once players have the game.
 2. Replace `src/game/` with your game. Leave `src/engine/` and `public/loopcade/` as they are.
 3. Replace the sample art in `art/`. Adjust `loopcade.content.json` for custom settings ([CONTENT.md](CONTENT.md)).
-4. For optional tests, set the first tap and events in `loopcade.qa.json` ([QA.md](QA.md)) and add scenarios ([SCENARIOS.md](SCENARIOS.md)).
-5. Build with `npm run build` or `npm run build:offline`. To test again, run `npm run test:game`.
+4. For a custom canvas or start button, see [QA.md](QA.md).
+5. Build with `npm run build` or `npm run build:offline`.
 
 You can use another engine. Phaser, PixiJS, Three.js and your own code all work, because the site needs only the SDK file and `loopcade.json`.
 
@@ -100,7 +95,7 @@ You do not need the template. In the folder that holds your built game's `index.
    Loopcade.end({ score });               // the round ends
    ```
 
-5. To check an existing build, put a copy in a separate kit’s `dist/` folder and run `npm run check:site`.
+5. To check an existing build, put a copy in a separate kit’s `dist/` folder and run `npm run verify`.
 
 All calls, saving, recording and downloads: [SDK.md](SDK.md).
 
@@ -129,13 +124,11 @@ A build can be at most 12 MiB unpacked. At 5 MiB or less it gets the Fast Open b
 
 | Command | What it does |
 | --- | --- |
+| `npm run qa -- dist` | Optional first-tap check after building |
 | `npm run dev` | Opens the game while you work on it |
-| `npm run test:game` | Size, site rules, quality, first tap and your own scenarios in one report |
 | `npm run architecture` | Inspect editable JS or TS without executing it. See [Structure](STRUCTURE.md) for other layouts. |
-| `npm run insights` | Read local QA results, performance and missing measurements ([QA.md](QA.md#local-insights)) |
 | `npm run check` | Builds `dist/` for the web and checks it |
 | `npm run check:offline` | Builds `dist-offline/`, which also works without a connection, and checks it |
-| `npm run check:site` | Plays the build the way the site does |
 | `npm run shots` | Takes three screenshots for the game page |
 | `npm run device` | Tests the game on an Android phone over USB ([DEVICE.md](DEVICE.md)) |
 
@@ -148,13 +141,11 @@ Vite prints "can't be bundled without type=module" for the SDK line. That is exp
 - [SDK.md](SDK.md): every SDK call, saving, run recording, offline packages and file limits
 - [MOBILE.md](MOBILE.md), [LAYOUTS.md](LAYOUTS.md), [SCENES.md](SCENES.md): phone menus, screen layouts and large scenes
 - [DEV-NOTES.md](DEV-NOTES.md): lets a tester's note carry the place in the game
-- [CHANGELOG.md](CHANGELOG.md): what changed in each version
 
 ## Beta feedback
 
 Include the guide number, device, Node version and the smallest steps that reproduce the issue. A report is optional. Keep saves, screenshots with personal information, access codes and device URLs private. See [security reporting](SECURITY.md) for sensitive issues.
 
-For maintainers, `npm run test:kit` checks the template, release records and docs. Use `npm run test:art` for animation and catalog tests, and `npm run test:engine` for browser input and scene tests. Edit [roadmap.json](roadmap.json) and run `npm run roadmap` to regenerate both language versions in Markdown and standalone HTML. These commands are separate from game builds.
 
 ## License
 

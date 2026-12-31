@@ -9,7 +9,7 @@
                                                  (npm run build:standalone bundles them instead, for other hosts)
      tools/rules.mjs  SHELF, detectBundled()     W108: a shelf library copied into the build; import map paths
                                                  (rules.mjs keeps its own copy of the list: the site uses that file alone)
-     tools/check.mjs  shelfFile()                serves shelf files locally while the game is played
+     tools/qa.mjs     shelfFile()                serves shelf files locally while the game is played
    Command line:
      node tools/shelf.mjs fetch [dir]   builds every shelf file from the npm registry into dir (default shelf/),
                                         checks each SHA-256 against spec/libs.json; the site copies dir to /lib/
@@ -99,7 +99,7 @@ export function shelf(opts = {}) {
   };
 }
 
-/** Bytes of one shelf file for local play (check:site): from shelf/ if present, else built from npm into a cache. */
+/** Bytes of one shelf file for local play (QA CLI): from shelf/ if present, else built from npm into a cache. */
 export async function shelfFile(path, {localOnly = false} = {}) {
   const [name, version, ...rest] = path.split('/');
   const lib = SHELF.libs.find(l => l.name === name && l.version === version);

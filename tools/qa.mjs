@@ -21,7 +21,7 @@ const safe=x=>typeof x==='string'&&/^[a-z0-9_-]{1,64}$/i.test(x);
 export function options(args) {
   const dirs=args.filter(a=>!a.startsWith('--'));
   if(dirs.length>1||!['dist','dist-offline'].includes(dirs[0]||'dist')||
-    args.some(a=>a.startsWith('--')&&!['--android','--tablet','--software','--review-mobile','--full','--json'].includes(a)))fail('usage');
+    args.some(a=>a.startsWith('--')&&!['--android','--tablet','--software','--full','--json'].includes(a)))fail('usage');
   const flag=k=>args.includes('--'+k);
   if(flag('android')&&(flag('software')||flag('tablet')))fail('device-profile-conflict');
   return {dir:dirs[0]||'dist',android:flag('android'),tablet:flag('tablet'),software:flag('software'),full:flag('full')};
@@ -50,7 +50,6 @@ export function check(s,p,full){
   if(s.overflow||s.occluded)fail('layout');
   if(s.duplicates||s.dropped||c.game_error||s.pageErrors)fail('runtime-or-duplicate');
   if(c[p.ready]!==1||c[p.begin]!==1||c[p.end]>1||(full&&c[p.end]!==1))fail('lifecycle');
-  if(p.begin==='flight_start' && c.first_kick!==1)fail('first-kick');
 }
 const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.wasm':'application/wasm',
   '.css':'text/css','.json':'application/json','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml',
@@ -235,20 +234,8 @@ async function run(){
     const lines=[{v:1,t:0,kind:'session_start',data:{game:p.id,game_version:p.version,kit_version:'1.5.0',engine:renderer,screen,started}},
       ...events,{v:1,t:events.at(-1)?.t||0,kind:'session_end',data:{reason:'toggle'}}];
     writeFileSync(dir+'/events.jsonl',lines.map(e=>JSON.stringify(e)).join('\n')+'\n');
-    if(process.argv.includes('--review-mobile') && !o.android){
-      report.stage='mobile-routes'
-      const {requirements}=await import('./requirements.mjs')
-      if(!requirements().mobile || readSettings('loopcade.mobile.json')?.probe!=='menu-v1'){
-        report.message='Mobile review not run. The sample probe needs loopcade.mobile.json with probe "menu-v1". For a custom menu see MOBILE.md.'
-        fail('mobile-probe-unavailable')
-      }
-      const {reviewMobile}=await import('./mobile-probe.mjs')
-      await reviewMobile(page,o.dir)
-      if(errors)fail('mobile-runtime-error')
-    }
     report.stage='complete';report.ok=true;
   }catch(e){
-    if(report.stage==='mobile-routes')console.error(report.message||e.message.slice(0,400))
     if(e.code==='MODULE_NOT_FOUND'||report.stage==='browser'){
       report.fix=e.code==='MODULE_NOT_FOUND'?'npm ci && npx playwright install chromium':'npx playwright install chromium';
       report.message=e.code==='MODULE_NOT_FOUND'?'Playwright is not installed.':'The test browser is not installed or did not start.';
@@ -260,7 +247,7 @@ async function run(){
     await page?.close().catch(()=>{}); await browser?.close().catch(()=>{});server.close();
     try{device?.close()}catch{report.ok=false;report.reason='adb-cleanup'}
     writeFileSync(dir+'/report.json',JSON.stringify(report,null,2)+'\n');
-    console.log(JSON.stringify(report)); if(!report.ok)process.exitCode=report.reason==='mobile-probe-unavailable'?2:1;
+    console.log(JSON.stringify(report)); if(!report.ok)process.exitCode=1;
   }
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href)

@@ -19,23 +19,10 @@ git clone --single-branch --branch kit https://github.com/Zeatrex01/loopcade-sdk
 
 Loopcade’e gönderilen her iki paket türünde de resmî SDK bulunur. Oyun geliştirirken testler ve raporlar isteğe bağlıdır. Kit kurulumu, oyunu yayımlama yetkisi vermez.
 
-### Bakım ve sürüm planı
-
-1. **Kaynak.** SDK için kararlı `vX.Y.Z` etiketini kullan. Kit ve Engine geliştirmesini `kit` üzerinden yürüt. Kit değişikliklerini kısa ömürlü dallarda hazırla ve PR hedefini `kit` seç. Aynı düzeltmeyi iki dalda ayrı ayrı geliştirme.
-2. **SDK güncellemesi.** Yeni SDK çıktığında Kit için ayrı bir uyumluluk PR’ı aç. Sürüm numarasını, SDK dosyasını, doğrulama kurallarını ve entegrasyon örneklerini birlikte gözden geçir. Dosyayı kararlı SDK etiketiyle bayt düzeyinde karşılaştır. Dalları topluca birleştirme.
-3. **Doğrulama.** Bakım ekibi hazır bir oyunun kopyasında başlatma, duraklatma ve kayıt yüklemeyi, Kit örneğinde ilk turu, web ve çevrimdışı derlemeleri kontrol eder. Ölçülmeyen cihazlar sürüm notlarında açık kalır. Bu kontroller geliştiricinin oyununu çalıştırma şartı değildir.
-4. **Dağıtım.** Sonraki Kit sürümlerine `kit-vX.Y.Z` veya `kit-vX.Y.Z-beta.N` etiketi ver. SDK sürümünü ayrıca yaz. Eski etiketleri ve ZIP dosyalarını koru. Eski ve yeni indirmelerin SHA-256 değerlerini kendi yayın kayıtlarıyla karşılaştır.
-5. **Değerlendirme.** İki Kit sürümü sonunda yanlış dala açılan PR’ları, eksik SDK güncellemelerini ve tekrarlanan düzeltmeleri say. Sorun tekrarlanırsa önce otomatik uyumluluk kontrolünü iyileştir. Bağımsız bakım, farklı erişim yetkileri veya sürekli çakışan yayınlar gerekiyorsa ayrı depoyu değerlendir.
-
 <a id="one-repository-plan"></a>
 ## One repository plan
 
-Share the [kit branch](https://github.com/Zeatrex01/loopcade-sdk/tree/kit) with an agent or clone it with the command above. A plain clone opens the default branch.
-
-- **Existing game or playable prototype.** Inspect a copy. Follow the [SDK integration steps](README.md#add-the-sdk-to-a-game-you-already-have). Keep the game's engine, input, ID and saves. Load the SDK once.
-- **New idea.** Follow the [Kit quick start](README.md#five-minute-start) in a fresh folder. Use the 2D engine in `src/engine/` and edit `src/game/`. If a prototype is incomplete, inspect it before moving any files.
-- **Maintainers.** Target Kit and Engine PRs at `kit`. Pin the official SDK from a stable `vX.Y.Z` tag. Review new SDK files, upload rules, examples and version metadata in one compatibility PR. Compare the SDK bytes, exercise an existing game copy and build the sample for web and offline. These checks are optional for game authors.
-- **Releases.** Use `kit-vX.Y.Z` or `kit-vX.Y.Z-beta.N` for future Kit releases. Keep old tags and assets available. Verify each download against its own checksum. After two Kit releases, review misdirected PRs, missed SDK updates and duplicate fixes before considering a split.
+Download [Kit and Engine](https://github.com/Zeatrex01/loopcade-sdk/archive/refs/heads/kit.zip) from the `kit` branch to start a game. For an existing game use [the SDK on main](https://github.com/Zeatrex01/loopcade-sdk/tree/main). Keep each SDK file paired with its manifest version.
 
 ## Compatibility
 

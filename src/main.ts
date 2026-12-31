@@ -24,7 +24,7 @@ const game = new Game({
   onReplay: r => new PlayScene(r),
 });
 
-// For development notes and scenarios (DEV-NOTES.md, SCENARIOS.md): the canvas has no page text, so say where the player is.
+// For development notes (DEV-NOTES.md): the canvas has no page text, so say where the player is.
 window.devNotesContext = () => ({
   scene: game.scene instanceof PlayScene ? 'play' : game.scene instanceof MenuScene ? 'menu' : 'result',
   game_time_s: Math.round(game.time),
