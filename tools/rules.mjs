@@ -137,15 +137,15 @@ export const COVER = { types: ['png', 'jpg', 'jpeg', 'webp'], maxBytes: 1 * 1024
 /** Screenshots: real moments of play in the game's orientation (loopcade.json "screenshots"); same numbers as spec/assets.json.
     npm run shots takes them by playing the game. The logo is uploaded on the site, not checked here. */
 export const SHOTS = { min: 3, max: 6, types: ['png', 'jpg', 'jpeg', 'webp'], maxBytes: 1 * 1024 * 1024, minShortSide: 720, ratio: { portrait: [0.5, 0.62], landscape: [1.6, 1.95] } };
-/** SHA-256 of the template's own images (Pati Kaç). Another game that ships them unchanged gets W106. */
-export const TEMPLATE = { id: 'pati-kac', images: [
+/** SHA-256 of the template's own images. Another game that ships them unchanged gets W106. */
+export const TEMPLATE = { images: [
   '4448f3beeeb3be9e90d87a667deba01a54e081b0dc158d3cffc5e1a8334f2fa1',
   '1dc0b846b38957925bf55c00b24e47c343cd51be9c161adf3eafc5ac3a7f14c7',
   'be6798c6eb862425c4200b2d524a09cc447ed92c68dda9a0e7020defa8c20952',
   'df175cfd0f37b7600e609711c5ca9edb731a2d6226f1bad8f7d790422f050c88',
 ] };
-/** Loopcade shelf: shared libraries the player host serves once for every game (same list as spec/libs.json; a test
-    keeps them equal). A game built with the shelf has an import map pointing at these addresses instead of its own copy. */
+/** Loopcade shelf: shared libraries the player host serves once for every game (see spec/libs.json).
+    A game built with the shelf has an import map pointing at these addresses instead of its own copy. */
 export const SHELF = {
   base: 'https://play.loopcade.games/lib/',
   libs: [
@@ -235,7 +235,7 @@ export function checkManifest(m, opts = {}) {
   const e = [];
   if (!m || typeof m !== 'object' || Array.isArray(m)) return [L(`${N.manifest} must be an object.`, `${N.manifest} bir nesne olmalı.`)];
   if (typeof m.kit !== 'string' || !/^\d+\.\d+\.\d+$/.test(m.kit)) e.push(L(`${N.manifest} → "kit" version is missing or invalid (e.g. "${KIT_VERSION}").`, `${N.manifest} → "kit" sürümü eksik ya da hatalı (ör. "${KIT_VERSION}").`));
-  if (typeof m.id !== 'string' || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(m.id) || m.id.length > 40) e.push(L(`${N.manifest} → "id" must be lowercase letters, digits and hyphens (e.g. "pati-kac").`, `${N.manifest} → "id" küçük harf, rakam ve tire olmalı (ör. "pati-kac").`));
+  if (typeof m.id !== 'string' || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(m.id) || m.id.length > 40) e.push(L(`${N.manifest} → "id" must be lowercase letters, digits and hyphens (e.g. "tap-counter").`, `${N.manifest} → "id" küçük harf, rakam ve tire olmalı (ör. "tap-counter").`));
   if (typeof m.title !== 'string' || !m.title.trim() || m.title.length > 60) e.push(L(`${N.manifest} → "title" must be 1–60 characters.`, `${N.manifest} → "title" 1–60 karakter olmalı.`));
   if (typeof m.version !== 'string' || !/^\d+\.\d+\.\d+$/.test(m.version)) e.push(L(`${N.manifest} → "version" must be in x.y.z form.`, `${N.manifest} → "version" x.y.z biçiminde olmalı.`));
   if (!['mobile', 'pc'].includes(m.target)) e.push(L(`${N.manifest} → "target" must be "mobile" or "pc".`, `${N.manifest} → "target" "mobile" ya da "pc" olmalı.`));
@@ -391,9 +391,9 @@ export function checkBuild(files, opts = {}) {
     }
     if (list.length < SHOTS.min) warnings.push(L(`LOOPCADE_W105: ${list.length} screenshot${list.length === 1 ? '' : 's'}; every game needs at least ${SHOTS.min} (moments of play, not menus). Fix: npm run build && ${N.shots} (saves public/shots/1-3.webp and adds "screenshots" to ${N.manifest}), or add your own images.`, `LOOPCADE_W105: ${list.length} ekran görüntüsü var; her oyunda en az ${SHOTS.min} olmalı (menü değil, oyun anı). Çözüm: npm run build && ${N.shots} (public/shots/1-3.webp kaydeder ve ${N.manifest}'a "screenshots" ekler) ya da kendi görsellerini ekle.`));
     // LOOPCADE_W106: the template's own images left in another game.
-    if (manifest.id !== TEMPLATE.id) {
+    if (manifest.id) {
       const same = [manifest.cover, ...list].filter(p => typeof p === 'string' && files.has(p) && TEMPLATE.images.includes(sha256(files.get(p))));
-      if (same.length) warnings.push(L(`LOOPCADE_W106: ${same.join(', ')} ${same.length === 1 ? 'is' : 'are'} still the kit template's image (Pati Kaç). Replace with your game's own cover and screenshots (${N.shots} for screenshots).`, `LOOPCADE_W106: ${same.join(', ')} hâlâ kit şablonunun görseli (Pati Kaç). Kendi oyununun kapağını ve ekran görüntülerini koy (ekran görüntüsü için ${N.shots}).`));
+      if (same.length) warnings.push(L(`LOOPCADE_W106: ${same.join(', ')} ${same.length === 1 ? 'is' : 'are'} still the kit template's image. Replace with your game's own cover and screenshots (${N.shots} for screenshots).`, `LOOPCADE_W106: ${same.join(', ')} hâlâ kit şablonunun görseli. Kendi oyununun kapağını ve ekran görüntülerini koy (ekran görüntüsü için ${N.shots}).`));
     }
   }
   // Shelf (spec/libs.json): an import map address that is not on the shelf fails on the site (error);

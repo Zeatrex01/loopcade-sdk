@@ -3,8 +3,8 @@ import { lstatSync, opendirSync, readFileSync } from 'node:fs';
 
 import { createHash } from 'node:crypto';
 class BudgetError extends Error {}
-const source = import.meta.url.endsWith('/kit-budget.mjs');
-const policyURL = new URL(source ? '../public/loopcade-rules.json' : './loopcade-rules.json', import.meta.url);
+
+const policyURL = new URL('./loopcade-rules.json', import.meta.url);
 const mb = bytes => (bytes / 1048576).toFixed(2) + ' MiB';
 const byteCount = n => n + (Math.abs(n) === 1 ? ' byte' : ' bytes');
 
@@ -149,8 +149,8 @@ try {
     const dir = options[0] ?? (args.includes('--offline') ? 'dist-offline' : 'dist');
     if (options.length > 1 || !['dist', 'dist-offline'].includes(dir) || (args.includes('--offline') && dir !== 'dist-offline'))
       throw new BudgetError('Run npm run rules or npm run budget -- [dist|dist-offline] [--json].');
-    const rules = await import(source ? '../api/_lib/kit.js' : './rules.mjs');
-    const safety = await import(source ? '../src/lib/build-policy.js' : './build-policy.mjs');
+    const rules = await import('./rules.mjs');
+    const safety = await import('./build-policy.mjs');
     display(budget(dir, limits, rules, safety));
   }
 } catch (error) {

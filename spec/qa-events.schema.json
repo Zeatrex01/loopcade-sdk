@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "qa-events/1",
-  "title": "Keyframe Game Kit QA event",
-  "description": "One line of a QA session log (events.jsonl). Engine-neutral and kit-neutral (meant to move to the shared web contract, Loopcade Kit, later): every adapter (Godot, web) writes exactly this, and every reader reads only this. A session is one folder holding events.jsonl and the mark-N.png pictures it names. The log never holds absolute paths, user names, typed text or anything sent over a network.",
+  "title": "Loopcade event",
+  "description": "An event in a local session or SDK recording.",
   "type": "object",
   "required": ["v", "t", "kind", "data"],
   "properties": {
