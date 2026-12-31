@@ -88,10 +88,19 @@
     if (painted.size) {
       let size=area(surface);
       let main=size ? surface : null;
+      // A software fallback can leave the WebGL canvas under the new
+      // picture to retain pointer input. A full-size successor may take
+      // over once the old readout has expired. Smaller HUDs and explicitly
+      // marked game surfaces must never be confused with that replacement.
+      const idle=surface && Number.isFinite(size) && !painted.has(surface) &&
+        (draws.last===null || t-draws.last>=1500);
       for (const canvas of painted) {
         if (canvas===main) continue;
         const pixels=area(canvas);
-        if (pixels>size) { main=canvas; size=pixels; }
+        if (pixels>size || (idle && main===surface && pixels>0 && pixels===size)) {
+          main=canvas;
+          size=pixels;
+        }
       }
       if (main!==surface) {
         surface=main;
